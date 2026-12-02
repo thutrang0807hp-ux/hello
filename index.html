@@ -1,0 +1,346 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Xem thử dữ liệu job</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef5ef;color:#19372d;font:14px/1.55 "Segoe UI",system-ui,sans-serif}main{max-width:1120px;margin:25px auto;padding:0 16px}header{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:28px;margin:0}h2{margin-top:0}nav{display:flex;gap:8px;margin:18px 0}button,select,input{font:inherit}button,select,input{border:1px solid #c9dfd2;border-radius:7px;padding:6px 10px;background:white;color:inherit}button,summary{cursor:pointer}nav button[aria-pressed=true],#jobDataClean{background:#21644e;color:white}.sample{color:#486d5d}.panel{background:white;border:1px solid #c9dfd2;border-radius:13px;padding:20px}.analytics-job-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.analytics-job-controls input[type=number]{width:100px}.analytics-table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;margin:10px 0}th,td{text-align:left;padding:6px 9px;border-bottom:1px solid #e1ebe4;white-space:nowrap}th{background:#f1f8f3}details{border-top:1px solid #e1ebe4;margin-top:12px;padding-top:8px}summary{font-weight:650}.hint,#notice{color:#4c7061}#jobDataAuto{margin-left:10px}#notice{min-height:22px}
+</style>
+<main><header><h1>Dữ liệu &amp; xu hướng job</h1><span class="sample">Bản mô phỏng</span></header>
+<nav aria-label="Báo cáo"><button type="button" id="showTrends" aria-pressed="true">Xu hướng job</button><button type="button" id="showStorage" aria-pressed="false">Dung lượng &amp; dọn job</button></nav>
+<p id="notice" role="status">Dùng job mẫu trong trình duyệt.</p><section id="previewPanel" class="panel"></section></main><script>
+
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const notice=message=>document.getElementById('notice').textContent=message;
+const rows=Array.from({length:148},(_,i)=>{
+  const age=i<68?i%8:8+(i%37);
+  const day=new Date(Date.now()-age*86400000);
+  day.setUTCHours((i%7)+2+(i%4===0?6:0),i%60,0,0);
+  const topic=['Talking head','Documentary','Short-form','Podcast clips'][i%4];
+  const assigned=[['B-roll','Dynamic captions'],['Archival footage','Voice-over'],['Subtitles','Retention'],['Repurpose','Vertical clips']][i%4];
+  const stars=i%10===0?null:i%6===0?1:i%5===0?2:i%3===0?4:5;
+  const id=i+1;
+  return {id,name:topic+' · job mẫu '+id,labels:{'Dạng nội dung':[topic],'Vai trò':[i%5===0?'Social Media Manager':'Video Editor'],'Cách sản xuất':[i%3===0?'AI video':'Dựng truyền thống']},keywords:assigned,
+    country:['Mỹ','Úc','Anh','Canada'][i%4],stars,receivedAt:day.toISOString(),postedAt:new Date(+day-2*3600000).toISOString(),
+    openedAt:i%3===0?day.toISOString():null,skippedAt:i%11===0?day.toISOString():null,proposalSent:i%17===0,
+    totalSpent:i%7===0?null:300+i*275,jobType:i%2===0?'Hourly':'Fixed',budget:i%2===0?'$'+(18+i%36)+'/hr':'$'+(200+i*14),
+    protected:i%19===0,archivedAt:null};
+});
+let automatic=false;
+const eligible=()=>rows.filter(row=>!row.archivedAt&&!row.protected&&!row.proposalSent&&Date.now()-Date.parse(row.receivedAt)>=(row.stars<=2&&row.stars!==null?3:row.stars===5?9:7)*86400000);
+async function api(path){
+  if(path==='/api/job-trends')return rows;
+  const archived=rows.filter(row=>row.archivedAt).length;
+  return {counts:{job:rows.length-archived,jobstat:archived,client:12,proposal:5,sentproposal:9},dataBytes:2240000,databaseBytes:1840000,reusableBytes:archived*4100,automatic,
+    breakdown:{job:(rows.length-archived)*4100,jobstat:archived*430,client:25000,proposal:38000,sentproposal:26000,outbox:28000}};
+}
+async function post(path,payload){
+  const list=eligible();
+  if(payload.action==='preview')return {count:list.length,jobs:list.slice(0,12).map(row=>row.name),token:'preview'};
+  if(payload.action==='automatic'){automatic=payload.enabled;return {count:0};}
+  if(payload.action==='archive'&&payload.token==='preview'){
+    for(const row of list)row.archivedAt=new Date().toISOString();
+    return {count:list.length};
+  }
+  throw Error('Thao tác mẫu không hợp lệ.');
+}
+async function refresh(){}
+/* Pure filter rules shared by the UI and focused tests. */
+const JobFilters = (() => {
+ const options={
+  time:[['1h','Trong 1 giờ'],['6h','Trong 6 giờ'],['24h','Trong 24 giờ'],['7d','Trong 7 ngày'],['older','Hơn 7 ngày'],['unknown','Chưa có giờ đăng']],
+  proposals:[['under5','Dưới 5'],['5-10','5–10'],['10-20','10–20'],['20-50','20–50'],['50plus','50 trở lên'],['unknown','Chưa có dữ liệu']],
+  rating:[['high','4,8–5 sao'],['good','4,5–dưới 4,8'],['low','Dưới 4,5 sao'],['unknown','Chưa có đánh giá']],
+  sent:[['sent','Đã gửi thư'],['unsent','Chưa gửi thư']],
+ };
+ const titles={time:'Thời gian đăng',country:'Quốc gia khách',keywords:'Từ khóa',budget:'Ngân sách',proposals:'Số proposal trên job',rating:'Sao Upwork của khách',sent:'Thư của bạn'};
+ const defaults=()=>({time:{enabled:false,values:['24h']},country:{enabled:false,values:[]},keywords:{enabled:false,include:'',exclude:'',mode:'any'},budget:{enabled:false,type:'fixed',min:'',max:'',unknown:false},proposals:{enabled:false,values:['under5','5-10']},rating:{enabled:false,values:['high']},sent:{enabled:false,values:['unsent']}});
+ const normalizeText=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase();
+ const words=v=>String(v||'').split(/[,;\n]/).map(s=>normalizeText(s.trim())).filter(Boolean);
+ function sanitize(raw){
+  const state=defaults();
+  if(!raw||typeof raw!=='object')return state;
+  for(const key of Object.keys(state)){
+   const value=raw[key];if(!value||typeof value!=='object')continue;
+   state[key].enabled=value.enabled===true;
+   if('values' in state[key]&&Array.isArray(value.values))state[key].values=[...new Set(value.values.filter(v=>typeof v==='string'&&v.length<=150&&(key==='country'||options[key].some(o=>o[0]===v))))].slice(0,250);
+  }
+  if(raw.keywords){for(const k of ['include','exclude'])if(typeof raw.keywords[k]==='string')state.keywords[k]=raw.keywords[k].slice(0,2000);state.keywords.mode=raw.keywords.mode==='all'?'all':'any';}
+  if(raw.budget){state.budget.type=raw.budget.type==='hourly'?'hourly':'fixed';state.budget.unknown=raw.budget.unknown===true;for(const k of ['min','max'])if(['string','number'].includes(typeof raw.budget[k]))state.budget[k]=String(raw.budget[k]).slice(0,30);}
+  return state;
+ }
+ function validate(state){
+  for(const key of ['time','country','proposals','rating','sent'])if(state[key].enabled&&!state[key].values.length)return `Chọn ít nhất một mục trong “${titles[key]}”.`;
+  if(state.keywords.enabled&&!words(state.keywords.include).length&&!words(state.keywords.exclude).length)return 'Nhập ít nhất một từ khóa cần có hoặc cần loại trừ.';
+  if(state.budget.enabled){
+   const {min,max}=state.budget;
+   for(const v of [min,max])if(v!==''&&(!Number.isFinite(Number(v))||Number(v)<0))return 'Ngân sách phải là số từ 0 trở lên.';
+   if(min!==''&&max!==''&&Number(min)>Number(max))return 'Giá từ không được lớn hơn giá đến.';
+  }
+  return '';
+ }
+ function budget(job){
+  const raw=String(job.budget||'').trim();
+  if(!raw)return null;
+  const rate=/\/(?:\s*)(?:hr|hour|h|giờ|gio)(?=\s|$)/i.test(raw);
+  const declared=/hourly/i.test(job.jobType||'')?'hourly':/fixed/i.test(job.jobType||'')?'fixed':null;
+  if(rate&&declared==='fixed')return null;
+  const type=rate?'hourly':declared;if(!type)return null;
+  const plain=raw.replace(/\/(?:\s*)(?:hr|hour|h|giờ|gio)(?=\s|$)\s*$/i,'').replace(/\s+/g,'');
+  const amount='(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?';
+  const prefix='(?:(?:USD|US\\$|\\$))?';
+  const match=plain.match(new RegExp(`^${prefix}(${amount})(?:[–—-]${prefix}(${amount}))?$`,'i'));
+  if(!match)return null;
+  const min=Number(match[1].replace(/,/g,'')),max=Number((match[2]||match[1]).replace(/,/g,''));
+  return Number.isFinite(min)&&Number.isFinite(max)&&min<=max?{type,min,max}:null;
+ }
+ function proposalBucket(value){
+  const raw=String(value??'').trim().toLowerCase();
+  if(/^less than 5$/.test(raw)||/^<\s*5$/.test(raw))return 'under5';
+  if(/^50\s*\+$/.test(raw)||/^more than 50$/.test(raw))return '50plus';
+  const range=raw.match(/^(\d+)\s*(?:to|–|-)\s*(\d+)$/),single=raw.match(/^\d+$/);
+  if(!range&&!single)return 'unknown';
+  const min=Number(range?range[1]:raw),max=Number(range?range[2]:raw);if(min>max)return 'unknown';
+  if(max<5)return 'under5';if(min>=5&&max<=10)return '5-10';if(min>=10&&max<=20)return '10-20';if(min>=20&&max<=50)return '20-50';if(min>50)return '50plus';return 'unknown';
+ }
+ function matches(job,state,now=Date.now()){
+  if(state.time.enabled){
+   const stamp=Date.parse(job.postedAt),age=(now-stamp)/3600000,known=Number.isFinite(stamp)&&age>=0;
+   if(!state.time.values.some(v=>v==='unknown'?!known:known&&(v==='older'?age>168:age<=({ '1h':1,'6h':6,'24h':24,'7d':168 }[v]??-1))))return false;
+  }
+  const country=typeof job.clientInfo?.country==='string'&&job.clientInfo.country.trim().length<=150?job.clientInfo.country.trim():'';
+  if(state.country.enabled&&!state.country.values.includes(country||'__unknown__'))return false;
+  if(state.keywords.enabled){
+   const haystack=normalizeText([job.name,job.notes,...(job.skills||[])].join(' ')),include=words(state.keywords.include),exclude=words(state.keywords.exclude);
+   if(exclude.some(w=>haystack.includes(w)))return false;
+   if(include.length&&!(state.keywords.mode==='all'?include.every(w=>haystack.includes(w)):include.some(w=>haystack.includes(w))))return false;
+  }
+  if(state.budget.enabled){
+   const price=budget(job),f=state.budget;
+   if(!price){if(!f.unknown)return false;}
+   else if(price.type!==f.type||(f.min!==''&&price.min<Number(f.min))||(f.max!==''&&price.max>Number(f.max)))return false;
+  }
+  if(state.proposals.enabled&&!state.proposals.values.includes(proposalBucket(job.proposalsTier)))return false;
+  if(state.rating.enabled){
+   const raw=job.clientInfo?.rating,number=Number(raw),known=raw!==null&&raw!==undefined&&raw!==''&&typeof raw!=='boolean'&&Number.isFinite(number)&&number>=0&&number<=5;
+   const group=!known?'unknown':number>=4.8?'high':number>=4.5?'good':'low';
+   if(!state.rating.values.includes(group))return false;
+  }
+  if(state.sent.enabled&&!state.sent.values.includes(job.proposalSent===true?'sent':'unsent'))return false;
+  return true;
+ }
+
+ function customerStars(job){
+  const c=job.clientInfo||{}, reasons=[],missing=[];
+  const number=v=>v===null||v===undefined||v===''||!['number','string'].includes(typeof v)?null:Number.isFinite(Number(v))&&Number(v)>=0?Number(v):null;
+  const rating=number(c.rating),hires=number(c.totalHires),posted=number(c.totalJobsPosted);
+  let rate=number(c.hireRate);
+  if(rate!==null&&rate>100)rate=null;
+  if(rate===null&&hires!==null&&posted!==null&&posted>0&&hires<=posted)rate=100*hires/posted;
+  const components=[];
+  if(rating!==null&&rating>0&&rating<=5){components.push([rating,.45]);reasons.push(`Sao Upwork: ${rating}/5`);}else missing.push('sao Upwork');
+  if(hires!==null){const score=hires>=50?5:hires>=20?4:hires>=5?3:hires>=1?2:1;components.push([score,.25]);reasons.push(`Đã thuê: ${hires}`);}else missing.push('lịch sử thuê');
+  if(rate!==null){const score=rate>=80?5:rate>=60?4:rate>=40?3:rate>=20?2:1;components.push([score,.2]);reasons.push(`Tỷ lệ thuê: ${Math.round(rate)}%`);}else missing.push('tỷ lệ thuê');
+  if(typeof c.paymentVerified==='boolean'){components.push([c.paymentVerified?5:1,.1]);reasons.push(c.paymentVerified?'Đã xác minh thanh toán':'Chưa xác minh thanh toán');}else missing.push('xác minh thanh toán');
+  const enough=components.length>=2&&(hires!==null||rate!==null);
+  const stars=enough?Math.max(1,Math.min(5,Math.round(components.reduce((sum,[score,weight])=>sum+score*weight,0)/components.reduce((sum,[,weight])=>sum+weight,0)))):null;
+  return {stars,reasons,missing,explanation:`Điểm tổng hợp theo dữ liệu, không phải sao Upwork hay bảo đảm an toàn. ${reasons.join(' · ')}${missing.length?' · Thiếu: '+missing.join(', '):''}. Ngân sách được lọc riêng, không cộng vào điểm khách.`};
+ }
+ const count=state=>Object.keys(titles).filter(k=>state[k].enabled).length;
+ return {options,titles,defaults,sanitize,validate,matches,budget,proposalBucket,count,customerStars};
+})();
+if(typeof module!=='undefined')module.exports=JobFilters;
+/* Data usage, retention preview and trends from active and compacted jobs. */
+const JobData = (() => {
+  const dateParts = new Intl.DateTimeFormat('en-CA', {
+    timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'
+  });
+  let period='week', ongoing=false, basis='receivedAt', group='Dạng nội dung', focus='', query='', combination='';
+  let rate=0, fixed=0;
+  const dateOf = value => {
+    const date = new Date(value || '');
+    if (!Number.isFinite(+date)) return null;
+    const fields=Object.fromEntries(dateParts.formatToParts(date).map(part=>[part.type,part.value]));
+    return {day:fields.year+'-'+fields.month+'-'+fields.day,hour:Number(fields.hour)};
+  };
+  const iso = date => date.toISOString().slice(0,10);
+  const shifted = (date,days) => new Date(+date + days*86400000);
+  const percent = (n,d) => d ? new Intl.NumberFormat('vi',{maximumFractionDigits:1}).format(n/d*100)+'%' : '—';
+  const usd = value => value === null ? '—' : new Intl.NumberFormat('vi',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(value);
+  const median = values => {
+    if(!values.length)return null;
+    values.sort((a,b)=>a-b);
+    return (values[Math.floor((values.length-1)/2)]+values[Math.floor(values.length/2)])/2;
+  };
+  const amount = job => {
+    const budget=JobFilters.budget(job);
+    return budget ? (budget.min+budget.max)/2 : null;
+  };
+  const size = value => value>=1048576 ? (value/1048576).toFixed(1)+' MB' : (value/1024).toFixed(1)+' KB';
+  const select = (id,items,value) => '<select id="'+id+'">'+items.map(([key,label])=>`<option value="${esc(key)}" ${key===value?'selected':''}>${esc(label)}</option>`).join('')+'</select>';
+
+  function periods(today, kind, current) {
+    const date=new Date(today+'T00:00:00Z');
+    const monday=shifted(date,-((date.getUTCDay()+6)%7));
+    const month=offset=>new Date(Date.UTC(date.getUTCFullYear(),date.getUTCMonth()+offset,1));
+    const start=offset=>kind==='month'?month(offset):kind==='week'?shifted(monday,offset*7):shifted(date,offset);
+    const offset=current?0:-1;
+    const first=start(offset), previous=start(offset-1), previousEnd=shifted(first,-1);
+    const aligned=shifted(previous,Math.round((date-first)/86400000));
+    return [[iso(previous),iso(current?new Date(Math.min(+aligned,+previousEnd)):previousEnd)],
+      [iso(first),current?today:iso(shifted(start(0),-1))]];
+  }
+
+  async function storage(container) {
+    container.innerHTML='<h2>Dung lượng dữ liệu</h2><p>Đang đọc dung lượng…</p>';
+    try{
+      const data=await api('/api/job-data');
+      if(!container.isConnected)return;
+      const c=data.counts;
+      container.innerHTML=`<h2>Dung lượng dữ liệu</h2><p><strong>${size(data.dataBytes)}</strong> thư mục dữ liệu · ${size(data.databaseBytes)} SQLite · ${size(data.reusableBytes)} có thể dùng lại trong SQLite</p>
+        <p>${c.job||0} job trong danh sách · ${c.jobstat||0} job đã dọn, còn số liệu · ${c.client||0} khách hàng · ${c.proposal||0} workspace · ${c.sentproposal||0} thư đã gửi</p>
+        <details><summary>Kho nào đang chiếm dung lượng?</summary><ul>${[['job','Job đang giữ'],['jobstat','Số liệu job đã dọn'],['client','Khách hàng'],['proposal','Workspace'],['sentproposal','Thư đã gửi'],['outbox','Dữ liệu thông báo']].map(([key,label])=>`<li>${label} · ${size(data.breakdown[key]||0)}</li>`).join('')}</ul><p class="hint">Dung lượng nội dung, chưa gồm chỉ mục và phần trống của SQLite.</p></details>
+        <p class="hint">Dọn theo giờ nhận: 1–2 sao sau 3 ngày, 3–4 sao hoặc thiếu điểm sau 7 ngày, 5 sao sau 9 ngày. Giữ job Quan tâm, đã gửi thư và job có liên kết. Dung lượng file có thể giữ nguyên sau dọn vì SQLite tái sử dụng trang trống.</p>
+        <button id="jobDataPreview" type="button">Xem trước job có thể dọn</button>
+        <label><input type="checkbox" id="jobDataAuto" ${data.automatic?'checked':''}> Tự dọn khi app chạy</label>
+        <div id="jobDataPlan"></div><p id="jobDataStatus" role="status"></p>`;
+      const preview=async()=>{
+        const plan=await post('/api/job-data',{action:'preview'});
+        const target=container.querySelector('#jobDataPlan');
+        target.innerHTML=`<p><strong>${plan.count} job đủ hạn.</strong></p>${plan.jobs.length?`<ul>${plan.jobs.map(name=>`<li>${esc(name)}</li>`).join('')}</ul>`:''}${plan.count>plan.jobs.length?`<p>Và ${plan.count-plan.jobs.length} job khác.</p>`:''}${plan.count?'<button type="button" id="jobDataClean">Dọn ngay</button>':''}`;
+        const button=target.querySelector('#jobDataClean');
+        if(button)button.onclick=()=>act(async()=>{
+          if(!confirm(`Dọn ${plan.count} job? Mô tả và đánh giá AI của chúng sẽ bị xóa. Mốc và nhãn thống kê được giữ.`))return;
+          const result=await post('/api/job-data',{action:'archive',token:plan.token});
+          await refresh();
+          await storage(container);
+          notice('Đã dọn '+result.count+' job.');
+        });
+        return plan;
+      };
+      const act=async action=>{
+        const controls=[...container.querySelectorAll('button,input')];
+        controls.forEach(el=>el.disabled=true);
+        try{await action();}catch(error){const status=container.querySelector('#jobDataStatus');if(status)status.textContent=error.message;}
+        finally{controls.forEach(el=>el.disabled=false);}
+      };
+      container.querySelector('#jobDataPreview').onclick=()=>act(preview);
+      container.querySelector('#jobDataAuto').onchange=event=>{
+        const checked=event.target.checked;
+        event.target.checked=!checked;
+        void act(async()=>{
+          if(checked){
+            const plan=await preview();
+            if(!confirm(`Bật tự dọn khi app chạy? Hiện có ${plan.count} job đủ hạn. App sẽ áp dụng quy tắc 3 / 7 / 9 ngày.`))return;
+          }
+          await post('/api/job-data',{action:'automatic',enabled:checked});
+          event.target.checked=checked;
+          container.querySelector('#jobDataStatus').textContent=checked?'Đã bật tự dọn.':'Đã tắt tự dọn.';
+        });
+      };
+    }catch(error){if(container.isConnected)container.querySelector('p').textContent=error.message;}
+  }
+
+  async function trends(container) {
+    try{
+      const rows=await api('/api/job-trends');
+      if(!container.isConnected)return;
+      function render(){
+        const [previous,current]=periods(dateOf(Date.now()).day,period,ongoing);
+        const timed=rows.map(job=>({...job,date:dateOf(job[basis])})).filter(job=>job.date);
+        const inRange=range=>timed.filter(job=>job.date.day>=range[0]&&job.date.day<=range[1]);
+        const older=inRange(previous),newer=inRange(current);
+        const groups=[...new Set(rows.flatMap(job=>Object.keys(job.labels||{})))];
+        const sumLabels=(items,keywords=false)=>{
+          const totals=new Map();
+          for(const item of items){
+            const tags=keywords?item.keywords:item.labels?.[group];
+            for(const tag of new Set(tags||[]))totals.set(tag,(totals.get(tag)||0)+1);
+          }
+          return totals;
+        };
+        const compare=(before,after)=>{
+          const totals=new Set([...before.keys(),...after.keys()]);
+          return [...totals].map(name=>({name,before:before.get(name)||0,after:after.get(name)||0}))
+            .sort((a,b)=>(b.after-b.before)-(a.after-a.before)||b.after-a.after||a.name.localeCompare(b.name));
+        };
+        const labels=compare(sumLabels(older),sumLabels(newer));
+        const matchesLabel=job=>(!focus||job.labels?.[group]?.includes(focus))&&
+          (!combination||Object.entries(job.labels||{}).some(([key,tags])=>tags.some(tag=>JSON.stringify([key,tag])===combination)));
+        const focused=newer.filter(matchesLabel);
+        const olderFocused=older.filter(matchesLabel);
+        const combinedOptions=[...new Map(rows.flatMap(job=>Object.entries(job.labels||{}).filter(([key])=>key!==group)
+          .flatMap(([key,tags])=>tags.map(tag=>[JSON.stringify([key,tag]),key+' · '+tag]))))].sort((a,b)=>a[1].localeCompare(b[1]));
+        const words=compare(sumLabels(olderFocused,true),sumLabels(focused,true));
+        const hours=Array.from({length:24},(_,hour)=>focused.filter(job=>job.date.hour===hour));
+        const days=new Map();
+        for(let day=new Date(current[0]+'T00:00:00Z');iso(day)<=current[1];day=shifted(day,1))days.set(iso(day),0);
+        for(const job of focused)days.set(job.date.day,days.get(job.date.day)+1);
+        const countries=new Map();
+        for(const job of focused){
+          const key=job.country||'Chưa rõ';
+          if(!countries.has(key))countries.set(key,[]);
+          countries.get(key).push(job);
+        }
+        const stars=items=>items.filter(job=>Number.isInteger(job.stars));
+        const low=items=>items.filter(job=>job.stars===1||job.stars===2).length;
+        const high=items=>items.filter(job=>job.stars===5).length;
+        const strong=items=>items.filter(job=>{
+          const budget=JobFilters.budget(job);
+          return job.stars===5&&budget&&budget.min>=(budget.type==='hourly'?rate:fixed);
+        }).length;
+        const finances=(items,type)=>median(items.filter(job=>JobFilters.budget(job)?.type===type).map(amount));
+        const topHour=hours.reduce((best,items,h)=>items.length>hours[best].length?h:best,0);
+        const bestHour=hours.reduce((best,items,h)=>strong(items)>strong(hours[best])?h:best,0);
+        const countryRows=[...countries.entries()].sort((a,b)=>b[1].length-a[1].length);
+        const grid=(headers,body)=>`<div class="analytics-table-scroll"><table><thead><tr>${headers.map(label=>`<th>${label}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+        const filtered=labels.filter(row=>row.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()));
+        const labelRows=filtered.map(row=>`<tr><td><button type="button" data-trend-label="${esc(row.name)}">${esc(row.name)}</button></td><td>${row.before}/${older.length} · ${percent(row.before,older.length)}</td><td>${row.after}/${newer.length} · ${percent(row.after,newer.length)}</td><td>${row.after-row.before>0?'+':''}${row.after-row.before}</td></tr>`).join('');
+        container.innerHTML=`<h2>Xu hướng từ feed Toolkit</h2>
+          <div class="analytics-job-controls"><label>Kỳ ${select('trendPeriod',[['day','Ngày'],['week','Tuần'],['month','Tháng']],period)}</label>
+          <label><input type="checkbox" id="trendOngoing" ${ongoing?'checked':''}> Kỳ hiện tại</label>
+          <label>Mốc giờ ${select('trendBasis',[['receivedAt','Toolkit nhận'],['postedAt','Upwork đăng / làm mới']],basis)}</label></div>
+          <p class="hint">${current.join(' → ')} · so với ${previous.join(' → ')} · Giờ Việt Nam. ${rows.length-timed.length} job thiếu mốc giờ đã chọn.</p>
+          <p><strong>${focused.length}/${newer.length} job</strong> · ${focused.filter(job=>job.openedAt).length} đã mở · ${focused.filter(job=>job.proposalSent||job.proposalSentAt).length} đã gửi · ${focused.filter(job=>job.skippedAt).length} đánh dấu bỏ qua · ${focused.filter(job=>job.archivedAt&&!job.openedAt).length} đã dọn khi chưa mở được ghi nhận</p>
+          <p>Giờ nhiều job nhất: <strong>${hours[topHour].length?topHour+'h · '+hours[topHour].length+' job':'—'}</strong>. Giờ có nhiều job 5 sao đạt ngưỡng: <strong>${strong(hours[bestHour])?bestHour+'h · '+strong(hours[bestHour])+' job':'—'}</strong>.</p>
+          <div class="analytics-job-controls"><label>Nhóm nhãn ${select('trendGroup',groups.map(key=>[key,key]),group)}</label><label>Tìm nhãn <input id="trendSearch" value="${esc(query)}"></label>
+          <label>Kết hợp với ${select('trendCombine',[['','Không lọc thêm'],...combinedOptions],combination)}</label></div>
+          ${labelRows?grid(['Nhãn','Kỳ trước','Kỳ này','± job'],labelRows):'<p>Chưa có nhãn phù hợp.</p>'}
+          <h3>Từ khóa ${focus?'· '+esc(focus):''} ${focus?'<button id="trendClear">Xem mọi job</button>':''}</h3>
+          ${grid(['Từ khóa','Kỳ trước','Kỳ này'],words.slice(0,12).map(row=>`<tr><td>${esc(row.name)}</td><td>${row.before}/${olderFocused.length} · ${percent(row.before,olderFocused.length)}</td><td>${row.after}/${focused.length} · ${percent(row.after,focused.length)}</td></tr>`).join(''))}
+          <details><summary>Nhịp từng ngày</summary>${grid(['Ngày','Job'],[...days].map(([day,n])=>`<tr><td>${day}</td><td>${n}</td></tr>`).join(''))}</details>
+          <details><summary>Khung giờ và chất lượng</summary>
+          <div class="analytics-job-controls"><label>Từ USD/giờ <input id="trendRate" type="number" min="0" value="${rate}"></label><label>Từ USD trọn gói <input id="trendFixed" type="number" min="0" value="${fixed}"></label></div>
+          ${grid(['Giờ','Job','5 sao','5 sao đạt ngưỡng','1–2 sao / có điểm'],hours.map((items,h)=>`<tr><td>${h}h</td><td>${items.length}</td><td>${high(items)}</td><td>${strong(items)}</td><td>${low(items)}/${stars(items).length} · ${percent(low(items),stars(items).length)}</td></tr>`).join(''))}</details>
+          <details><summary>Quốc gia khách và ngân sách</summary>${grid(['Quốc gia','Kỳ trước → kỳ này','1–2 sao / có điểm','5 sao','USD/giờ','USD trọn gói','Khách từng chi','Giờ cao điểm'],countryRows.map(([country,items])=>{
+            const distribution=Array.from({length:24},(_,h)=>items.filter(job=>job.date.hour===h).length);
+            const previousCount=olderFocused.filter(job=>(job.country||'Chưa rõ')===country).length;
+            return `<tr><td>${esc(country)}</td><td>${previousCount} → ${items.length}</td><td>${low(items)}/${stars(items).length} · ${percent(low(items),stars(items).length)}</td><td>${high(items)}</td><td>${usd(finances(items,'hourly'))}</td><td>${usd(finances(items,'fixed'))}</td><td>${usd(median(items.map(job=>job.totalSpent).filter(Number.isFinite)))}</td><td>${distribution.indexOf(Math.max(...distribution))}h</td></tr>`;
+          }).join(''))}<p class="hint">Tiền là trung vị trên những job có dữ liệu; ngân sách dùng điểm giữa khoảng giá. Khách từng chi là dữ liệu lịch sử, tách riêng với giá của job hiện tại.</p></details>
+          <p class="hint">Nhãn dựa trên cụm từ trong tiêu đề, mô tả và kỹ năng. Một job có thể thuộc nhiều nhãn. Feed đo nhu cầu đăng job, còn kết quả khách tuyển cần dữ liệu xác nhận.</p>`;
+        const on=(id,handler)=>{const el=container.querySelector('#'+id);if(el)el.onchange=handler;};
+        on('trendPeriod',e=>{period=e.target.value;render();});
+        on('trendOngoing',e=>{ongoing=e.target.checked;render();});
+        on('trendBasis',e=>{basis=e.target.value;render();});
+        on('trendGroup',e=>{group=e.target.value;focus='';query='';combination='';render();});
+        on('trendCombine',e=>{combination=e.target.value;render();});
+        on('trendSearch',e=>{query=e.target.value;render();});
+        on('trendRate',e=>{rate=Math.max(0,Number(e.target.value)||0);render();container.querySelector('#trendRate').closest('details').open=true;});
+        on('trendFixed',e=>{fixed=Math.max(0,Number(e.target.value)||0);render();container.querySelector('#trendFixed').closest('details').open=true;});
+        for(const button of container.querySelectorAll('[data-trend-label]'))button.onclick=()=>{focus=button.dataset.trendLabel;render();};
+        const clear=container.querySelector('#trendClear');if(clear)clear.onclick=()=>{focus='';render();};
+      }
+      render();
+    }catch(error){if(container.isConnected)container.textContent=error.message;}
+  }
+
+  return {storage,trends,periods};
+})();
+if(typeof module!=='undefined')module.exports=JobData;
+
+const panel=document.getElementById('previewPanel');
+function show(name){
+  document.getElementById('showTrends').setAttribute('aria-pressed',String(name==='trends'));
+  document.getElementById('showStorage').setAttribute('aria-pressed',String(name==='storage'));
+  JobData[name](panel);
+}
+document.getElementById('showTrends').onclick=()=>show('trends');
+document.getElementById('showStorage').onclick=()=>show('storage');
+show('trends');
+</script></html>
