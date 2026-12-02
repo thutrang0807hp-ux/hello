@@ -699,7 +699,9 @@ html[data-theme=dark] .trend-dashboard{--trend-ink:#e1f3e9;--trend-muted:#a9c8ba
 .analytics-section-tabs button:focus-visible{outline:2px solid #3a8c6a;outline-offset:-2px}
 .analytics-tab-panel:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr);gap:17px;min-width:0}
 .analytics-tab-panel[hidden]{display:none}
+.analytics-unified .analytics-grid{gap:15px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 .analytics-tab-panel .analytics-daily-chart{max-height:330px}
+@media(max-width:950px){.analytics-unified .analytics-grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:850px){.analytics-section-tabs button{flex-grow:0}}
 .analytics-unified .analytics-advice{padding:17px 21px;border-radius:13px;background:#194a3a}
 .analytics-unified .analytics-advice h2{font-size:20px;margin:5px 0 9px}
@@ -1156,11 +1158,9 @@ const Analytics=(()=>{
  trends.className='analytics-panel';
  trends.textContent='Đang tải xu hướng job…';
  const sections=[
-   ['analyticsRhythm','Nhịp job',[workspace.querySelector('.analytics-advice'),workspace.querySelector('.analytics-jobs')]],
-   ['analyticsPipeline','Thư & hợp đồng',[workspace.querySelector('.analytics-pipeline')]],
-   ['analyticsTrends','Xu hướng',[trends]],
-   ['analyticsTemplates','Hiệu quả mẫu',[workspace.querySelector('.analytics-templates')]],
-   ['analyticsClosing','Kết quả trao đổi',[workspace.querySelector('.analytics-closing')]]
+   ['analyticsRhythm','Nhịp job & hợp đồng',[workspace.querySelector('.analytics-advice'),workspace.querySelector('.analytics-grid')]],
+   ['analyticsTrends','Xu hướng công việc',[trends]],
+   ['analyticsOutreach','Hiệu quả tiếp cận',[workspace.querySelector('.analytics-templates'),workspace.querySelector('.analytics-closing')]]
  ];
  const tabList=document.createElement('div');
  tabList.className='analytics-section-tabs';
@@ -1186,7 +1186,6 @@ const Analytics=(()=>{
    workspace.append(panel);
    return {id,tab,panel};
  });
- workspace.querySelector('.analytics-grid').remove();
  function selectTab(index,focus=false){
    activeSection=tabs[index].id;
    tabs.forEach(({tab,panel},i)=>{
