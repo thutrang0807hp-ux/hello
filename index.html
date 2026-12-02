@@ -687,6 +687,55 @@ html[data-theme=dark] .trend-dashboard{--trend-ink:#e1f3e9;--trend-muted:#a9c8ba
 .trend-day-table{margin-top:13px;color:var(--trend-muted)}.trend-day-table summary{cursor:pointer}
 @media(max-width:600px){.trend-dashboard :is(.trend-period,.trend-tabs) button{min-height:44px}.trend-stats{grid-template-columns:1fr}.trend-stats>button{padding:10px}}
 
+
+/* Trend report visual hierarchy */
+.trend-dashboard{--trend-accent:#287253;--trend-bar-start:#78b69a;--trend-bar-end:#388764}
+.trend-dashboard .trend-header{gap:16px;margin-bottom:18px}
+.trend-dashboard .trend-header h2{font-size:clamp(23px,2.5vw,30px)}
+.trend-dashboard .trend-header p{margin-top:6px}
+.trend-dashboard .trend-hero{grid-template-columns:minmax(160px,.8fr) minmax(0,3fr);gap:0;padding:0;overflow:hidden;border:1px solid var(--trend-line);border-radius:16px;background:var(--trend-paper);color:var(--trend-ink);box-shadow:0 3px 12px #183b2c0b}
+.trend-overview{height:100%;padding:22px;background:var(--trend-tint);border-inline-end:1px solid var(--trend-line)}
+.trend-dashboard :is(.trend-kicker,.trend-hero-change){color:var(--trend-muted)}
+.trend-dashboard .trend-hero-number{font-size:clamp(38px,4vw,54px);color:var(--trend-ink)}
+.trend-plot{min-width:0;padding:17px 20px 12px}
+.trend-plot-title{display:block;font-size:12px;margin-bottom:5px;color:var(--trend-muted)}
+.trend-dashboard .trend-bar-day{color:var(--trend-muted);font-variant-numeric:tabular-nums}
+.trend-dashboard .trend-bar-track{height:68px;border-bottom:1px solid var(--trend-line)}
+.trend-dashboard .trend-bar{background:linear-gradient(var(--trend-bar-start),var(--trend-bar-end));border-radius:5px 5px 0 0}
+.trend-dashboard .trend-bar.level-10{background:var(--trend-accent)}
+.trend-dashboard .trend-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:14px 0 10px;border:1px solid var(--trend-line);border-radius:13px;background:var(--trend-line);overflow:hidden}
+.trend-dashboard .trend-stats>button{border:0;border-radius:0;display:grid;align-content:start;gap:3px;padding:14px 16px}
+.trend-dashboard .trend-stats>button:focus-visible{outline-offset:-3px}
+.trend-dashboard .trend-stats strong{margin:0;line-height:1.18}
+.trend-dashboard .trend-stats>button small{line-height:1.4}
+.trend-dashboard .trend-journey{margin:0 0 20px;font-size:12px}
+.trend-dashboard .trend-controls{align-items:center;border-bottom:1px solid var(--trend-line);padding-bottom:8px;margin-bottom:14px}
+.trend-dashboard .trend-controls .trend-tabs button[aria-pressed=true]{box-shadow:inset 0 -2px var(--trend-accent)}
+.trend-dashboard .trend-split{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.trend-dashboard .trend-card{padding:16px 18px}
+.trend-topic-legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 3px;color:var(--trend-muted);font-size:11px}
+.trend-topic-legend span{display:inline-flex;align-items:center;gap:5px}
+.trend-topic-legend i{display:inline-block;width:12px;height:4px;border-radius:3px}
+.trend-dashboard .trend-topic-list{gap:5px}
+.trend-dashboard .trend-topic{padding:10px;border-color:var(--trend-line);background:var(--trend-paper)}
+.trend-dashboard .trend-topic[aria-pressed=true]{border-color:var(--trend-accent)}
+.trend-dashboard .trend-compare{max-width:100%;gap:4px;margin-top:7px}
+.trend-dashboard .trend-keyword{padding:9px 0;gap:12px}
+.trend-dashboard .trend-keyword strong{overflow-wrap:anywhere}
+.trend-dashboard .trend-keyword>span{font-weight:700;color:var(--trend-accent)}
+html[data-theme=dark] .trend-dashboard{--trend-accent:#9adeb6;--trend-bar-start:#a5dfba;--trend-bar-end:#65ab89}
+@media(max-width:720px){
+ .trend-dashboard .trend-split{grid-template-columns:minmax(0,1fr)}
+ .trend-dashboard .trend-plot{padding-inline:12px}
+}
+@media(max-width:520px){
+ .trend-dashboard .trend-hero,.trend-dashboard .trend-stats{grid-template-columns:minmax(0,1fr)}
+ .trend-overview{padding:13px 16px;border-inline-end:0;border-bottom:1px solid var(--trend-line)}
+ .trend-dashboard .trend-stats>button{grid-template-columns:minmax(0,1fr) auto;column-gap:8px;padding:10px 12px}
+ .trend-dashboard .trend-stats>button strong{grid-column:2;grid-row:1/span 2;align-self:center;text-align:right;max-width:145px}
+ .trend-dashboard .trend-bars.is-month .trend-bar-day{min-width:12px}
+}
+
 /* Analytics report tabs */
 .analytics-unified{--report-line:#dbe8e1;--report-ink:#19362e;--report-muted:#537067;--report-surface:#fff;--report-tint:#f1f7f4;width:100%;gap:17px}
 .analytics-unified .analytics-toolbar{align-items:center;flex-wrap:wrap}
@@ -1027,12 +1076,12 @@ const JobData = (() => {
         container.classList.add('trend-dashboard');
         container.innerHTML=`<header class="trend-header"><div><h2>Xu hướng công việc</h2><p>${dateLabel(current[0])}–${dateLabel(current[1])} · so với ${dateLabel(previous[0])}–${dateLabel(previous[1])} · giờ Việt Nam</p></div>
           <div class="trend-period" aria-label="Kỳ báo cáo">${[['day','Ngày'],['week','Tuần'],['month','Tháng']].map(([key,label])=>`<button type="button" data-trend-period="${key}" aria-pressed="${period===key}">${label}</button>`).join('')}</div></header>
-          <div class="trend-hero"><div><span class="trend-kicker">Job trong kỳ</span><strong class="trend-hero-number">${focused.length}</strong><span class="trend-hero-change">${delta(focused.length-olderFocused.length)} so với kỳ trước</span></div><div class="trend-bars ${days.size>10?'is-month':''}" role="img" aria-label="Số job từng ngày">${bars}</div></div>
+          <div class="trend-hero"><div class="trend-overview"><span class="trend-kicker">Job trong kỳ</span><strong class="trend-hero-number">${focused.length}</strong><span class="trend-hero-change">${delta(focused.length-olderFocused.length)} so với kỳ trước</span></div><div class="trend-plot"><b class="trend-plot-title">Số job từng ngày</b><div class="trend-bars ${days.size>10?'is-month':''}" role="img" aria-label="Số job từng ngày">${bars}</div></div></div>
           <div class="trend-stats"><button type="button" data-trend-jump="all"><span>Giờ đông nhất</span><strong>${hours[topHour].length?topHour+'h':'—'}</strong><small>${hours[topHour].length} job · ngày đông nhất ${dateLabel(activeDay[0])}</small></button><button type="button" data-trend-jump="budget"><span>Giờ nhiều job 5 sao đạt ngưỡng</span><strong>${strong(hours[bestHour])?bestHour+'h':'—'}</strong><small>${strong(hours[bestHour])} job đạt ngưỡng ngân sách</small></button><button type="button" id="trendTopTopic" ${topTopic?'':'disabled'}><span>Chủ đề tăng nhiều nhất</span><strong class="trend-stat-topic">${esc(topTopic?.name||'—')}</strong><small>${topTopic?delta(topTopic.after-topTopic.before)+' job so với kỳ trước':'Chưa có nhóm tăng trong kỳ'}</small></button></div>
           <p class="trend-journey">${activity} đã mở · ${submitted} đã gửi proposal · ${cleaned} job đã dọn chưa ghi nhận mở</p>
           <div class="trend-controls"><div class="trend-tabs" aria-label="Chi tiết xu hướng">${[['topics','Chủ đề & từ khóa'],['hours','Khung giờ'],['countries','Quốc gia & ngân sách']].map(([key,label])=>`<button type="button" data-trend-tab="${key}" aria-pressed="${activeTab===key}">${label}</button>`).join('')}</div>
           <details class="trend-filter" ${filtersOpen?'open':''}><summary>Bộ lọc</summary><div class="analytics-job-controls"><label><input type="checkbox" id="trendOngoing" ${ongoing?'checked':''}> Kỳ hiện tại</label><label>Mốc giờ ${select('trendBasis',[['receivedAt','Toolkit nhận'],['postedAt','Upwork đăng / làm mới']],basis)}</label><label>Nhóm nhãn ${select('trendGroup',groups.map(key=>[key,key]),group)}</label><label>Tìm nhãn <input id="trendSearch" value="${esc(query)}"></label><label>Kết hợp với ${select('trendCombine',[['','Không lọc thêm'],...combinedOptions],combination)}</label></div></details></div>
-          ${activeTab==='topics'?`<div class="trend-split"><section class="trend-card"><h3>Chủ đề</h3><p>Chọn chủ đề để xem từ khóa trong nhóm đó.</p><div class="trend-topic-list">${labelRows||'<p>Chưa có nhãn phù hợp.</p>'}</div></section>
+          ${activeTab==='topics'?`<div class="trend-split"><section class="trend-card"><h3>Chủ đề</h3><p>Chọn một chủ đề để lọc từ khóa.</p><div class="trend-topic-legend"><span><i class="trend-compare-before"></i>Kỳ trước</span><span><i class="trend-compare-after"></i>Kỳ này</span></div><div class="trend-topic-list">${labelRows||'<p>Chưa có nhãn phù hợp.</p>'}</div></section>
             <section class="trend-card"><div class="trend-card-head"><h3>Từ khóa${focus?' · '+esc(focus):''}</h3>${focus?'<button type="button" id="trendClear">Bỏ lọc</button>':''}</div><p>Số job có nhắc đến, kỳ trước → kỳ này.</p>${wordRows||'<p>Chưa có từ khóa trong kỳ này.</p>'}</section></div>`:''}
           ${activeTab==='hours'?`<section class="trend-card"><h3>Khung giờ và chất lượng</h3>
             <div class="trend-tabs" aria-label="Số liệu bảng màu">${[['all','Tất cả'],['stars','5 sao'],['budget','5 sao đạt ngân sách']].map(([key,label])=>`<button type="button" data-trend-heat-mode="${key}" aria-pressed="${heatMode===key}">${label}</button>`).join('')}</div>
