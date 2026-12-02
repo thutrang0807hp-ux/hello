@@ -955,11 +955,26 @@ html[data-theme=dark] #settings-panel-data{--storage-tint:#263b31;--storage-acce
 .storage-table :is(th,td):not(:first-child){text-align:right;white-space:nowrap}
 .storage-group>.hint{margin:9px 0 0}
 .storage-cleanup{margin-top:12px}
-.storage-actions{justify-content:flex-start;margin:12px 0}
-.settings-workspace .storage-actions .settings-toggle{margin:0}
+.storage-actions{justify-content:flex-start;align-items:center;margin:12px 0;gap:8px 12px}
+.settings-workspace .storage-actions>#jobDataPreview,
+.settings-workspace .storage-actions>.settings-toggle{margin:0;min-height:42px}
+.settings-workspace .storage-actions>.settings-toggle{
+  display:inline-flex;align-items:center;flex-wrap:nowrap;gap:8px;padding:0 11px;border:1px solid var(--line);
+  border-radius:8px;line-height:1.3;cursor:pointer
+}
 .storage-rules{font-size:12px;color:var(--muted)}
 .storage-rules summary{cursor:pointer}
-#jobDataPlan:not(:empty){margin-top:12px;padding:10px 12px;border-radius:9px;background:var(--storage-tint)}
+#jobDataPlan:not(:empty){margin-top:12px;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.storage-plan-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:13px;background:var(--storage-tint)}
+.storage-plan-head strong{font-size:16px;color:var(--storage-accent)}
+.storage-plan-head p,.storage-plan-list p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.storage-plan-head .storage-clean-button{margin:0;background:#873e38;border-color:#873e38;color:#fff}
+.storage-plan-head .storage-clean-button:hover{background:#70312d;border-color:#70312d;color:#fff}
+.storage-plan-list{padding:10px 13px;background:var(--surface)}
+.storage-plan-list summary{cursor:pointer;font-size:13px;font-weight:650}
+.storage-plan-list summary span{margin-left:4px;color:var(--muted);font-variant-numeric:tabular-nums}
+.storage-plan-list ul{list-style:none;margin:8px 0 0;padding:0;max-height:190px;overflow:auto}
+.storage-plan-list li{padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
 #jobDataStatus:empty{display:none}
 @media(max-width:460px){
   .storage-metrics>div,.storage-group{padding:8px}
@@ -1152,7 +1167,17 @@ const JobData = (() => {
       const preview=async()=>{
         const plan=await post('/api/job-data',{action:'preview'});
         const target=container.querySelector('#jobDataPlan');
-        target.innerHTML=`<p><strong>${plan.count} job đủ hạn.</strong></p>${plan.jobs.length?`<ul>${plan.jobs.map(name=>`<li>${esc(name)}</li>`).join('')}</ul>`:''}${plan.count>plan.jobs.length?`<p>Và ${plan.count-plan.jobs.length} job khác.</p>`:''}${plan.count?'<button type="button" id="jobDataClean">Dọn ngay</button>':''}`;
+        target.innerHTML=`<div class="storage-plan-head">
+          <div><strong>${plan.count} job đủ hạn</strong>
+            <p>${plan.count ? 'Dọn cả nhóm trong một lần. Số liệu thống kê vẫn được giữ.' : 'Hiện chưa có job nào đủ điều kiện dọn.'}</p>
+          </div>
+          ${plan.count ? '<button type="button" id="jobDataClean" class="storage-clean-button">Dọn ngay</button>' : ''}
+        </div>
+        ${plan.jobs.length ? `<details class="storage-plan-list">
+          <summary>Danh sách job <span>${plan.jobs.length}/${plan.count}</span></summary>
+          <ul>${plan.jobs.map(name=>`<li>${esc(name)}</li>`).join('')}</ul>
+          ${plan.count>plan.jobs.length ? `<p>Còn ${plan.count-plan.jobs.length} job trong nhóm dọn.</p>` : ''}
+        </details>` : ''}`;
         const button=target.querySelector('#jobDataClean');
         if(button)button.onclick=()=>act(async()=>{
           if(!confirm(`Dọn ${plan.count} job? Mô tả và đánh giá AI của chúng sẽ bị xóa. Mốc và nhãn thống kê được giữ.`))return;
