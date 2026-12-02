@@ -689,20 +689,20 @@ html[data-theme=dark] .trend-dashboard{--trend-ink:#e1f3e9;--trend-muted:#a9c8ba
 
 
 /* Trend report visual hierarchy */
-.trend-dashboard{--trend-accent:#287253;--trend-bar-start:#78b69a;--trend-bar-end:#388764}
+.trend-dashboard{--trend-accent:#287253;--trend-bar-start:#a5efdb;--trend-bar-end:#51c4a2}
 .trend-dashboard .trend-header{gap:16px;margin-bottom:18px}
 .trend-dashboard .trend-header h2{font-size:clamp(23px,2.5vw,30px)}
 .trend-dashboard .trend-header p{margin-top:6px}
-.trend-dashboard .trend-hero{grid-template-columns:minmax(160px,.8fr) minmax(0,3fr);gap:0;padding:0;overflow:hidden;border:1px solid var(--trend-line);border-radius:16px;background:var(--trend-paper);color:var(--trend-ink);box-shadow:0 3px 12px #183b2c0b}
-.trend-overview{height:100%;padding:22px;background:var(--trend-tint);border-inline-end:1px solid var(--trend-line)}
-.trend-dashboard :is(.trend-kicker,.trend-hero-change){color:var(--trend-muted)}
-.trend-dashboard .trend-hero-number{font-size:clamp(38px,4vw,54px);color:var(--trend-ink)}
+.trend-dashboard .trend-hero{grid-template-columns:minmax(160px,.8fr) minmax(0,3fr);gap:0;padding:0;overflow:hidden;border:1px solid #245a4b;border-radius:16px;background:#164638;color:#f1fbf6;box-shadow:0 3px 12px #183b2c1a}
+.trend-overview{height:100%;padding:22px;border-inline-end:1px solid #b6edda32}
+.trend-dashboard :is(.trend-kicker,.trend-hero-change){color:#c9eddf}
+.trend-dashboard .trend-hero-number{font-size:clamp(38px,4vw,54px);color:#f1fbf6}
 .trend-plot{min-width:0;padding:17px 20px 12px}
-.trend-plot-title{display:block;font-size:12px;margin-bottom:5px;color:var(--trend-muted)}
-.trend-dashboard .trend-bar-day{color:var(--trend-muted);font-variant-numeric:tabular-nums}
-.trend-dashboard .trend-bar-track{height:68px;border-bottom:1px solid var(--trend-line)}
-.trend-dashboard .trend-bar{background:linear-gradient(var(--trend-bar-start),var(--trend-bar-end));border-radius:5px 5px 0 0}
-.trend-dashboard .trend-bar.level-10{background:var(--trend-accent)}
+.trend-plot-title{display:block;font-size:12px;margin-bottom:5px;color:#c9eddf}
+.trend-dashboard .trend-bar-day{color:#e4f7ee;font-variant-numeric:tabular-nums}
+.trend-dashboard .trend-bar-track{height:68px;border-bottom:1px solid #c6f4e345;padding-bottom:2px}
+.trend-dashboard .trend-bar{background:linear-gradient(var(--trend-bar-start),var(--trend-bar-end));width:min(76%,28px);border-radius:999px}
+.trend-dashboard .trend-bar.level-10{background:linear-gradient(#f4edaa,#cde68f)}
 .trend-dashboard .trend-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;margin:14px 0 10px;border:1px solid var(--trend-line);border-radius:13px;background:var(--trend-line);overflow:hidden}
 .trend-dashboard .trend-stats>button{border:0;border-radius:0;display:grid;align-content:start;gap:3px;padding:14px 16px}
 .trend-dashboard .trend-stats>button:focus-visible{outline-offset:-3px}
@@ -730,11 +730,28 @@ html[data-theme=dark] .trend-dashboard{--trend-accent:#9adeb6;--trend-bar-start:
 }
 @media(max-width:520px){
  .trend-dashboard .trend-hero,.trend-dashboard .trend-stats{grid-template-columns:minmax(0,1fr)}
- .trend-overview{padding:13px 16px;border-inline-end:0;border-bottom:1px solid var(--trend-line)}
+ .trend-overview{padding:13px 16px;border-inline-end:0;border-bottom:1px solid #b6edda32}
  .trend-dashboard .trend-stats>button{grid-template-columns:minmax(0,1fr) auto;column-gap:8px;padding:10px 12px}
  .trend-dashboard .trend-stats>button strong{grid-column:2;grid-row:1/span 2;align-self:center;text-align:right;max-width:145px}
  .trend-dashboard .trend-bars.is-month .trend-bar-day{min-width:12px}
 }
+
+
+.trend-dashboard .trend-period{background:var(--trend-tint);border-radius:999px}
+.trend-dashboard .trend-period button{border-radius:999px}
+.trend-dashboard .trend-period button[aria-pressed=true]{background:#245f4b;color:#f4fff8;box-shadow:none}
+.trend-dashboard .trend-topics-card{background:#dff2e8;border-color:#c1e0d0}
+.trend-dashboard .trend-keywords-card{background:#eee8f8;border-color:#ded1f0}
+.trend-dashboard .trend-topics-card .trend-topic{background:#f1fbf5;border-color:#c6e4d3}
+.trend-dashboard .trend-topics-card .trend-topic:hover,.trend-dashboard .trend-topics-card .trend-topic[aria-pressed=true]{background:#ccebdd;border-color:#80b69b}
+.trend-dashboard .trend-keywords-card .trend-keyword{border-color:#dcd0ec}
+.trend-dashboard .trend-keywords-card .trend-keyword>span{color:#64468a;background:#e2d6f1;border-radius:999px;padding:4px 9px}
+html[data-theme=dark] .trend-dashboard .trend-topics-card{background:#213e33;border-color:#3a6350}
+html[data-theme=dark] .trend-dashboard .trend-keywords-card{background:#332d48;border-color:#504665}
+html[data-theme=dark] .trend-dashboard .trend-topics-card .trend-topic{background:#294a3d;border-color:#426955}
+html[data-theme=dark] .trend-dashboard .trend-topics-card .trend-topic:is(:hover,[aria-pressed=true]){background:#37634e;border-color:#79b498}
+html[data-theme=dark] .trend-dashboard .trend-keywords-card .trend-keyword{border-color:#534969}
+html[data-theme=dark] .trend-dashboard .trend-keywords-card .trend-keyword>span{color:#f0e6ff;background:#554369}
 
 /* Analytics report tabs */
 .analytics-unified{--report-line:#dbe8e1;--report-ink:#19362e;--report-muted:#537067;--report-surface:#fff;--report-tint:#f1f7f4;width:100%;gap:17px}
@@ -1081,8 +1098,8 @@ const JobData = (() => {
           <p class="trend-journey">${activity} đã mở · ${submitted} đã gửi proposal · ${cleaned} job đã dọn chưa ghi nhận mở</p>
           <div class="trend-controls"><div class="trend-tabs" aria-label="Chi tiết xu hướng">${[['topics','Chủ đề & từ khóa'],['hours','Khung giờ'],['countries','Quốc gia & ngân sách']].map(([key,label])=>`<button type="button" data-trend-tab="${key}" aria-pressed="${activeTab===key}">${label}</button>`).join('')}</div>
           <details class="trend-filter" ${filtersOpen?'open':''}><summary>Bộ lọc</summary><div class="analytics-job-controls"><label><input type="checkbox" id="trendOngoing" ${ongoing?'checked':''}> Kỳ hiện tại</label><label>Mốc giờ ${select('trendBasis',[['receivedAt','Toolkit nhận'],['postedAt','Upwork đăng / làm mới']],basis)}</label><label>Nhóm nhãn ${select('trendGroup',groups.map(key=>[key,key]),group)}</label><label>Tìm nhãn <input id="trendSearch" value="${esc(query)}"></label><label>Kết hợp với ${select('trendCombine',[['','Không lọc thêm'],...combinedOptions],combination)}</label></div></details></div>
-          ${activeTab==='topics'?`<div class="trend-split"><section class="trend-card"><h3>Chủ đề</h3><p>Chọn một chủ đề để lọc từ khóa.</p><div class="trend-topic-legend"><span><i class="trend-compare-before"></i>Kỳ trước</span><span><i class="trend-compare-after"></i>Kỳ này</span></div><div class="trend-topic-list">${labelRows||'<p>Chưa có nhãn phù hợp.</p>'}</div></section>
-            <section class="trend-card"><div class="trend-card-head"><h3>Từ khóa${focus?' · '+esc(focus):''}</h3>${focus?'<button type="button" id="trendClear">Bỏ lọc</button>':''}</div><p>Số job có nhắc đến, kỳ trước → kỳ này.</p>${wordRows||'<p>Chưa có từ khóa trong kỳ này.</p>'}</section></div>`:''}
+          ${activeTab==='topics'?`<div class="trend-split"><section class="trend-card trend-topics-card"><h3>Chủ đề</h3><p>Chọn một chủ đề để lọc từ khóa.</p><div class="trend-topic-legend"><span><i class="trend-compare-before"></i>Kỳ trước</span><span><i class="trend-compare-after"></i>Kỳ này</span></div><div class="trend-topic-list">${labelRows||'<p>Chưa có nhãn phù hợp.</p>'}</div></section>
+            <section class="trend-card trend-keywords-card"><div class="trend-card-head"><h3>Từ khóa${focus?' · '+esc(focus):''}</h3>${focus?'<button type="button" id="trendClear">Bỏ lọc</button>':''}</div><p>Số job có nhắc đến, kỳ trước → kỳ này.</p>${wordRows||'<p>Chưa có từ khóa trong kỳ này.</p>'}</section></div>`:''}
           ${activeTab==='hours'?`<section class="trend-card"><h3>Khung giờ và chất lượng</h3>
             <div class="trend-tabs" aria-label="Số liệu bảng màu">${[['all','Tất cả'],['stars','5 sao'],['budget','5 sao đạt ngân sách']].map(([key,label])=>`<button type="button" data-trend-heat-mode="${key}" aria-pressed="${heatMode===key}">${label}</button>`).join('')}</div>
             ${heatmap}<div class="trend-heat-legend" aria-label="Thang số job"><span>0 job</span>${[0,1,2,3,4].map(level=>`<i class="trend-heat-cell level-${level}" aria-hidden="true"></i>`).join('')}<span>${Math.max(0,...heatDays.flat().map(heatValue))} job</span></div><p id="trendHeatDetail" role="status">Chọn ô hoặc dùng phím mũi tên để xem số job.</p>
