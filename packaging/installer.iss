@@ -3,9 +3,9 @@
 [Setup]
 AppId={#DeskAppId}
 AppName=Freelance Desk
-AppVersion=1.2.8
+AppVersion=1.2.9
 #ifdef UpdateOnly
-AppVerName=Freelance Desk 1.2.8 - Cập nhật
+AppVerName=Freelance Desk 1.2.9 - Cập nhật
 DefaultDirName={code:UpdateDirectory}
 DisableDirPage=yes
 DisableProgramGroupPage=yes
