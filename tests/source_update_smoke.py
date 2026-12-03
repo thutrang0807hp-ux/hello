@@ -41,7 +41,7 @@ def main(directory, updater):
         immutable = [pointer, token_file, root / 'FreelanceDesk.exe', root / '_runtime/python.exe']
         before = [file.read_bytes() for file in immutable]
         assert not (root / 'public/job-trends.js').exists()
-        subprocess.run([str(updater), *flags, f'/DIR={root}'], timeout=120, check=True)
+        subprocess.run([str(updater), *flags], timeout=120, check=True)
         assert [file.read_bytes() for file in immutable] == before
 
         with socket.socket() as probe:
@@ -73,7 +73,7 @@ def main(directory, updater):
                 assert Path(json.loads(get('/api/settings'))['storagePath']) == data
             finally:
                 app.terminate()
-    print('PASS: updated the legacy Windows layout, started its existing runtime, and kept the launcher, selected data, token, records and archived trends.')
+    print('PASS: detected the legacy Windows install from its desktop shortcut and updated it, started its existing runtime, and kept the launcher, selected data, token, records and archived trends.')
 
 
 if __name__ == '__main__':

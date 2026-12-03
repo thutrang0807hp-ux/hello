@@ -100,8 +100,19 @@ jobs:
           $installDir = Join-Path $env:RUNNER_TEMP 'Freelance Desk Existing'
           & 7z x $previous "-o$installDir" -y -bso0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python tests/source_update_smoke.py "$installDir" dist/installer/FreelanceDesk-Cap-Nhat-Ban-Cu.exe
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $desktop = [Environment]::GetFolderPath([Environment+SpecialFolder]::DesktopDirectory)
+          New-Item -ItemType Directory -Force $desktop | Out-Null
+          $link = Join-Path $desktop 'Freelance Desk - Update Smoke.lnk'
+          $shell = New-Object -ComObject WScript.Shell
+          $shortcut = $shell.CreateShortcut($link)
+          $shortcut.TargetPath = Join-Path $installDir 'FreelanceDesk.exe'
+          $shortcut.Save()
+          try {
+            python tests/source_update_smoke.py "$installDir" dist/installer/FreelanceDesk-Cap-Nhat-Ban-Cu.exe
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            Remove-Item -LiteralPath $link
+          }
       - name: Prepare download website
         run: python scripts/prepare_download_site.py dist/installer/FreelanceDesk-Setup.exe dist/website
       - name: Add verified updater and checksum
@@ -137,4 +148,4 @@ jobs:
             dist/chatgpt-extension/Toolkit-ChatGPT-Bridge.zip \
             --target "$GITHUB_SHA" --prerelease \
             --title "Freelance Desk 1.2.3 - Cập nhật giao diện" \
-            --notes "Giao diện dựa trên bản đã duyệt 64d41dd. Với bản cũ có server.py, chạy FreelanceDesk-Cap-Nhat-Ban-Cu.exe và chọn thư mục app hiện tại. Bản cài Inno dùng FreelanceDesk-Cap-Nhat.exe. Đã kiểm thử cập nhật từ 1.2.2 trên Windows với dữ liệu tạm. Các EXE chưa ký mã."
+            --notes "Giao diện dựa trên bản đã duyệt 64d41dd. Với bản cũ có server.py, chạy FreelanceDesk-Cap-Nhat-Ban-Cu.exe để tự tìm và cập nhật app qua lối tắt Windows. Bản cài Inno dùng FreelanceDesk-Cap-Nhat.exe. Đã kiểm thử cập nhật từ 1.2.2 trên Windows với dữ liệu tạm. Các EXE chưa ký mã."
