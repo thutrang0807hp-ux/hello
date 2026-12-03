@@ -61,6 +61,10 @@ class ChatGPTBridgeTests(unittest.TestCase):
             **options, 'purpose': 'followup', 'context': 'Sent a quote on Monday.',
         })
         self.assertEqual(reply['kind'], 'reply')
+        self.assertTrue(reply['hasClientMessage'])
+        self.assertFalse(followup['hasClientMessage'])
+        self.assertIn('client_translation', reply['prompt'])
+        self.assertIn('client_note', reply['prompt'])
         self.assertIn('Can you send a price?', reply['prompt'])
         self.assertIn('Sent a quote on Monday.', followup['prompt'])
         self.assertIn('English', followup['prompt'])

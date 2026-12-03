@@ -98,12 +98,19 @@ def create_reply(connect, item):
         'Giữ lập trường, số tiền, thời hạn và phạm vi đã nêu. Không bịa điều khoản, '
         'không tự nhượng bộ hoặc nói đã thanh toán. Nếu có hướng xử lý khác, nêu như một lựa chọn '
         'để người dùng cân nhắc, không tự cam kết ở tin nhắn. '
-        'Chỉ trả về một đối tượng JSON với ba chuỗi short (ngắn gọn), full (đầy đủ), '
+        'Chỉ trả về một đối tượng JSON với các trường short (bản ngắn gọn), full (bản đầy đủ), '
         'alternative (cách nói khác, không lặp lại hai bản trước), và strategy '
-        '(mảng tối đa 3 gợi ý thực tế bằng tiếng Việt dành riêng cho người dùng).\n'
+        '(mảng tối đa 3 gợi ý thực tế bằng tiếng Việt dành riêng cho người dùng). '
+        'Trong cùng JSON, thêm client_translation (chuỗi dịch trung thực tin khách sang tiếng Việt, '
+        'giữ chi tiết, số, thời hạn và sắc thái) và client_note (chuỗi giải thích ngắn bằng tiếng Việt '
+        'cho tiếng lóng, chữ viết tắt hoặc chỗ dễ hiểu nhầm nếu có). '
+        'Nếu tin khách đã hoàn toàn bằng tiếng Việt, để trống client_translation. '
+        'Nếu không có tin khách, để trống cả client_translation và client_note. '
+        'Không trộn bản dịch hoặc ghi chú vào ba bản nháp.\n'
         + json.dumps(data, ensure_ascii=False)
     )
     task = {'id': ident, 'kind': 'reply', 'status': 'pending', 'prompt': prompt,
+            'hasClientMessage': bool(client),
             'createdAt': datetime.now(timezone.utc).isoformat()}
     with connect() as db:
         db.execute('INSERT INTO chatgpt_tasks VALUES (?,?)', (ident, json.dumps(task, ensure_ascii=False)))

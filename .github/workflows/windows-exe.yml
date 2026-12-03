@@ -147,5 +147,5 @@ jobs:
             dist/FreelanceDesk-Download-Website.zip \
             dist/chatgpt-extension/Toolkit-ChatGPT-Bridge.zip \
             --target "$GITHUB_SHA" --prerelease \
-            --title "Freelance Desk 1.2.7 - Trả lời khách gọn hơn" \
-            --notes "Đưa khung Cuộc trao đổi và Bản nháp trả lời lên sát tiêu đề. Bao gồm các cải tiến tốc độ ở 1.2.6. Cài đặt chỉ quét dung lượng khi mở Dữ liệu. Proposal Studio thu phóng mà không dựng lại các node. Với bản cũ có server.py, chạy FreelanceDesk-Cap-Nhat-Ban-Cu.exe để tự tìm và cập nhật app qua lối tắt Windows. Bản cài Inno dùng FreelanceDesk-Cap-Nhat.exe. Đã kiểm thử cập nhật từ 1.2.2 trên Windows với dữ liệu tạm. Các EXE chưa ký mã."
+            --title "Freelance Desk 1.2.8 - Dịch tin nhắn khách" \
+            --notes "Dịch tin khách sang tiếng Việt và nhận các bản nháp trong cùng một yêu cầu ChatGPT qua Toolkit. Bao gồm các cải tiến tốc độ ở 1.2.6. Cài đặt chỉ quét dung lượng khi mở Dữ liệu. Proposal Studio thu phóng mà không dựng lại các node. Với bản cũ có server.py, chạy FreelanceDesk-Cap-Nhat-Ban-Cu.exe để tự tìm và cập nhật app qua lối tắt Windows. Bản cài Inno dùng FreelanceDesk-Cap-Nhat.exe. Đã kiểm thử cập nhật từ 1.2.2 trên Windows với dữ liệu tạm. Các EXE chưa ký mã."

@@ -827,3 +827,10 @@ html[data-theme=dark] :is(.reply-outgoing,.reply-draft){background:#253a2e;borde
 .radar-list > .radar-job{content-visibility:auto;contain-intrinsic-block-size:auto 210px}
 /* Defer painting project cards until they are near the viewport. */
 .project-list > .project-card{content-visibility:auto;contain-intrinsic-block-size:auto 150px}
+
+.reply-translation{margin:0 0 12px;padding:12px 14px;border:1px solid #b6cdc0;border-left:4px solid #518368;border-radius:11px;background:#eef5ee}
+.reply-translation p{margin:7px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.reply-translation-note{padding-top:7px;border-top:1px solid #c9dcce;font-size:13px}
+#replyTranslationText[hidden]+.reply-translation-note{border-top:0;padding-top:0}
+html[data-theme=dark] .reply-translation{background:#253a2e;border-color:#53715e}
+html[data-theme=dark] .reply-translation-note{border-color:#53715e}

@@ -5,16 +5,28 @@ const ReplyComposer = (() => {
   const find = id => workspace.querySelector('#' + id);
   const status = message => { find('replyStatus').textContent = message; };
 
-  function renderAnswer(answer) {
-    let variants, strategy = [];
+  function renderAnswer(task) {
+    const answer = task.answer;
+    let variants, strategy = [], translation = '', explanation = '';
     try {
       const data = JSON.parse(answer.trim().replace(/^```(?:json)?\s*([\s\S]*?)\s*```$/i, '$1'));
       variants = ['short','full','alternative'].map(key => data[key]);
       if (!variants.every(value => typeof value === 'string' && value.trim())) throw new Error('invalid reply');
+      if (task.hasClientMessage) {
+        if (typeof data.client_translation === 'string') translation = data.client_translation.trim();
+        if (typeof data.client_note === 'string') explanation = data.client_note.trim();
+      }
       if (Array.isArray(data.strategy)) strategy = data.strategy.filter(value => typeof value === 'string' && value.trim()).slice(0, 3);
     } catch {
       variants = [answer];
     }
+    const translationText = find('replyTranslationText');
+    translationText.textContent = translation;
+    translationText.hidden = !translation;
+    const translationNote = find('replyTranslationNote');
+    translationNote.textContent = explanation;
+    translationNote.hidden = !explanation;
+    find('replyTranslation').hidden = !translation && !explanation;
     const outputs = find('replyResults');
     outputs.replaceChildren(...variants.map((value, index) => {
       const card = document.createElement('article');
@@ -109,6 +121,11 @@ const ReplyComposer = (() => {
             <p class="hint">Trong Toolkit, làm mới danh sách yêu cầu rồi đưa bản nháp vào ChatGPT. Sau khi bạn gửi và lấy câu trả lời về, bấm kiểm tra ở đây.</p>
             <div class="reply-buttons"><button id="replyReceive" type="button" data-reply-task disabled>Kiểm tra câu trả lời</button><button id="replyCancel" type="button" data-reply-task disabled>Gỡ yêu cầu</button></div>
             <p id="replyStatus" role="status" aria-live="polite"></p>
+            <section id="replyTranslation" class="reply-translation" aria-labelledby="replyTranslationTitle" hidden>
+              <div class="reply-row"><h3 id="replyTranslationTitle">Khách đang nói gì?</h3><small>Tiếng Việt</small></div>
+              <p id="replyTranslationText"></p>
+              <p id="replyTranslationNote" class="reply-translation-note"></p>
+            </section>
             <div id="replyResults"></div>
             <section id="replyStrategy" class="reply-strategy" hidden><h3>Cách xử lý</h3><ul id="replyStrategyList"></ul></section>
           </section>
@@ -126,13 +143,14 @@ const ReplyComposer = (() => {
         });
         taskId = task.id;
         find('replyResults').replaceChildren();
+        find('replyTranslation').hidden = true;
         find('replyStrategy').hidden = true;
         status('Yêu cầu đã sẵn sàng. Mở Toolkit và chọn Trả lời khách.');
       });
       find('replyReceive').onclick = () => run(async () => {
         const task = await api('/api/chatgpt/tasks/' + encodeURIComponent(taskId));
         if (task.status !== 'ready') return status('Chưa nhận được bản nháp. Trong Toolkit, lấy câu trả lời về app rồi thử lại.');
-        renderAnswer(task.answer);
+        renderAnswer(task);
         await post('/api/chatgpt/disconnect', {id:taskId});
         taskId = null;
       });
