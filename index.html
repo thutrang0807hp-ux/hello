@@ -1810,7 +1810,7 @@ function render() {
       const frame = document.createElement('iframe');
       frame.id = 'replyDemo';
       frame.title = 'Bản mô phỏng Trả lời khách';
-      frame.src = './tra-loi-khach.html?embed=1';
+      frame.src = './tra-loi-khach.html?embed=1&v=reply-colors';
       frame.addEventListener('load', () => {
         const content = frame.contentDocument.querySelector('main');
         const resize = () => {
