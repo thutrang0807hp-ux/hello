@@ -75,26 +75,5 @@ jobs:
             dist/FreelanceDesk-Download-Website.zip \
             dist/chatgpt-extension/Toolkit-ChatGPT-Bridge.zip \
             --target "$GITHUB_SHA" --prerelease \
-            --title "Freelance Desk 1.2.2 - Native expandable Telegram description" \
-            --notes "Bản 1.2.2: mô tả job nằm trong khối thu gọn sẵn có của Telegram, cùng một tin với tiêu đề/sao và link Upwork. Không tải tệp, không chuyển trang, không cần bot nhận callback. Mở rộng tin đã nhận không cần app phản hồi; nhận job mới vẫn cần máy tính/extension. Telegram giới hạn 4096 ký tự: job quá dài có ghi chú và link nguồn để xem phần còn lại. Không dịch hay gọi AI để thông báo. Chỉ tin gửi sau cập nhật dùng mẫu mới. Đã kiểm thử payload giả lập và backend trước/sau cài đặt Windows; chưa gửi bot thật, giao diện thu gọn tùy phiên bản Telegram. Bản cài chưa ký mã."
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: dist/website
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Configure Pages
-        uses: actions/configure-pages@v5
-        with:
-          enablement: true
-      - name: Deploy download website
-        id: deployment
-        uses: actions/deploy-pages@v4
+            --title "Freelance Desk 1.2.3 - Cập nhật giao diện" \
+            --notes "Giao diện dựa trên bản đã duyệt 64d41dd. Bộ cài Windows x64 cập nhật bản cài hiện có và giữ thư mục dữ liệu. Backend được kiểm thử bằng dữ liệu tạm trước và sau khi cài đặt. Bộ cài chưa ký mã."

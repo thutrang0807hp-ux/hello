@@ -65,6 +65,8 @@ with tempfile.TemporaryDirectory() as data:
             page.wait_for_selector('.card h3:text-is("Demo client")')
             assert page.locator('.client-column').count()==3
             assert page.locator('.client-column.talk .client-card').count()==1
+            if not page.locator('[data-client-open]').is_visible():
+                page.locator('.client-card > summary').click()
             page.locator('[data-client-open]').click()
             page.locator('#editClientDetail').click()
             page.locator('[name=clientGroup]').select_option('active')
@@ -75,6 +77,8 @@ with tempfile.TemporaryDirectory() as data:
             page.locator('#form button[type=submit]').click()
             page.wait_for_selector('.client-column.active .client-card')
             assert page.locator('.client-card').count()==1
+            if not page.locator('[data-client-replied]').is_visible():
+                page.locator('.client-card > summary').click()
             page.locator('[data-client-replied]').click()
             page.wait_for_selector('.client-response:has-text("Khách phản hồi hôm nay")')
             page.reload()
@@ -91,6 +95,8 @@ with tempfile.TemporaryDirectory() as data:
             assert page.locator('[data-task-kind=due]').count()==0
             navigate(page,'client')
 
+            if not page.locator('[data-client-open]').is_visible():
+                page.locator('.client-card > summary').click()
             page.locator('[data-client-open]').click()
             page.locator('#editClientDetail').click()
             page.locator('[name=clientGroup]').select_option('archive')
@@ -341,6 +347,13 @@ with tempfile.TemporaryDirectory() as data:
             assert page.locator('#sidebarNav [data-view=overview]').get_attribute('aria-current')=='page'
             assert page.locator('.analytics-heatmap tbody td').count()==168
             assert page.locator('.analytics-advice li').count()<=3
+            page.locator('#analyticsTrendsTab').click()
+            page.wait_for_selector('.trend-dashboard .trend-stats')
+            assert page.locator('.analytics-advice-card').is_visible()
+            page.locator('#analyticsTrendsTab').press('ArrowRight')
+            assert page.locator('#analyticsOutreachTab').get_attribute('aria-selected')=='true'
+            assert page.locator('.analytics-templates').is_visible()
+            page.locator('#analyticsRhythmTab').click()
             assert page.locator('.analytics-letter-observations').is_visible()
             stored=next(r for r in page.request.get('http://127.0.0.1:8766/api/records').json() if r['kind']=='sentproposal')
             assert stored['interaction']=='replied' and stored['body']==letter+' Updated wording.'

@@ -59,6 +59,7 @@ def main():
                 assert b'<html' in request('/').lower()
                 assert b'changeView' in request('/app.js')
                 assert request('/style.css')
+                assert b'JobTrends' in request('/job-trends.js')
                 try:
                     request('/api/desktop/stop', {}, authenticated=False)
                 except urllib.error.HTTPError as error:
@@ -95,6 +96,9 @@ def main():
                     assert b'Bundle smoke' in request('/api/records')
                     assert json.loads(request('/api/storage'))['jobs']['count'] == 1
                     assert len(json.loads(request('/api/jobs/history'))) == 1
+                    trends = {item['id']: item for item in json.loads(request('/api/job-trends'))}
+                    assert trends[old['id']]['name'] == 'Cleanup fixture' and trends[old['id']]['archivedAt']
+                    assert trends[protected['id']]['proposalSent']
                     assert json.loads(request('/api/chatgpt/tasks/'+task['id']))['answer']=='Selected letter from fixture'
                 request('/api/desktop/stop', {}, authenticated=True)
                 assert process.wait(timeout=15) == 0

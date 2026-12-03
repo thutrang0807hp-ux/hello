@@ -7,7 +7,9 @@ imported_jobs is kept so a removed job never comes back from the feed.
 """
 import json
 import time
-from datetime import datetime
+
+import job_insights
+from datetime import datetime, timezone
 
 NORMAL_DAYS = 7
 SAVED_DAYS = 14
@@ -77,6 +79,7 @@ def run_once(connect, present, now=None, approved_ids=None):
                 continue
             assessment = present(dict(job, id=ident, kind='job'), review) or {}
             history = {'receivedAt': job.get('receivedAt'), 'postedAt': job.get('postedAt'), 'jobAssessment': {'state': assessment.get('state'), 'color': assessment.get('color')}}
+            history['trend'] = dict(job_insights.summary(job), archivedAt=datetime.fromtimestamp(now, timezone.utc).isoformat())
             db.execute('INSERT OR REPLACE INTO job_history VALUES (?,?)', (ident, json.dumps(history, ensure_ascii=False)))
             for statement in ('DELETE FROM records WHERE id=?', 'DELETE FROM job_interest WHERE record_id=?', 'DELETE FROM job_reviews WHERE record_id=?', 'DELETE FROM job_interest_ever WHERE record_id=?'):
                 db.execute(statement, (ident,))
@@ -87,7 +90,23 @@ def run_once(connect, present, now=None, approved_ids=None):
 def history(connect):
     """Compact entries for analytics charts; kind 'jobstat' never appears in job lists."""
     with connect() as db:
-        return [dict(json.loads(r['body']), kind='jobstat') for r in db.execute('SELECT body FROM job_history ORDER BY record_id DESC')]
+        return [dict(receivedAt=item.get('receivedAt'), postedAt=item.get('postedAt'),
+                     jobAssessment=item.get('jobAssessment'), kind='jobstat')
+                for item in (json.loads(row['body']) for row in db.execute(
+                    'SELECT body FROM job_history ORDER BY record_id DESC'))]
+
+
+def trends(connect):
+    with connect() as db:
+        rows = db.execute("SELECT id, body, 0 AS archived FROM records WHERE kind='job' "
+                          "UNION ALL SELECT record_id, body, 1 FROM job_history").fetchall()
+    items = []
+    for row in rows:
+        item = json.loads(row['body'])
+        summary = (item.get('trend') or {'receivedAt': item.get('receivedAt'),
+                                       'postedAt': item.get('postedAt')}) if row['archived'] else job_insights.summary(item)
+        items.append(dict(summary, id=row['id']))
+    return items
 
 
 def worker(connect, present):
