@@ -17,6 +17,7 @@ def main():
     root = Path(__file__).resolve().parents[1]
     command = ([sys.executable, str(root / 'frozen_entry.py')]
                if sys.argv[1:] == ['--source'] else [str(Path(sys.argv[1]).resolve())])
+    updater = Path(sys.argv[3]).resolve() if len(sys.argv) == 4 and sys.argv[2] == '--update' else None
     with socket.socket() as sock:
         sock.bind(('127.0.0.1', 0))
         port = sock.getsockname()[1]
@@ -41,6 +42,9 @@ def main():
         for key in ('FREELANCE_AI_KEY', 'FREELANCE_SLACK_TOKEN', 'FREELANCE_TELEGRAM_TOKEN'):
             env.pop(key, None)
         for iteration in range(2):
+            if iteration == 1 and updater:
+                subprocess.run([str(updater), '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'],
+                               check=True, timeout=120, env=env)
             process = subprocess.Popen(command + ['--server'], cwd=tmp, env=env,
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             try:
@@ -59,7 +63,10 @@ def main():
                 assert b'<html' in request('/').lower()
                 assert b'changeView' in request('/app.js')
                 assert request('/style.css')
-                assert b'JobTrends' in request('/job-trends.js')
+                if not updater or iteration == 1:
+                    assert b'JobTrends' in request('/job-trends.js')
+                else:
+                    assert b'analytics-report-controls' not in request('/analytics.js')
                 try:
                     request('/api/desktop/stop', {}, authenticated=False)
                 except urllib.error.HTTPError as error:
@@ -97,7 +104,10 @@ def main():
                     assert json.loads(request('/api/storage'))['jobs']['count'] == 1
                     assert len(json.loads(request('/api/jobs/history'))) == 1
                     trends = {item['id']: item for item in json.loads(request('/api/job-trends'))}
-                    assert trends[old['id']]['name'] == 'Cleanup fixture' and trends[old['id']]['archivedAt']
+                    if updater:
+                        assert trends[old['id']]['receivedAt'] == old_date
+                    else:
+                        assert trends[old['id']]['name'] == 'Cleanup fixture' and trends[old['id']]['archivedAt']
                     assert trends[protected['id']]['proposalSent']
                     assert json.loads(request('/api/chatgpt/tasks/'+task['id']))['answer']=='Selected letter from fixture'
                 request('/api/desktop/stop', {}, authenticated=True)

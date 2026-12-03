@@ -38,12 +38,32 @@ jobs:
         run: python scripts/run_build_step.py python -m PyInstaller --noconfirm --clean packaging/FreelanceDesk.spec
       - name: Validate frozen backend
         run: python scripts/run_build_step.py python tests/frozen_backend_smoke.py dist/FreelanceDesk/FreelanceDesk.exe
-      - name: Build installer
+      - name: Build installer and update-only EXE
         shell: pwsh
         run: |
           $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           if (!(Test-Path $compiler)) { throw 'Inno Setup 6 compiler unavailable' }
           & $compiler packaging/installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $compiler /DUpdateOnly packaging/installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Validate in-place update from Freelance Desk 1.2.2
+        shell: pwsh
+        run: |
+          $updater = (Resolve-Path dist/installer/FreelanceDesk-Cap-Nhat.exe).Path
+          $flags = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART')
+          $unexpectedDir = Join-Path $env:RUNNER_TEMP 'FreelanceDesk-update-rejected'
+          $rejected = Start-Process $updater -ArgumentList ($flags + "/DIR=`"$unexpectedDir`"") -Wait -PassThru
+          if ($rejected.ExitCode -eq 0 -or (Test-Path $unexpectedDir)) { throw 'Updater accepted an empty machine' }
+          $previous = Join-Path $env:RUNNER_TEMP 'FreelanceDesk-1.2.2-Setup.exe'
+          Invoke-WebRequest -Uri 'https://github.com/thutrang0807hp-ux/hello/releases/download/windows-43188215344-1/FreelanceDesk-Setup.exe' -OutFile $previous
+          if ((Get-FileHash $previous).Hash -ne '907a3343adf3a646fbd27fd27ba7e519fc017b9d848fe4b4a1fbd120f33f0516') { throw 'Previous installer checksum mismatch' }
+          $installDir = Join-Path $env:RUNNER_TEMP 'FreelanceDesk-update-smoke'
+          $installed = Start-Process $previous -ArgumentList ($flags + "/DIR=`"$installDir`"") -Wait -PassThru
+          if ($installed.ExitCode -ne 0) { throw "Previous installer failed: $($installed.ExitCode)" }
+          $rejected = Start-Process $updater -ArgumentList ($flags + "/DIR=`"$unexpectedDir`"") -Wait -PassThru
+          if ($rejected.ExitCode -eq 0 -or (Test-Path $unexpectedDir)) { throw 'Updater accepted a different path' }
+          python tests/frozen_backend_smoke.py "$installDir/FreelanceDesk.exe" --update "$updater"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Validate installed application
         shell: pwsh
@@ -55,7 +75,14 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare download website
         run: python scripts/prepare_download_site.py dist/installer/FreelanceDesk-Setup.exe dist/website
-      - name: Upload installer and website
+      - name: Add verified updater and checksum
+        shell: pwsh
+        run: |
+          $name = 'FreelanceDesk-Cap-Nhat.exe'
+          Copy-Item "dist/installer/$name" "dist/website/$name"
+          $hash = (Get-FileHash "dist/website/$name").Hash.ToLowerInvariant()
+          "$hash  $name" | Set-Content -Encoding ascii "dist/website/$name.sha256"
+      - name: Upload installer, updater and website
         uses: actions/upload-artifact@v4
         with:
           name: FreelanceDesk-Windows-x64
@@ -72,8 +99,10 @@ jobs:
           gh release create "windows-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
             dist/website/FreelanceDesk-Setup.exe \
             dist/website/FreelanceDesk-Setup.exe.sha256 \
+            dist/website/FreelanceDesk-Cap-Nhat.exe \
+            dist/website/FreelanceDesk-Cap-Nhat.exe.sha256 \
             dist/FreelanceDesk-Download-Website.zip \
             dist/chatgpt-extension/Toolkit-ChatGPT-Bridge.zip \
             --target "$GITHUB_SHA" --prerelease \
             --title "Freelance Desk 1.2.3 - Cập nhật giao diện" \
-            --notes "Giao diện dựa trên bản đã duyệt 64d41dd. Bộ cài Windows x64 cập nhật bản cài hiện có và giữ thư mục dữ liệu. Backend được kiểm thử bằng dữ liệu tạm trước và sau khi cài đặt. Bộ cài chưa ký mã."
+            --notes "Giao diện dựa trên bản đã duyệt 64d41dd. Chạy FreelanceDesk-Cap-Nhat.exe để cập nhật trong thư mục đã cài và giữ dữ liệu. Đã kiểm thử cập nhật từ 1.2.2 trên Windows với dữ liệu tạm. Các EXE chưa ký mã."
