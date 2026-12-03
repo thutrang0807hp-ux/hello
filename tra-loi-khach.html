@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trả lời khách · Freelance Desk</title>
+<script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embed = 'true';</script>
 <style>
 :root{
   color-scheme:light;--canvas:#f5f3ed;--paper:#fffefa;--ink:#202923;
@@ -96,6 +97,10 @@ dialog::backdrop{background:#182a2180}
   #topic-list{display:flex;flex-wrap:wrap}
   .library-messages>.label-row{flex-wrap:wrap}
 }
+html[data-embed=true] body{background:transparent}
+html[data-embed=true] .bar,html[data-embed=true] .intro>div:first-child{display:none}
+html[data-embed=true] main.shell{width:100%;padding:0 0 12px}
+html[data-embed=true] .intro{justify-content:flex-end;margin-bottom:10px}
 </style>
 </head>
 <body>
