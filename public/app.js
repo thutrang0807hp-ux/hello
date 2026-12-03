@@ -98,6 +98,7 @@ function render() {
   Sidebar.sync();
   document.body.classList.toggle('report-mode', ['overview','analytics'].includes(view));
   document.body.classList.toggle('settings-mode', view === 'settings');
+  document.body.classList.toggle('reply-mode', view === 'reply');
   if(typeof USContext!=='undefined') USContext.sync();
   document.querySelectorAll('nav button[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view || (b.dataset.view === 'job' && view === 'project') || (b.dataset.view==='overview'&&view==='analytics') || (b.dataset.view==='proposal'&&view==='archive')));
   $('#breadcrumb').textContent = view === 'overview' ? 'TỔNG QUAN' : names[view].toUpperCase();

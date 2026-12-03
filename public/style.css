@@ -791,8 +791,11 @@ body.report-mode{--report-feature-min-height:230px}
 #appSidebar [data-view=job]{position:relative}
 
 /* Customer reply composer */
+body.reply-mode>main>header{min-height:0;margin-bottom:10px}
+body.reply-mode .page-tools{display:none}
 .reply-workspace{max-width:1160px;margin:0 auto}
-.reply-top{display:flex;justify-content:flex-end;margin-bottom:12px}
+.reply-top{display:flex;justify-content:flex-end;margin-bottom:8px}
+.reply-top>button{padding:6px 11px}
 .reply-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:18px}
 .reply-panel{background:var(--surface,#fffefa);color:var(--text,#23382e);border:1px solid var(--line,#d8e4db);border-radius:15px;padding:18px;min-width:0}
 .reply-panel h2{font-size:17px;margin:0 0 12px}
