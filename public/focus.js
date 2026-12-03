@@ -2,7 +2,8 @@
 const FocusInsights=(()=>{
  const stage=c=>['talk','active','archive'].includes(c.clientGroup)?c.clientGroup:({'Đang làm việc':'active','Đang làm':'active','Hợp đồng đang mở':'active','Đã hoàn thành':'archive','Lưu trữ':'archive'}[c.status]||'talk');
  const shift=(day,n)=>{const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
- const localDate=value=>{if(!value)return '';const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';const parts=new Intl.DateTimeFormat('en',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);return ['year','month','day'].map(k=>parts.find(v=>v.type===k).value).join('-');};
+ const dateParts = new Intl.DateTimeFormat('en',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'});
+ const localDate=value=>{if(!value)return '';const d=new Date(value);if(!Number.isFinite(d.getTime()))return '';const parts=dateParts.formatToParts(d);return ['year','month','day'].map(k=>parts.find(v=>v.type===k).value).join('-');};
  function build(records,day,capacity='unknown'){
   const weekday=new Date(day+'T00:00:00Z').getUTCDay(),start=shift(day,-((weekday+6)%7)),previousStart=shift(start,-7),next=shift(start,7);
   const inPrevious=value=>{const d=localDate(value);return d>=previousStart&&d<start;};

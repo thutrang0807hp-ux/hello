@@ -822,3 +822,5 @@ html[data-theme=dark] :is(.reply-outgoing,.reply-draft){background:#253a2e;borde
 
 /* Defer layout and painting of job cards outside the visible list. */
 .radar-list > .radar-job{content-visibility:auto;contain-intrinsic-block-size:auto 210px}
+/* Defer painting project cards until they are near the viewport. */
+.project-list > .project-card{content-visibility:auto;contain-intrinsic-block-size:auto 150px}
