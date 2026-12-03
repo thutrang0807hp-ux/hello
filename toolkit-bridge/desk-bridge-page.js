@@ -32,7 +32,7 @@ async function chatAct(action,extra={}){
  try{
   const result=await chatCommand(action,extra);if(result?.error)throw Error(result.error);
   if(action==='tasks'){
-   chatTasks=result.tasks||[];$('chatTask').replaceChildren(...chatTasks.map(t=>new Option('Workspace '+t.proposalId+' · '+new Date(t.createdAt).toLocaleString('vi-VN'),t.id)));
+   chatTasks=result.tasks||[];$('chatTask').replaceChildren(...chatTasks.map(t=>new Option((t.kind==='reply'?'Trả lời khách':'Workspace '+t.proposalId)+' · '+new Date(t.createdAt).toLocaleString('vi-VN'),t.id)));
    $('chatTask').dispatchEvent(new Event('change'));
    status.textContent=chatTasks.length?'Chọn yêu cầu và kiểm tra nội dung trước khi đưa sang ChatGPT.':'Chưa có yêu cầu. Tạo từ node thư trong Proposal Studio.';
   }else if(action==='answers'){

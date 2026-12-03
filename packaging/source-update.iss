@@ -1,8 +1,8 @@
 ﻿[Setup]
 AppId=FreelanceDesk-Source-Update
 AppName=Freelance Desk
-AppVersion=1.2.3
-AppVerName=Freelance Desk 1.2.3 - Cập nhật thư mục hiện có
+AppVersion=1.2.4
+AppVerName=Freelance Desk 1.2.4 - Cập nhật thư mục hiện có
 DefaultDirName={code:DetectedDirectory}
 UsePreviousAppDir=no
 DisableDirPage=yes

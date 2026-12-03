@@ -54,6 +54,25 @@ class ChatGPTBridgeTests(unittest.TestCase):
         with self.assertRaises(server.ServiceError):chatgpt_bridge.get(server.connect,new['id'])
         self.assertTrue(server.records(self.record['id']))
 
+    def test_reply_task_supports_incoming_messages_and_proactive_followup(self):
+        options = {'purpose': 'general', 'tone': 'neutral', 'language': 'en'}
+        reply = self.call('/api/chatgpt/replies', {**options, 'client': 'Can you send a price?'})
+        followup = self.call('/api/chatgpt/replies', {
+            **options, 'purpose': 'followup', 'context': 'Sent a quote on Monday.',
+        })
+        self.assertEqual(reply['kind'], 'reply')
+        self.assertIn('Can you send a price?', reply['prompt'])
+        self.assertIn('Sent a quote on Monday.', followup['prompt'])
+        self.assertIn('English', followup['prompt'])
+        self.assertEqual(self.raw('/api/chatgpt/replies', options)[0], 400)
+        self.assertEqual(self.raw('/api/chatgpt/replies', {**options, 'client': ['invalid']})[0], 400)
+        proposal = self.create()
+        pending = {task['id']: task for task in chatgpt_bridge.pending(server.connect)}
+        self.assertEqual(pending[reply['id']]['kind'], 'reply')
+        self.assertEqual(pending[proposal['id']]['proposalId'], self.record['id'])
+        chatgpt_bridge.complete(server.connect, {'id': reply['id'], 'answer': '{"short":"Reply fixture"}'})
+        self.assertEqual(self.call('/api/chatgpt/tasks/' + reply['id'])['status'], 'ready')
+
     def test_invalid_target_and_missing_job_are_rejected(self):
         status,_,_=self.raw('/api/chatgpt/tasks',{'proposalId':self.record['id'],'nodeId':'job'})
         self.assertEqual(status,400)

@@ -40,6 +40,7 @@
     "public/job-filters.js",
     "public/jobs.js",
     "public/message-templates.js",
+    "public/reply.js",
     "public/studio.js",
     "public/style.css",
     "public/template-library.js",

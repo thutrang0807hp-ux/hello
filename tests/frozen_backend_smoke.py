@@ -65,6 +65,7 @@ def main():
                 assert request('/style.css')
                 if not updater or iteration == 1:
                     assert b'JobTrends' in request('/job-trends.js')
+                    assert b'ReplyComposer' in request('/reply.js')
                 else:
                     assert b'analytics-report-controls' not in request('/analytics.js')
                 try:

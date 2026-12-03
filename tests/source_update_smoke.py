@@ -66,6 +66,7 @@ def main(directory, updater):
                 else:
                     raise RuntimeError('The updated backend did not become ready')
                 assert b'JobTrends' in get('/job-trends.js')
+                assert b'ReplyComposer' in get('/reply.js')
                 assert b'analytics-report-controls' in get('/analytics.js')
                 assert {1, 3} <= {record['id'] for record in json.loads(get('/api/records'))}
                 archived = next(item for item in json.loads(get('/api/job-trends')) if item['id'] == 2)

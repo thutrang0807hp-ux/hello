@@ -47,7 +47,7 @@ export function installChatGPT(api,request=fetch){
     if(message.action==='take'){
       const {result}=await content(state,'take',{id:state.taskId,index:message.index});
       await remote({id:state.taskId,answer:result.answer});
-      return {ok:true,message:'Đã đưa câu trả lời về app. Trong node thư, bấm Kiểm tra câu trả lời để xem trước.'};
+      return {ok:true,message:'Đã đưa câu trả lời về app. Trong Freelance Desk, bấm Kiểm tra câu trả lời để xem trước.'};
     }
     throw Error('Thao tác không hợp lệ.');
   }

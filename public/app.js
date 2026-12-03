@@ -1,5 +1,5 @@
 const $ = selector => document.querySelector(selector);
-const names = {analytics:'Phân tích', project:'Quản lý dự án', client: 'Khách hàng', job: 'Cơ hội công việc', proposal: 'Proposal Studio', archive: 'Thư đã gửi', settings: 'Hồ sơ & kết nối'};
+const names = {reply: 'Trả lời khách', analytics:'Phân tích', project:'Quản lý dự án', client: 'Khách hàng', job: 'Cơ hội công việc', proposal: 'Proposal Studio', archive: 'Thư đã gửi', settings: 'Hồ sơ & kết nối'};
 const statuses = {client: ['Tiềm năng', 'Đang trao đổi', 'Đang làm việc', 'Đã hoàn thành'], job: ['Đã lưu', 'Đã gửi proposal', 'Phỏng vấn', 'Đã nhận việc', 'Đã đóng'], proposal: ['Bản nháp', 'Đã gửi', 'Được phản hồi']};
 let records = [], view = new URLSearchParams(location.search).get('gmail')==='connected'?'client':'overview', editing = null, config = null, initialized = false, pollTimer;
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -80,7 +80,7 @@ async function refresh(silent = false) {
     const unreadJobs=records.filter(r=>r.kind==='job'&&r.unread).length;
     updateTabBadge(unreadJobs);
     $('#feedStatus').innerHTML=`<span class=unread-feed-badge ${unreadJobs?'data-has-unread':''}><strong>${unreadJobs}</strong> job chưa đọc</span><span class=feed-update-note>Cập nhật mỗi 10 giây khi mở web</span>`;
-    if (!['settings', 'proposal', 'archive'].includes(view) && (!silent || (!unchanged && JSON.stringify(records)!==lastRenderedRecords) || (pendingChanged&&['client','overview'].includes(view))) && !(silent&&view==='client'&&document.activeElement?.matches('[data-client-pause-reason],[data-client-pause-note],[data-client-test-date]'))) render();
+    if (!['settings', 'proposal', 'archive', 'reply'].includes(view) && (!silent || (!unchanged && JSON.stringify(records)!==lastRenderedRecords) || (pendingChanged&&['client','overview'].includes(view))) && !(silent&&view==='client'&&document.activeElement?.matches('[data-client-pause-reason],[data-client-pause-note],[data-client-test-date]'))) render();
   } catch (error) {if (!silent) notice(error.message); else $('#feedStatus').textContent = 'Mất kết nối · Đang chờ tải lại';}
 }
 function render() {
@@ -94,8 +94,8 @@ function render() {
   $('#breadcrumb').textContent = view === 'overview' ? 'TỔNG QUAN' : names[view].toUpperCase();
   $('#title').textContent = view === 'overview' ? 'Một nơi cho mọi cơ hội.' : names[view];
   $('#subtitle').textContent = ({overview: 'Job mới, khách hàng và lời chào hàng — trong một không gian riêng.', client: 'Ghi nhớ từng cuộc trao đổi và lần liên hệ tiếp theo.', job: 'Đọc mô tả, đánh giá và lưu những cơ hội bạn quan tâm.', proposal: 'Soạn thư cùng AI, chỉnh sửa và lưu lại trước khi gửi.', settings: 'Cho AI hiểu công việc của bạn, kết nối nguồn job và kênh thông báo.'})[view];
-  $('.notification-bar').hidden=['overview','analytics','proposal','archive','project'].includes(view);
-  (['overview','analytics'].includes(view)?$('header'):$('.notification-bar')).append($('#logout'));
+  $('.notification-bar').hidden=['overview','analytics','proposal','archive','project','reply'].includes(view);
+  (['overview','analytics','reply'].includes(view)?$('header'):$('.notification-bar')).append($('#logout'));
   const overviewNavigation=$('#overviewNavigation');
   overviewNavigation.hidden=!['overview','analytics'].includes(view);
   if(!overviewNavigation.hidden){
@@ -121,6 +121,12 @@ function render() {
   if (view !== 'job') Jobs.close();
   if (studioView) {$('#subtitle').textContent = view === 'proposal' ? 'Kết nối job, mẫu thư và AI để tạo lời chào hàng phù hợp.' : 'Lưu nguyên văn thư đã gửi và theo dõi kết quả hợp đồng.'; Studio.render(view); return;}
   if (view === 'settings') return;
+  if (view === 'reply') {
+    for (const selector of ['#stats','#add','.toolbar','#bottom']) $(selector).hidden=true;
+    $('#subtitle').textContent='Soạn tin nhắn hoặc hỏi lại khách khi chưa có phản hồi.';
+    ReplyComposer.mount();
+    return;
+  }
   if(view==='analytics'){for(const selector of ['#stats','#add','.toolbar','#bottom']) $(selector).hidden=true;$('#breadcrumb').textContent='TỔNG QUAN / PHÂN TÍCH';$('#title').textContent='Phân tích công việc';$('#subtitle').textContent='Nhìn nhịp job, hiệu quả thư và những bước cần cải thiện.';Analytics.render();return;}
   if(view==='overview'){for(const selector of ['#stats','#add','.toolbar','#bottom']) $(selector).hidden=true;$('#title').textContent='Tổng quan công việc';$('#subtitle').textContent='Nắm kết quả, chọn ưu tiên và xử lý việc cần làm.';Overview.render();if(typeof USContext!=='undefined') USContext.sync();return;}
   if (view === 'job') {for(const selector of ['#stats','#add','.toolbar','#bottom']) $(selector).hidden=true; Jobs.render(); return;}
