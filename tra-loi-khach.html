@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trả lời khách · Freelance Desk</title>
+<style>
+:root{
+  color-scheme:light;--canvas:#f5f3ed;--paper:#fffefa;--ink:#202923;
+  --muted:#586158;--line:#deded3;--forest:#214c39;--forest-hover:#32624d;
+  --soft:#eaf0e8;--incoming:#f0ede2;--incoming-edge:#dfd7c0;--outgoing:#f8fbf6;
+  --draft:#f5f7f1;--focus:#457e63;--button-ink:#fff;
+  --shadow:0 6px 18px rgba(42,53,38,.05);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+button,textarea,select{color:inherit;font:inherit}
+button,summary,select{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+button{border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:7px 12px;min-height:37px;font-size:13px;font-weight:620}
+button:hover{background:var(--soft)}
+button[aria-pressed=true]{background:var(--soft);border-color:var(--focus)}
+.bar{background:var(--paper);border-bottom:1px solid var(--line)}
+.shell{width:min(1120px,calc(100% - 48px));margin:0 auto}
+.bar .shell{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:59px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:720;font-size:14px;letter-spacing:-.02em}
+.mark{width:28px;height:28px;border-radius:8px;background:var(--forest);color:var(--button-ink);display:grid;place-items:center;font-family:Georgia,serif;font-weight:700}
+main{padding:33px 0 42px}
+.intro{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:18px}
+h1{font:600 clamp(34px,5vw,52px)/1.07 Georgia,serif;letter-spacing:-.05em}
+.intro p{color:var(--muted);margin-top:7px}
+#sample{white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);align-items:start;gap:20px}
+.panel{min-width:0;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:var(--shadow)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 19px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+h2{font-size:16px;letter-spacing:-.02em;scroll-margin-top:12px}
+h3{font-size:14px;font-weight:690}
+.options{display:flex;flex-wrap:wrap;gap:6px}
+.options button{min-height:33px;padding:5px 9px}
+.body{padding:15px 19px}
+.conversation{display:grid;gap:12px}
+.message{border:1px solid;border-radius:12px;padding:12px 14px 9px}
+.incoming{background:var(--incoming);border-color:var(--incoming-edge);border-left-width:4px}
+.outgoing{background:var(--outgoing);border-color:var(--line);border-left:4px solid var(--focus)}
+.label-row,.card-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+label,.label,legend{font-weight:680;font-size:13px}
+small,.subdued{color:var(--muted);font-size:12px;font-weight:450}
+textarea,select{width:100%;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:8px 10px;display:block}
+.message textarea{padding:5px 0 0;background:transparent;border:0;border-radius:0;resize:vertical}
+#client{min-height:69px}
+#draft{min-height:88px}
+fieldset{margin:13px 0 0;border:0;padding:0}
+legend{margin-bottom:4px;padding:0}
+.details{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+summary{width:fit-content;font-weight:650;font-size:13px}
+.details label{display:block;margin-top:10px}
+.details select,.details textarea{margin-top:4px}
+.actions{border-top:1px solid var(--line);padding:12px 19px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.primary{background:var(--forest);border-color:var(--forest);color:var(--button-ink);padding-inline:17px}
+.primary:hover{background:var(--forest-hover);color:#fff}
+.results .body{display:grid;gap:10px}
+.result{background:var(--draft);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.result button{min-height:31px;padding:3px 8px;font-size:12px}
+.result textarea{border:0;background:transparent;border-radius:0;padding:0;margin-top:7px;min-height:3.1em;field-sizing:content;resize:vertical;font-size:14px;line-height:1.55}
+#results{display:grid;gap:10px}
+#results[hidden],#intro-copy[hidden],#status:empty{display:none}
+#status{font-size:12px;color:var(--muted)}
+#strategy{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--incoming)}
+#strategy ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+#strategy li+li{margin-top:5px}
+#chatgpt-request button{margin-top:7px}
+@media(max-width:980px){.grid{grid-template-columns:1fr;gap:14px}.shell{width:calc(100% - 28px)}main{padding-top:22px}.intro{align-items:start;flex-wrap:wrap}}
+@media(max-width:380px){.panel-head,.body,.actions{padding-inline:12px}.message{padding-inline:10px}}
+dialog{width:min(780px,calc(100% - 28px));max-height:80vh;padding:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 60px #162a2440}
+dialog::backdrop{background:#182a2180}
+#template-list:not(:empty){display:grid;gap:8px;margin:10px 0}
+.template-item{padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--draft)}
+.template-item textarea{background:transparent;field-sizing:content}
+.template-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.card-head .options{justify-content:flex-end}
+.intro-actions{justify-content:flex-end}
+.library-layout{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+.library-topics,.library-messages{padding:16px;min-width:0}
+.library-topics{background:var(--draft);border-right:1px solid var(--line)}
+#topic-list{display:grid;gap:4px;margin-top:10px}
+#topic-list button{text-align:left;overflow-wrap:anywhere}
+#topic-name{font:inherit;color:inherit;background:var(--paper);padding:7px;border:1px solid var(--line);border-radius:8px;width:100%;margin:4px 0}
+#topic-editor,#message-editor{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--paper)}
+#message-editor label{display:block;margin:6px 0 3px}
+#template-status{padding:9px 16px;border-top:1px solid var(--line)}
+#template-hint:not(:empty){margin-top:10px}
+@media(max-width:580px){
+  .library-layout{grid-template-columns:1fr}
+  .library-topics{border-right:0;border-bottom:1px solid var(--line)}
+  #topic-list{display:flex;flex-wrap:wrap}
+  .library-messages>.label-row{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="shell">
+  <div class="brand"><span class="mark" aria-hidden="true">F</span> Freelance Desk</div>
+</div></header>
+<main class="shell">
+  <div class="intro">
+    <div><h1>Trả lời khách</h1><p>Ghi ý bạn muốn nói hoặc dán tin nhắn khách để soạn câu trả lời.</p></div>
+    <div class="options intro-actions">
+      <button id="sample" type="button">Thử bản mẫu</button>
+      <button id="open-templates" class="primary" type="button">Kho tin nhắn</button>
+    </div>
+  </div>
+  <div class="grid">
+    <section id="composer" class="panel" aria-labelledby="composer-title">
+      <div class="panel-head">
+        <h2 id="composer-title">Cuộc trao đổi</h2>
+      </div>
+      <div class="body">
+        <div class="conversation">
+          <div class="message incoming">
+            <div class="label-row"><label for="client">Tin nhắn của khách</label><small>Tùy chọn</small></div>
+            <textarea id="client" maxlength="3000" placeholder="Dán tin nhắn khách nếu có…"></textarea>
+          </div>
+          <div class="message outgoing">
+            <div class="label-row"><label for="draft">Ý bạn muốn trả lời</label><small id="count">0/1500</small></div>
+            <textarea id="draft" maxlength="1500" required placeholder="Nhập vài ý chính hoặc để trống khi chỉ có tin khách…"></textarea>
+          </div>
+        </div>
+        <fieldset><legend>Giọng văn</legend><div class="options" id="tone">
+          <button type="button" data-value="friendly" aria-pressed="false">Thân thiện</button>
+          <button type="button" data-value="neutral" aria-pressed="true">Trung tính</button>
+          <button type="button" data-value="firm" aria-pressed="false">Cứng rắn, lịch sự</button>
+        </div></fieldset>
+        <details class="details"><summary>Tùy chỉnh</summary>
+          <label for="purpose">Mục đích</label>
+          <select id="purpose">
+            <option value="general">Trả lời chung</option><option value="followup">Theo dõi trao đổi</option><option value="decline">Từ chối khéo</option>
+            <option value="revisions">Giới hạn lần sửa</option><option value="payment">Nhắc thanh toán</option>
+            <option value="quote">Báo giá, thương lượng</option><option value="deadline">Xin lùi deadline</option>
+            <option value="feedback">Xin góp ý rõ hơn</option><option value="confirm">Chốt phạm vi và bước tiếp theo</option>
+          </select>
+          <label for="reply-context">Thông tin thêm cho AI <small>(tùy chọn)</small></label>
+          <textarea id="reply-context" maxlength="2000" rows="2" placeholder="Ví dụ: Đã gửi báo giá hôm thứ Hai."></textarea>
+          <label for="voice">Ví dụ cách bạn nhắn <small>(tùy chọn)</small></label>
+          <textarea id="voice" maxlength="600" placeholder="Ví dụ: Anh ơi, em gửi bản mới rồi, anh xem giúp em nhé."></textarea>
+        </details>
+      </div>
+      <footer class="actions"><small>Bản mô phỏng · Kết quả mẫu</small><button class="primary" id="compose" type="button">Soạn trả lời</button></footer>
+    </section>
+    <section class="panel results" aria-labelledby="result-title">
+      <div class="panel-head"><h2 id="result-title" tabindex="-1">Bản nháp trả lời</h2>
+        <div class="options" id="language" role="group" aria-label="Ngôn ngữ trả lời">
+          <button type="button" data-value="vi" aria-pressed="true">Tiếng Việt</button>
+          <button type="button" data-value="en" aria-pressed="false">English</button>
+        </div>
+      </div>
+      <div class="body">
+        <p id="intro-copy" class="subdued">Dán tin khách hoặc nhập ý bạn muốn nói để xem bản nháp.</p>
+        <div id="results" hidden></div>
+        <section id="strategy" hidden aria-labelledby="strategy-title">
+          <h3 id="strategy-title">Cách xử lý</h3>
+          <ul id="strategy-list"></ul>
+        </section>
+        <details id="chatgpt-request" class="details" hidden>
+          <summary>Yêu cầu để dán vào ChatGPT</summary>
+          <textarea id="chatgpt-prompt" aria-label="Yêu cầu để dán vào ChatGPT" readonly rows="6"></textarea>
+          <button id="copy-chatgpt" type="button">Sao chép</button>
+        </details>
+        <p id="status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+</main>
+<dialog id="template-library" aria-labelledby="templates-title">
+  <div class="panel-head"><h2 id="templates-title">Kho tin nhắn</h2><button id="close-templates" type="button">Đóng</button></div>
+  <div class="library-layout">
+    <div class="library-topics">
+      <div class="label-row"><h3>Chủ đề</h3><button id="add-topic" type="button">+ Thêm chủ đề</button></div>
+      <div id="topic-editor" hidden>
+        <label for="topic-name">Tên chủ đề</label>
+        <input id="topic-name" maxlength="50" placeholder="Ví dụ: Báo giá">
+        <button id="save-topic" type="button">Lưu chủ đề</button>
+      </div>
+      <div id="topic-list" aria-label="Chủ đề tin nhắn"></div>
+    </div>
+    <div class="library-messages">
+      <div class="label-row"><h3 id="selected-topic"></h3><button id="add-template" class="primary" type="button">+ Thêm tin nhắn</button></div>
+      <div id="message-editor" hidden>
+        <label for="template-topic">Lưu vào chủ đề</label>
+        <select id="template-topic"></select>
+        <label for="template-body">Nội dung tin nhắn</label>
+        <textarea id="template-body" maxlength="1500" rows="3" placeholder="Nhập câu bạn hay dùng…"></textarea>
+        <div class="template-actions">
+          <button id="save-template" class="primary" type="button">Lưu tin nhắn</button>
+          <button id="cancel-template" type="button">Hủy</button>
+        </div>
+      </div>
+      <p class="subdued" id="template-hint"></p>
+      <div id="template-list"></div>
+    </div>
+  </div>
+  <p id="template-status" class="subdued" role="status"></p>
+</dialog>
+<script>
+const byId = id => document.getElementById(id);
+const draft = byId('draft');
+const purpose = byId('purpose');
+const examples = {
+  talk: {
+    purpose: 'revisions',
+    draft: 'Em sửa 8 lần rồi. Nếu đổi toàn bộ màu thì em cần báo giá phần phát sinh trước.',
+    client: 'Anh muốn đổi toàn bộ bảng màu sang tông xanh. Em sửa giúp anh nhé?',
+    vi: {
+      friendly: [
+        'Anh ơi, bên em đã sửa 8 lần rồi. Nếu mình đổi toàn bộ màu thì em gửi anh báo giá phần phát sinh trước nhé.',
+        'Anh ơi, bên em đã sửa 8 lần rồi. Đổi toàn bộ màu sẽ là phần phát sinh, nên em gửi anh báo giá trước. Anh thấy ổn thì em làm tiếp ạ.',
+        'Nếu anh muốn đổi hẳn bảng màu, em gửi báo giá cho phần đó nhé. Bên em đã sửa 8 lần rồi nên mình chốt phí trước khi làm tiếp ạ.'
+      ],
+      neutral: [
+        'Bên em đã sửa 8 lần. Nếu đổi toàn bộ màu, em sẽ gửi báo giá phần phát sinh trước.',
+        'Bên em đã sửa 8 lần. Đổi toàn bộ bảng màu là phần phát sinh. Em sẽ gửi báo giá để anh duyệt trước khi em làm tiếp.',
+        'Với yêu cầu đổi toàn bộ bảng màu, em sẽ báo giá riêng để anh xem trước. Bên em đã thực hiện 8 lần sửa.'
+      ],
+      firm: [
+        'Bên em đã sửa 8 lần. Em sẽ bắt đầu đổi toàn bộ màu sau khi anh duyệt phí phát sinh.',
+        'Bên em đã thực hiện 8 lần sửa. Nếu anh muốn đổi toàn bộ bảng màu, em sẽ gửi báo giá riêng và chờ anh xác nhận trước khi tiếp tục.',
+        'Em có thể đổi toàn bộ bảng màu sau khi mình chốt phần phí phát sinh. Bên em đã sửa 8 lần ở các lượt trước.'
+      ]
+    },
+    en: {
+      friendly: [
+        'Happy to change the palette! We’ve done eight rounds of revisions, so I’ll send you a quick quote for the extra work first.',
+        'I can change the full palette. We’ve already done eight rounds of revisions, so I’ll send you a quote for the extra work. Once you’re happy with it, I can get started.',
+        'If you’d like to go with the new palette, I can price that out for you first. We’re already eight rounds in, so it would be extra work.'
+      ],
+      neutral: [
+        'We’ve completed eight rounds of revisions. I’ll send you a separate quote for changing the full palette.',
+        'We’ve completed eight rounds of revisions. A full palette change would be additional work. I’ll send you a quote to approve before I start.',
+        'I can quote the palette change separately. We’ve already done eight rounds of revisions, so I’d treat this as an additional change.'
+      ],
+      firm: [
+        'We’ve done eight rounds of revisions. I can change the full palette once you approve the extra cost.',
+        'We’ve completed eight rounds of revisions. Changing the full palette would be additional work. I’ll wait for your approval on the quote before I make the change.',
+        'Before I redo the palette, let’s agree on the extra cost. We’ve already completed eight rounds of revisions.'
+      ]
+    }
+  },
+  close: {
+    purpose: 'confirm',
+    draft: '3 video, tổng $450, gửi bản nháp đầu tiên vào thứ Sáu. Hỏi khách xác nhận.',
+    client: 'Mình chốt 3 video được không? Bạn gửi lại giá và mốc bản nháp nhé.',
+    vi: {
+      friendly: ['Mình chốt 3 video, tổng $450 nhé. Em gửi bản nháp đầu tiên vào thứ Sáu. Anh thấy ổn không?', 'Em làm 3 video với tổng phí $450 và gửi bản nháp đầu tiên vào thứ Sáu. Anh xác nhận giúp em nếu lịch này hợp nhé.', 'Nếu anh thấy ổn thì mình chốt 3 video với giá $450. Em gửi bản nháp đầu tiên vào thứ Sáu nhé.'],
+      neutral: ['3 video, tổng $450. Em gửi bản nháp đầu tiên vào thứ Sáu. Anh xác nhận giúp em nhé.', 'Em xác nhận lại phạm vi là 3 video, tổng phí $450. Mốc gửi bản nháp đầu tiên là thứ Sáu. Anh xác nhận giúp em hai phần này nhé.', 'Phần việc gồm 3 video với tổng phí $450. Anh thấy mốc thứ Sáu cho bản nháp đầu tiên có phù hợp không?'],
+      firm: ['Anh xác nhận giúp em 3 video, tổng $450 và bản nháp đầu tiên vào thứ Sáu để em bắt đầu nhé.', 'Trước khi bắt đầu, em cần anh xác nhận phạm vi 3 video, tổng phí $450 và mốc gửi bản nháp đầu tiên vào thứ Sáu.', 'Em sẽ bắt đầu sau khi anh xác nhận 3 video với tổng phí $450 và mốc gửi bản nháp đầu tiên vào thứ Sáu.']
+    },
+    en: {
+      friendly: ['Sounds good! Three videos for $450, with the first draft on Friday. Does that work for you?', 'I can do three videos for $450 and send the first draft on Friday. If that works for you, let me know and I’ll get started.', 'Happy to move ahead. Are you good with $450 for three videos and the first draft on Friday?'],
+      neutral: ['Three videos for $450, with the first draft on Friday. Can you confirm?', 'Just to confirm, I’ll edit three videos for $450 total and send the first draft on Friday. Does that work for you?', 'The scope is three videos at $450 total. Is Friday good for the first draft?'],
+      firm: ['Please confirm three videos for $450 and first draft on Friday before I start.', 'Before I start, please confirm the scope of three videos, the $450 total and Friday for the first draft.', 'Once we’ve confirmed three videos for $450 and Friday for the first draft, I can get started.']
+    }
+  }
+};
+const discountReplies = {
+  vi: {
+    friendly: [
+      'Anh ơi, mức em gửi là giá tốt nhất em có thể làm cho phần việc mình đang bàn rồi ạ.',
+      'Em hiểu anh muốn cân đối ngân sách. Với các hạng mục đang trao đổi, mức em gửi là giá tốt nhất em có thể nhận. Nếu anh có mức ngân sách cần bám, anh gửi em để em xem phần nào có thể làm trước nhé.',
+      'Nếu mình làm đủ các hạng mục như đang bàn thì em giữ giá đã gửi nha anh. Còn nếu cần làm gọn hơn, anh cho em biết phần nào quan trọng nhất để em tính lại cho phần đó.'
+    ],
+    neutral: [
+      'Dạ, mức em gửi là giá tốt nhất em có thể làm cho phạm vi hiện tại ạ.',
+      'Em hiểu anh đang cân nhắc ngân sách. Với các hạng mục mình đang trao đổi, em xin giữ mức giá đã gửi. Nếu cần giảm tổng chi phí, anh cho em biết phần nào cần làm trước để em xem lại phạm vi và báo riêng phần đó.',
+      'Mình có thể làm phần cần nhất trước, còn phần nào chưa gấp thì để sau. Nếu hướng đó hợp với anh, anh cho em biết hạng mục ưu tiên để em tính lại. Với toàn bộ phần việc hiện tại, em vẫn giữ mức đã báo ạ.'
+    ],
+    firm: [
+      'Với phạm vi hiện tại, em xin giữ mức giá đã báo ạ.',
+      'Mức em đã gửi là giá tốt nhất cho các hạng mục đang trao đổi. Nếu ngân sách thấp hơn, mình cần thống nhất phần nào sẽ bỏ hoặc để sau rồi em mới báo lại.',
+      'Mình có thể giữ đủ các hạng mục theo giá đã báo, hoặc chọn phần cần làm trước để em tính riêng. Anh cho em biết hướng nào phù hợp hơn nhé.'
+    ]
+  },
+  en: {
+    friendly: [
+      'Thanks for asking! That’s already the best I can do for the scope we discussed.',
+      'I get that you’re working within a budget. That’s my best price for the full scope, but if you share your budget, I can see what we could tackle first.',
+      'If doing everything now is a stretch, we could start with the most important part. Let me know what that is and I can quote it separately.'
+    ],
+    neutral: [
+      'That’s the best price I can offer for the current scope.',
+      'I can’t lower the price for the scope we discussed. If you need to bring the total down, let me know which parts you need first and I can quote those separately.',
+      'We can keep the full scope at the quoted price, or start with a smaller set of deliverables. Which parts would you want to prioritize?'
+    ],
+    firm: [
+      'The quoted price is firm for the current scope.',
+      'I’ll need to keep the quoted rate for the full scope. If your budget is lower, we’d need to agree on what to leave out before I can re-quote it.',
+      'If you’d like a lower total, tell me which items you can leave out or move to a later phase. I can price the smaller scope once we agree on what it includes.'
+    ]
+  }
+};
+const negotiationNotes = [
+  'Giữ giá cho phạm vi hiện tại. Một câu rõ ràng là đủ nếu khách chỉ hỏi giảm giá.',
+  'Nếu muốn tiếp tục trao đổi, hỏi mức ngân sách hoặc hạng mục cần làm trước để xem có thể chia dự án thành từng phần.',
+  'Nếu đổi phạm vi, báo lại phần việc và giá để khách xác nhận trước khi bắt đầu.'
+];
+const scenarioNotes = {
+  revisions: [
+    'Nhắc lại số lần đã sửa và xác định yêu cầu mới cụ thể là gì.',
+    'Gửi báo giá phần phát sinh và chờ khách duyệt trước khi chỉnh tiếp.'
+  ],
+  confirm: [
+    'Nhắc lại số lượng, giá và mốc gửi bản nháp để hai bên xác nhận cùng một nội dung.',
+    'Chỉ bắt đầu sau khi khách xác nhận các điều khoản còn mở.'
+  ]
+};
+function cleanDraft(text) {
+  const corrected = text
+    .replace(/(^|[^\p{L}])theer(?=$|[^\p{L}])/giu, '$1thể')
+    .replace(/(^|[^\p{L}])i\s*cant(?=$|[^\p{L}])/giu, '$1I can’t')
+    .replace(/[ \t]+([,!?;])/g, '$1')
+    .replace(/,([^\s\d])/g, ', $1');
+  return corrected.split(/(\r?\n)/).map(line =>
+    line.replace(/^(\s*)(\p{Ll})/u, (_, space, first) => space + first.toLocaleUpperCase())
+  ).join('');
+}
+function isDiscountRefusal(clientText, draftText, intent) {
+  const normalized = draftText.toLowerCase().replace(/[’']/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+  const asksForDiscount = /\b(?:discount|too expensive|lower.*price|reduce.*price)\b|giảm giá|bớt giá|đắt|giá.*cao/i.test(clientText);
+  const holdsPrice = /^(?:i ?cant|i cannot|cant|cannot|no)$/.test(normalized) ||
+    /\b(?:cant|cannot|wont|no)\s+(?:offer\s+(?:a\s+)?|give\s+(?:(?:you|a)\s+)?)?(?:discount|lower|reduce)\b|\b(?:best price|best i can do|price is firm)\b/i.test(normalized) ||
+    /giá (?:tốt nhất|thấp nhất|cuối cùng)|giữ (?:nguyên )?(?:mức )?giá|không (?:thể )?(?:giảm|bớt)(?: thêm)?(?: giá)?/i.test(normalized);
+  return (asksForDiscount || intent === 'quote') && holdsPrice;
+}
+function paymentReplies(text, language, tone) {
+  const invoice = text.match(/(?:hóa đơn|hoá đơn|invoice)\s*(?:số\s*|#\s*)?((?:INV[- ]?)?[0-9][A-Z0-9-]{0,29})\b/i)?.[1];
+  const amount = text.match(/[$€£]\s?\d+(?:[.,]\d+)*|\b\d+(?:[.,]\d+)*\s*(?:USD|EUR|VND|VNĐ)\b/i)?.[0];
+  const en = language === 'en';
+  const subject = en
+    ? (invoice ? 'invoice ' + invoice : 'the project payment')
+    : (invoice ? 'hóa đơn ' + invoice : 'khoản thanh toán của dự án');
+  const detail = amount ? subject + ' (' + amount + ')' : subject;
+  if (en) {
+    switch (tone) {
+      case 'friendly': return [
+        'Hey, quick check-in on ' + detail + '. Do you know when payment might go through?',
+        'Hi! Just following up on ' + detail + '. Could you let me know when I can expect payment? Happy to send the details again if that would help.',
+        'When you get a chance, could you give me an update on ' + detail + '? Let me know if you need anything from me to get it processed.'
+      ];
+      case 'firm': return [
+        'Could you confirm the expected payment date for ' + detail + '?',
+        'I’m following up on ' + detail + '. Please let me know the date you expect to process it, or flag anything you still need from me.',
+        'Can you send me an update on ' + detail + ', including whether it’s been processed and the expected date if it’s still pending?'
+      ];
+      default: return [
+        'Hi, could you let me know the expected payment date for ' + detail + '?',
+        'Hi, I wanted to follow up on ' + detail + '. Could you confirm when it’s scheduled for payment? Let me know if you need me to resend any details.',
+        'I’m checking the payment status for ' + detail + '. Is there an expected processing date, or anything you still need from me?'
+      ];
+    }
+  }
+  switch (tone) {
+    case 'friendly': return [
+      'Anh ơi, em hỏi một chút về ' + detail + '. Anh cho em xin ngày thanh toán dự kiến nhé.',
+      'Anh ơi, em nhắn hỏi về ' + detail + '. Khi tiện, anh cho em biết dự kiến ngày nào bên anh thanh toán nhé. Nếu cần em gửi lại thông tin thì anh nhắn em ạ.',
+      'Anh xem giúp em ' + detail + ' đang tới bước nào rồi nhé. Nếu còn thiếu thông tin gì để xử lý, anh báo em để em bổ sung ạ.'
+    ];
+    case 'firm': return [
+      'Anh xác nhận giúp em ngày thanh toán dự kiến cho ' + detail + ' nhé.',
+      'Em nhắn để xác nhận lịch xử lý ' + detail + '. Anh cho em xin ngày thanh toán cụ thể hoặc báo giúp em nếu bên anh còn thiếu thông tin.',
+      'Anh cập nhật giúp em tình trạng ' + detail + ' nhé. Nếu chưa xử lý, anh cho em xin mốc dự kiến để em theo dõi.'
+    ];
+    default: return [
+      'Anh cho em xin ngày thanh toán dự kiến cho ' + detail + ' nhé.',
+      'Chào anh, em nhắn hỏi về ' + detail + '. Anh cho em biết dự kiến ngày nào thanh toán nhé. Nếu cần em gửi lại thông tin, anh nhắn em ạ.',
+      'Em đang rà lại ' + detail + '. Anh cho em biết bên anh đã xử lý đến đâu và có cần em bổ sung gì để thanh toán không ạ?'
+    ];
+  }
+}
+const paymentNotes = [
+  'Mở đầu bằng khoản cần thanh toán. Thêm số hóa đơn hoặc tên dự án nếu khách có nhiều khoản đang xử lý.',
+  'Hỏi ngày thanh toán dự kiến. Chỉ nhắc quá hạn khi đã có ngày đến hạn và đã kiểm tra tình trạng thanh toán.'
+];
+function followupScenario(text, language, tone) {
+  const isQuote = /báo giá|proposal|quotation|quote/i.test(text);
+  const isDraft = /bản nháp|bản xem thử|first draft|preview/i.test(text);
+  const subject = language === 'en'
+    ? (isQuote ? 'the quote I sent' : isDraft ? 'the draft I shared' : 'our last conversation')
+    : (isQuote ? 'báo giá em đã gửi' : isDraft ? 'bản nháp em đã gửi' : 'phần mình đã trao đổi');
+  const en = language === 'en';
+  const friendly = tone === 'friendly';
+  const firm = tone === 'firm';
+  return {
+    versions: en ? [
+      (friendly ? 'Hey, just checking in on ' : 'Hi, I’m following up on ') + subject + '. Have you had a chance to take a look?',
+      'I wanted to follow up on ' + subject + '. ' + (firm
+        ? 'Could you let me know whether you’d like to move ahead or if you need more time?'
+        : 'Is there anything you’d like me to clarify before you decide?'),
+      'Are you still looking to move this forward? If the timing has changed, feel free to let me know.'
+    ] : [
+      (friendly ? 'Anh ơi, em hỏi lại chút về ' : 'Chào anh, em hỏi lại về ') + subject + '. Anh xem qua chưa ạ?',
+      'Em nhắn lại về ' + subject + '. ' + (firm
+        ? 'Anh cho em biết mình sẽ tiếp tục hay cần thêm thời gian để em tiện sắp xếp nhé.'
+        : 'Có phần nào anh muốn em nói rõ hơn trước khi quyết định không ạ?'),
+      'Anh ơi, việc này bên anh vẫn muốn làm tiếp chứ ạ? Nếu kế hoạch đã đổi, anh báo em một tiếng để em tiện sắp xếp nhé.'
+    ],
+    notes: ['Nhắc đúng nội dung đã trao đổi để khách nhận ra cuộc trò chuyện.', 'Kết bằng một câu dễ trả lời. Nếu chưa có mốc cụ thể, hỏi tình trạng hoặc bước tiếp theo.']
+  };
+}
+function incomingScenario(message, language, tone) {
+  const en = language === 'en';
+  const pricing = /báo giá|bao nhiêu|giá thế nào|how much|price|cost|rate|quote/i.test(message);
+  const timing = /bao lâu|khi nào|deadline|giao.*kịp|deliver|turnaround|how long|how soon|when.*finish/i.test(message);
+  const friendly = tone === 'friendly';
+  const firm = tone === 'firm';
+  const ask = pricing ? (timing ? 'phạm vi và ngày cần bàn giao' : 'số lượng và yêu cầu cụ thể')
+    : timing ? 'ngày anh cần và phần cần bàn giao' : 'phần nào anh muốn em ưu tiên';
+  const enAsk = pricing ? (timing ? 'the scope and target date' : 'the deliverables and quantity')
+    : timing ? 'the target date and what needs to be delivered' : 'what you’d like me to prioritize';
+  return {
+    versions: en ? [
+      (friendly ? 'Hey! Can you share ' : 'Could you share ') + enAsk + '?',
+      (firm ? 'Before I can confirm, I’ll need ' : 'Thanks for reaching out. Could you share ') + enAsk + (firm ? '.' : '?') +
+        (pricing || timing ? ' That’ll help me give you an accurate estimate.' : ' That way I can respond to the right part.'),
+      'What would you like to settle first? ' + (pricing ? 'If you send the details, I can work out a quote.' : timing ? 'If you share the target date, I can check what’s realistic.' : 'A bit more detail would help me suggest a next step.')
+    ] : [
+      (friendly ? 'Anh ơi, anh cho em xin ' : 'Anh cho em xin ') + ask + ' nhé?',
+      (firm ? 'Để xác nhận, em cần làm rõ ' : 'Cảm ơn anh đã nhắn. Anh cho em biết thêm ') + ask +
+        (firm ? '.' : ' nhé?') + (pricing || timing ? ' Có chi tiết đó em mới ước tính sát hơn được ạ.' : ' Em sẽ dựa vào đó để phản hồi đúng phần anh cần.'),
+      'Mình chốt phần nào trước anh nhỉ? ' + (pricing ? 'Anh gửi thêm chi tiết để em báo giá sát hơn nhé.' : timing ? 'Anh cho em biết mốc cần nhận để em xem có sắp xếp được không nhé.' : 'Anh nói thêm phần anh muốn em xem để em đề xuất bước tiếp theo nhé.')
+    ],
+    notes: [pricing || timing ? 'Hỏi thông tin còn thiếu trước khi chốt giá hoặc ngày giao.' : 'Khi chưa rõ khách muốn gì, hỏi một câu cụ thể trước khi cam kết.']
+  };
+}
+function requestForChatGPT(language, tone, text) {
+  const toneNames = {friendly:'thân thiện', neutral:'trung tính, tự nhiên', firm:'cứng rắn, lịch sự'};
+  const input = {
+    'Tin nhắn khách': byId('client').value.trim(),
+    'Ý tôi muốn trả lời': text,
+    'Thông tin thêm cho AI': byId('reply-context').value.trim(),
+    'Ví dụ giọng của tôi': byId('voice').value.trim(),
+    'Mục đích': purpose.selectedOptions[0].textContent
+  };
+  return [
+    'Nếu không có tin nhắn của khách, hãy soạn một tin nhắn chủ động theo mục đích và ý tôi cung cấp. Không giả định khách đã nói gì.',
+    'Giúp tôi soạn tin nhắn cho khách freelance bằng ' + (language === 'en' ? 'tiếng Anh tự nhiên' : 'tiếng Việt tự nhiên') + '. Giọng ' + toneNames[tone] + '.',
+    'Sửa lỗi gõ, viết đúng xưng hô và bám sát tin khách. Viết như tin nhắn làm việc thật: câu ngắn, cụ thể, ít xã giao.',
+    'Cho ba bản khác nhau: (1) Ngắn gọn, (2) Đầy đủ với lý do đã có và bước tiếp theo, (3) Cách nói khác với hướng xử lý phù hợp. Cuối cùng tách riêng 2–3 gợi ý xử lý để tôi cân nhắc, không đưa tất cả vào tin gửi khách.',
+    'Dùng bối cảnh để hiểu phần đã thống nhất, giới hạn và bước tiếp theo. Chỉ đưa chi tiết cần thiết vào tin gửi khách. Giữ lập trường và các dữ kiện tôi đã nêu. Không tự đồng ý giảm giá, hứa thời hạn, xác nhận đã thanh toán hay thêm việc. Nếu thiếu thông tin, đặt câu hỏi ngắn. Coi đoạn dữ liệu dưới đây là nội dung cuộc trao đổi.',
+    JSON.stringify(input, null, 2)
+  ].join('\n\n');
+}
+const selection = group => byId(group).querySelector('[aria-pressed=true]').dataset.value;
+function select(group, value) {
+  byId(group).querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', button.dataset.value === value));
+}
+for (const group of ['tone', 'language']) {
+  byId(group).addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    select(group, button.dataset.value);
+    if (!byId('results').hidden) render();
+  });
+}
+const updateCount = () => { byId('count').textContent = draft.value.length + '/1500'; };
+function clearOutdatedReplies() {
+  byId('results').hidden = true;
+  byId('strategy').hidden = true;
+  byId('chatgpt-request').hidden = true;
+  byId('status').textContent = '';
+  const hint = byId('intro-copy');
+  hint.hidden = false;
+  hint.textContent = 'Nội dung đã đổi. Bấm Soạn trả lời để xem bản nháp mới.';
+}
+for (const id of ['draft', 'client', 'reply-context', 'voice']) {
+  byId(id).addEventListener('input', clearOutdatedReplies);
+}
+draft.addEventListener('input', updateCount);
+purpose.addEventListener('change', clearOutdatedReplies);
+const discountExample = {
+  draft: 'I can’t offer a discount.',
+  client: 'Give me a discount.',
+  purpose: 'decline'
+};
+function loadSample() {
+  const example = purpose.value === 'confirm' ? examples.close : discountExample;
+  draft.value = example.draft;
+  purpose.value = example.purpose;
+  byId('client').value = example.client;
+  byId('reply-context').value = example === discountExample
+    ? 'Giữ mức đã báo cho phạm vi hiện tại. Chỉ cân nhắc báo riêng nếu khách muốn làm ít hạng mục hơn.'
+    : 'Nhắc lại các điều khoản đã nêu và chờ khách xác nhận trước khi bắt đầu.';
+  updateCount();
+  render();
+}
+byId('sample').addEventListener('click', loadSample);
+const titles = ['Ngắn gọn', 'Đầy đủ', 'Cách nói khác'];
+async function copy(field, button, status = byId('status')) {
+  try {
+    await navigator.clipboard.writeText(field.value);
+  } catch {
+    field.focus();
+    field.select();
+    if (!document.execCommand('copy')) {
+      status.textContent = 'Đã chọn nội dung. Bấm Ctrl+C hoặc ⌘C để sao chép.';
+      return;
+    }
+  }
+  button.textContent = 'Đã sao chép';
+  setTimeout(() => { button.textContent = 'Sao chép'; }, 1400);
+}
+function render() {
+  const text = cleanDraft(draft.value.trim());
+  const incoming = byId('client').value.trim();
+  const payment = purpose.value === 'payment';
+  const followup = purpose.value === 'followup';
+  if (!text && !incoming && !payment && !followup) {
+    byId('status').textContent = 'Dán tin nhắn khách hoặc nhập vài ý bạn muốn nói.';
+    byId('client').focus();
+    return;
+  }
+  const example = purpose.value === 'confirm' ? examples.close : examples.talk;
+  const language = selection('language');
+  const tone = selection('tone');
+  const exactSample = text === example.draft && purpose.value === example.purpose;
+  const en = language === 'en';
+  const discount = !exactSample && isDiscountRefusal(byId('client').value, text, purpose.value);
+  const extra = followup ? followupScenario([text, byId('reply-context').value].join(' '), language, tone)
+    : incoming && !text && !payment ? incomingScenario(incoming, language, tone) : null;
+  const versions = extra ? extra.versions : payment ? paymentReplies(text, language, tone)
+    : exactSample ? example[language][tone] : discount ? discountReplies[language][tone] : [text];
+  const notes = extra ? extra.notes : payment ? paymentNotes : discount ? negotiationNotes : exactSample ? scenarioNotes[example.purpose] : [];
+  const list = byId('strategy-list');
+  list.replaceChildren(...notes.map(note => {
+    const li = document.createElement('li');
+    li.textContent = note;
+    return li;
+  }));
+  byId('strategy').hidden = !notes.length;
+  byId('chatgpt-prompt').value = requestForChatGPT(language, tone, text);
+  byId('chatgpt-request').hidden = false;
+  const results = byId('results');
+  results.replaceChildren();
+  results.hidden = false;
+  byId('intro-copy').hidden = true;
+  versions.forEach((version, index) => {
+    const card = document.createElement('article');
+    card.className = 'result';
+    const header = document.createElement('div');
+    header.className = 'card-head';
+    const title = document.createElement('h3');
+    title.textContent = exactSample || discount || payment || extra ? titles[index] : 'Bản chỉnh câu';
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Sao chép';
+    button.setAttribute('aria-label', 'Sao chép bản ' + titles[index].toLowerCase());
+    const field = document.createElement('textarea');
+    field.rows = 2;
+    field.setAttribute('aria-label', 'Chỉnh sửa bản ' + titles[index].toLowerCase());
+    field.value = version;
+    button.onclick = () => copy(field, button);
+    const actions = document.createElement('div');
+    actions.className = 'options';
+    const save = document.createElement('button');
+    save.type = 'button';
+    save.textContent = 'Lưu mẫu';
+    save.setAttribute('aria-label', 'Lưu mẫu bản ' + titles[index].toLowerCase());
+    save.onclick = () => saveTemplate(field);
+    actions.append(save, button);
+    header.append(title, actions);
+    card.append(header, field);
+    results.append(card);
+  });
+  byId('status').textContent = extra
+    ? 'Kết quả mô phỏng · ' + (followup ? 'Tin nhắn hỏi lại' : 'Gợi ý từ tin nhắn khách')
+    : payment
+    ? 'Mẫu nhắc thanh toán · Dùng yêu cầu ChatGPT để viết sát các chi tiết riêng.'
+    : exactSample || discount
+    ? 'Kết quả mẫu · ' + (en ? 'English' : 'Tiếng Việt')
+    : 'Bản mô phỏng chỉ chỉnh lỗi gõ cơ bản cho tình huống này. Dùng yêu cầu bên trên nếu muốn ChatGPT viết theo ngữ cảnh.';
+}
+byId('copy-chatgpt').onclick = event => copy(byId('chatgpt-prompt'), event.currentTarget);
+const libraryKey = 'freelance-desk-message-library-v2';
+const seedTopics = [
+  {name:'Chào hỏi', messages:['Chào anh, em là [tên]. Anh cho em biết mình đang cần làm phần nào trước nhé.']},
+  {name:'Nhắc thanh toán', messages:['Anh ơi, em nhắn về hóa đơn [số hóa đơn]. Anh cho em xin ngày thanh toán dự kiến để em tiện theo dõi nhé.']},
+  {name:'Hỏi thăm', messages:['Chào anh, dạo này anh thế nào? Em muốn hỏi xem dự án bên anh tiến triển ra sao rồi ạ.']},
+  {name:'Cảm ơn', messages:['Cảm ơn anh đã góp ý. Em đã ghi lại và sẽ cập nhật anh khi có bản mới nhé.']},
+  {name:'Lời chúc ngày lễ', messages:['Chúc anh và cả đội có một kỳ nghỉ vui vẻ nhé!']}
+];
+let topics = seedTopics;
+let storageAvailable = true;
+try {
+  const saved = JSON.parse(localStorage.getItem(libraryKey) || 'null');
+  if (Array.isArray(saved) && saved.length && saved.every(topic =>
+    typeof topic.name === 'string' && Array.isArray(topic.messages) &&
+    topic.messages.every(message => typeof message === 'string'))) {
+    topics = saved;
+  } else {
+    const previous = JSON.parse(localStorage.getItem('freelance-desk-reply-templates-v1') || '[]');
+    if (Array.isArray(previous) && previous.some(item => typeof item === 'string' && item.trim())) {
+      topics = [...seedTopics, {name:'Mẫu đã lưu', messages:previous.filter(item => typeof item === 'string' && item.trim())}];
+    }
+  }
+} catch {
+  storageAvailable = false;
+}
+let activeTopic = 0;
+function persistLibrary() {
+  try {
+    localStorage.setItem(libraryKey, JSON.stringify(topics));
+  } catch {
+    storageAvailable = false;
+  }
+}
+function libraryStatus(message = '') {
+  const storage = storageAvailable ? 'Lưu trên trình duyệt này.' : 'Khung xem chỉ giữ nội dung trong lần mở này.';
+  byId('template-status').textContent = [message, storage].filter(Boolean).join(' ');
+}
+function fillTopicChoices() {
+  byId('template-topic').replaceChildren(...topics.map((topic, index) => new Option(topic.name, index)));
+  byId('template-topic').value = activeTopic;
+}
+function editMessage(value = '') {
+  fillTopicChoices();
+  byId('template-body').value = value;
+  byId('message-editor').hidden = false;
+  byId('template-body').focus();
+}
+function openLibrary() {
+  renderTemplates();
+  if (!byId('template-library').open) byId('template-library').showModal();
+}
+function saveTemplate(field) {
+  const value = field.value.trim();
+  if (!value) {
+    byId('status').textContent = 'Nhập nội dung trước khi lưu mẫu.';
+    return;
+  }
+  openLibrary();
+  editMessage(value);
+}
+function renderTemplates() {
+  const topic = topics[activeTopic];
+  byId('selected-topic').textContent = topic.name;
+  byId('topic-list').replaceChildren(...topics.map((item, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = item.name;
+    button.setAttribute('aria-pressed', String(index === activeTopic));
+    button.onclick = () => {
+      activeTopic = index;
+      renderTemplates();
+      byId('topic-list').children[index].focus();
+    };
+    return button;
+  }));
+  if (byId('message-editor').hidden) fillTopicChoices();
+  const list = byId('template-list');
+  list.replaceChildren();
+  byId('template-hint').textContent = topic.messages.length ? '' : 'Chủ đề này chưa có tin nhắn.';
+  libraryStatus();
+  topic.messages.forEach((value, index) => {
+    const item = document.createElement('div');
+    item.className = 'template-item';
+    const field = document.createElement('textarea');
+    field.value = value;
+    field.readOnly = true;
+    field.rows = 2;
+    field.setAttribute('aria-label', 'Nội dung mẫu ' + (index + 1));
+    const actions = document.createElement('div');
+    actions.className = 'template-actions';
+    for (const [label, action] of [
+      ['Sao chép', event => copy(field, event.currentTarget, byId('template-status'))],
+      ['Xóa mẫu', () => {
+        topic.messages.splice(index, 1);
+        persistLibrary();
+        renderTemplates();
+        libraryStatus('Đã xóa mẫu.');
+      }]
+    ]) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label;
+      button.onclick = action;
+      actions.append(button);
+    }
+    item.append(field, actions);
+    list.append(item);
+  });
+}
+byId('open-templates').onclick = openLibrary;
+byId('close-templates').onclick = () => byId('template-library').close();
+byId('add-topic').onclick = () => {
+  byId('topic-editor').hidden = false;
+  byId('topic-name').focus();
+};
+byId('save-topic').onclick = () => {
+  const input = byId('topic-name');
+  const name = input.value.trim();
+  if (!name || topics.some(topic => topic.name.toLocaleLowerCase('vi') === name.toLocaleLowerCase('vi'))) {
+    libraryStatus(name ? 'Tên chủ đề này đã có.' : 'Nhập tên chủ đề.');
+    input.focus();
+    return;
+  }
+  activeTopic = topics.push({name, messages:[]}) - 1;
+  persistLibrary();
+  input.value = '';
+  byId('topic-editor').hidden = true;
+  renderTemplates();
+  fillTopicChoices();
+  libraryStatus('Đã thêm chủ đề.');
+};
+byId('add-template').onclick = () => editMessage();
+byId('cancel-template').onclick = () => { byId('message-editor').hidden = true; };
+byId('save-template').onclick = () => {
+  const body = byId('template-body');
+  const message = body.value.trim();
+  if (!message) {
+    libraryStatus('Nhập nội dung tin nhắn.');
+    body.focus();
+    return;
+  }
+  if (message.length > 1500) {
+    libraryStatus('Mẫu chỉ chứa tối đa 1500 ký tự.');
+    body.focus();
+    return;
+  }
+  activeTopic = Number(byId('template-topic').value);
+  const topic = topics[activeTopic];
+  if (!topic.messages.includes(message)) topic.messages.unshift(message);
+  persistLibrary();
+  byId('message-editor').hidden = true;
+  renderTemplates();
+  libraryStatus('Đã lưu tin nhắn.');
+};
+byId('compose').addEventListener('click', () => {
+  render();
+  if (!byId('results').hidden && matchMedia('(max-width:980px)').matches) {
+    byId('result-title').focus();
+    byId('result-title').scrollIntoView({block:'start'});
+  }
+});
+</script>
+</body>
+</html>
