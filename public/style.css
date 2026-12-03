@@ -819,3 +819,6 @@ html[data-theme=dark] .reply-panel{background:#1e2d26;color:#e6f2eb;border-color
 html[data-theme=dark] :is(.reply-incoming,.reply-strategy){background:#373125;border-color:#625239}
 html[data-theme=dark] :is(.reply-outgoing,.reply-draft){background:#253a2e;border-color:#53715e}
 @media(max-width:980px){.reply-columns{grid-template-columns:1fr;gap:12px}}
+
+/* Defer layout and painting of job cards outside the visible list. */
+.radar-list > .radar-job{content-visibility:auto;contain-intrinsic-block-size:auto 210px}

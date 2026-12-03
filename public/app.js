@@ -8,7 +8,7 @@ const safeLink = value => {try {const u = new URL(value); return ['http:', 'http
 function notice(message) {$('#notice').textContent = message;}
 let tabUnread = -1;
 let tabUnreadKey='';
-let lastRenderedRecords = '';
+let lastRenderedVersion = null;
 
 function updateTabBadge(jobCount = records.filter(record => record.kind === 'job' && record.unread).length, mailCount = pendingMail.attentionCount || 0) {
   const jobBadge = $('#sidebarJobUnread');
@@ -49,7 +49,7 @@ function updatePendingMail(summary){
   if(!summary)return;
   const added=summary.ids.filter(id=>!seenPendingMail.has(id));pendingMail=summary;
   summary.ids.forEach(id=>seenPendingMail.add(id));
-  try{localStorage.setItem('freelanceDesk.pendingMailSeen.v1',JSON.stringify([...seenPendingMail].slice(-2000)));}catch{}
+  if(added.length)try{localStorage.setItem('freelanceDesk.pendingMailSeen.v1',JSON.stringify([...seenPendingMail].slice(-2000)));}catch{}
   if(added.length){
     notice(`Có ${added.length} thư Upwork chưa xác định khách. Mở mục Khách hàng để liên kết thư.`);
     if('Notification' in window&&Notification.permission==='granted'){
@@ -62,11 +62,12 @@ function updatePendingMail(summary){
 }
 async function refresh(silent = false) {
   try {
-    const previous = new Set(records.filter(r => r.kind === 'job').map(r => r.id));
     const [loaded,mailSummary] = await Promise.all([loadRecords(silent),api('/api/mail/summary').catch(()=>null)]);
     const unchanged = loaded === null, next = unchanged ? records : loaded;
     if (!unchanged) jobHistory = await api('/api/jobs/history').catch(() => jobHistory);
-    const added = initialized ? next.filter(r => r.kind === 'job' && r.unread && !previous.has(r.id)) : [];
+    const unread = !unchanged && initialized ? next.filter(r => r.kind === 'job' && r.unread) : [];
+    const previous = unread.length ? new Set(records.filter(r => r.kind === 'job').map(r => r.id)) : null;
+    const added = previous ? unread.filter(r => !previous.has(r.id)) : [];
     records = next;
     if (added.length) {
       notice(`Có ${added.length} job mới từ Upwork Toolkit.`);
@@ -75,16 +76,16 @@ async function refresh(silent = false) {
       }
     }
     const pendingChanged=mailSummary&&JSON.stringify(mailSummary)!==JSON.stringify(pendingMail);
-    updatePendingMail(mailSummary);
+    if (pendingChanged) updatePendingMail(mailSummary);
     initialized = true;
     const unreadJobs=records.filter(r=>r.kind==='job'&&r.unread).length;
     updateTabBadge(unreadJobs);
-    $('#feedStatus').innerHTML=`<span class=unread-feed-badge ${unreadJobs?'data-has-unread':''}><strong>${unreadJobs}</strong> job chưa đọc</span><span class=feed-update-note>Cập nhật mỗi 10 giây khi mở web</span>`;
-    if (!['settings', 'proposal', 'archive', 'reply'].includes(view) && (!silent || (!unchanged && JSON.stringify(records)!==lastRenderedRecords) || (pendingChanged&&['client','overview'].includes(view))) && !(silent&&view==='client'&&document.activeElement?.matches('[data-client-pause-reason],[data-client-pause-note],[data-client-test-date]'))) render();
+    if (!unchanged || !$('#feedStatus').querySelector('.unread-feed-badge')) $('#feedStatus').innerHTML=`<span class=unread-feed-badge ${unreadJobs?'data-has-unread':''}><strong>${unreadJobs}</strong> job chưa đọc</span><span class=feed-update-note>Cập nhật mỗi 10 giây khi mở web</span>`;
+    if (!['settings', 'proposal', 'archive', 'reply'].includes(view) && (!silent || (!unchanged && (!recordsVersion || recordsVersion!==lastRenderedVersion)) || (pendingChanged&&['client','overview'].includes(view))) && !(silent&&view==='client'&&document.activeElement?.matches('[data-client-pause-reason],[data-client-pause-note],[data-client-test-date]'))) render();
   } catch (error) {if (!silent) notice(error.message); else $('#feedStatus').textContent = 'Mất kết nối · Đang chờ tải lại';}
 }
 function render() {
-  lastRenderedRecords = JSON.stringify(records);
+  lastRenderedVersion = recordsVersion;
   updateTabBadge();
   Sidebar.sync();
   document.body.classList.toggle('report-mode', ['overview','analytics'].includes(view));
