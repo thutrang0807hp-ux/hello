@@ -77,15 +77,41 @@ jobs:
           if ($installer.ExitCode -ne 0) { throw "Installer failed: $($installer.ExitCode)" }
           python tests/frozen_backend_smoke.py "$installDir/FreelanceDesk.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build and test updater for previous Windows folder installs
+        shell: pwsh
+        run: |
+          $tracked = git ls-files public ai_provider.py backup.py chatgpt_bridge.py client_lifecycle.py data_store.py job_activity.py job_cleanup.py job_insights.py job_notification.py job_radar.py local_config.py mail_actions.py reference_synthesis.py server.py services.py storage_usage.py upwork_mail.py workflow.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($file in $tracked) {
+            $destination = Join-Path 'dist/source-update' $file
+            New-Item -ItemType Directory -Force (Split-Path $destination) | Out-Null
+            Copy-Item -LiteralPath $file -Destination $destination
+          }
+          $compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          & $compiler packaging/source-update.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+          $archive = Join-Path $env:RUNNER_TEMP 'previous-desktop.zip'
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/thutrang0807hp-ux/hello/251eca666846f2fc18e90e160e096699ea04e08d/downloads/FreelanceDesk-ChatGPT-Desktop-Windows-x64.zip' -OutFile $archive
+          $fixture = Join-Path $env:RUNNER_TEMP 'previous-desktop'
+          Expand-Archive -LiteralPath $archive -DestinationPath $fixture
+          $previous = Join-Path $fixture 'FreelanceDesk-Setup-ChatGPT-Windows-x64.exe'
+          if ((Get-FileHash $previous).Hash -ne '9bc415a80725e34214c061a669428b3893ca099b48433bda1208f520b63b32d5') { throw 'Legacy installer checksum mismatch' }
+          $installDir = Join-Path $env:RUNNER_TEMP 'Freelance Desk Existing'
+          & 7z x $previous "-o$installDir" -y -bso0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/source_update_smoke.py "$installDir" dist/installer/FreelanceDesk-Cap-Nhat-Ban-Cu.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare download website
         run: python scripts/prepare_download_site.py dist/installer/FreelanceDesk-Setup.exe dist/website
       - name: Add verified updater and checksum
         shell: pwsh
         run: |
-          $name = 'FreelanceDesk-Cap-Nhat.exe'
-          Copy-Item "dist/installer/$name" "dist/website/$name"
-          $hash = (Get-FileHash "dist/website/$name").Hash.ToLowerInvariant()
-          "$hash  $name" | Set-Content -Encoding ascii "dist/website/$name.sha256"
+          foreach ($name in @('FreelanceDesk-Cap-Nhat.exe', 'FreelanceDesk-Cap-Nhat-Ban-Cu.exe')) {
+            Copy-Item "dist/installer/$name" "dist/website/$name"
+            $hash = (Get-FileHash "dist/website/$name").Hash.ToLowerInvariant()
+            "$hash  $name" | Set-Content -Encoding ascii "dist/website/$name.sha256"
+          }
       - name: Upload installer, updater and website
         uses: actions/upload-artifact@v4
         with:
@@ -105,8 +131,10 @@ jobs:
             dist/website/FreelanceDesk-Setup.exe.sha256 \
             dist/website/FreelanceDesk-Cap-Nhat.exe \
             dist/website/FreelanceDesk-Cap-Nhat.exe.sha256 \
+            dist/website/FreelanceDesk-Cap-Nhat-Ban-Cu.exe \
+            dist/website/FreelanceDesk-Cap-Nhat-Ban-Cu.exe.sha256 \
             dist/FreelanceDesk-Download-Website.zip \
             dist/chatgpt-extension/Toolkit-ChatGPT-Bridge.zip \
             --target "$GITHUB_SHA" --prerelease \
             --title "Freelance Desk 1.2.3 - Cập nhật giao diện" \
-            --notes "Giao diện dựa trên bản đã duyệt 64d41dd. Chạy FreelanceDesk-Cap-Nhat.exe để cập nhật trong thư mục đã cài và giữ dữ liệu. Đã kiểm thử cập nhật từ 1.2.2 trên Windows với dữ liệu tạm. Các EXE chưa ký mã."
+            --notes "Giao diện dựa trên bản đã duyệt 64d41dd. Với bản cũ có server.py, chạy FreelanceDesk-Cap-Nhat-Ban-Cu.exe và chọn thư mục app hiện tại. Bản cài Inno dùng FreelanceDesk-Cap-Nhat.exe. Đã kiểm thử cập nhật từ 1.2.2 trên Windows với dữ liệu tạm. Các EXE chưa ký mã."

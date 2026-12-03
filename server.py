@@ -96,7 +96,8 @@ def maintenance_worker():
             with RESTORE_LOCK:
                 # Finish the safety snapshot before the first automatic deletion.
                 backup.run_once(DB, DATA / 'backups')
-                job_cleanup.run_once(connect, cleanup_assessment)
+                if job_cleanup.automatic_enabled(connect):
+                    job_cleanup.run_once(connect, cleanup_assessment)
         except Exception:
             print('Storage maintenance skipped after an internal error.', flush=True)
         time.sleep(3600)

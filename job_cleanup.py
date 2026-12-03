@@ -59,6 +59,14 @@ def candidates(db, now):
     return result
 
 
+def automatic_enabled(connect):
+    """Keep the explicit preference of installations updated from the earlier EXE."""
+    with connect() as db:
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='job_data_preferences'").fetchone():
+            return True
+        return bool(db.execute("SELECT 1 FROM job_data_preferences WHERE key='automatic' AND enabled=1").fetchone())
+
+
 def preview(connect, now=None):
     import hashlib
     with connect() as db:
@@ -99,12 +107,17 @@ def history(connect):
 def trends(connect):
     with connect() as db:
         rows = db.execute("SELECT id, body, 0 AS archived FROM records WHERE kind='job' "
-                          "UNION ALL SELECT record_id, body, 1 FROM job_history").fetchall()
+                          "UNION ALL SELECT record_id, body, 1 FROM job_history "
+                          "UNION ALL SELECT id, body, 2 FROM records WHERE kind='jobstat'").fetchall()
     items = []
     for row in rows:
         item = json.loads(row['body'])
-        summary = (item.get('trend') or {'receivedAt': item.get('receivedAt'),
-                                       'postedAt': item.get('postedAt')}) if row['archived'] else job_insights.summary(item)
+        if row['archived'] == 2:
+            summary = item
+        elif row['archived'] == 1:
+            summary = item.get('trend') or {'receivedAt': item.get('receivedAt'), 'postedAt': item.get('postedAt')}
+        else:
+            summary = job_insights.summary(item)
         items.append(dict(summary, id=row['id']))
     return items
 
