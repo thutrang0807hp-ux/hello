@@ -1083,21 +1083,25 @@ body.reply-mode .page-tools{display:none}
 #replyDemo[hidden]{display:none}
 </style><style>
 /* Inline invoice editor and its print-only copy */
-.invoice-workspace{min-width:0;width:100%;max-width:820px;margin-inline:auto}
+.invoice-workspace{min-width:0;width:100%;max-width:990px;margin-inline:auto}
 .invoice-editor{min-width:0}
 .invoice-toolbar{align-items:center;margin-bottom:12px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--surface,#fff)}
 .invoice-toolbar :is(button,select){font-size:12px;padding:7px 9px}
 .invoice-toolbar select{width:auto;max-width:100%;margin:0}
 .invoice-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .invoice-line-actions{align-items:start;margin-top:8px}
-.invoice-line-actions button,.invoice-line-actions summary{cursor:pointer;font-size:12px;padding:6px 8px}
+.invoice-line-actions button,.invoice-line-actions summary{cursor:pointer;font-size:12px;padding:6px 2px;color:#27654e;text-decoration:underline;background:transparent;border:0}
 .invoice-line-actions details label{display:flex;align-items:center;gap:8px;margin:7px 0}
 .invoice-line-actions input[type=checkbox]{width:auto;margin:0}
 .invoice-line-actions details p{font-size:11px;margin:7px 0 0;max-width:290px}
 .invoice-scroll{overflow-x:auto}
-.invoice-edit-paper{border:1px solid #dee6e1;border-radius:5px;min-height:970px;padding:clamp(18px,4vw,48px)}
+.invoice-stage{padding:22px;background:#202c28;border-radius:10px}
+.invoice-edit-paper{max-width:820px;min-height:970px;margin-inline:auto;border-radius:3px;padding:clamp(18px,4vw,40px)}
+.invoice-edit-paper .invoice-paper-head,.invoice-edit-paper .invoice-paper-meta{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px}
+.invoice-payment,.invoice-payment textarea{text-align:right}
+.invoice-edit-paper .invoice-meta-fields input{text-align:right}
 .invoice-edit-paper .invoice-paper-head{padding-bottom:24px;margin-bottom:25px}
-.invoice-edit-paper h2{margin-top:34px}
+.invoice-edit-paper h2{margin-top:46px;font-size:20px}
 .invoice-edit-paper .invoice-row-index{width:1%;color:#64796f;text-align:center;padding-inline:7px}
 .invoice-edit-paper .invoice-notes{margin-top:42px}
 .invoice-edit-paper label{display:block;margin:0;font-size:12px;font-weight:650}
@@ -1110,12 +1114,12 @@ body.reply-mode .page-tools{display:none}
 .invoice-sender{display:flex;gap:12px;align-items:start}
 .invoice-sender>label{flex:1;min-width:0}
 .invoice-logo-control{display:grid;justify-items:center}
-#invoiceChooseLogo{width:106px;min-height:76px;font-size:11px;white-space:normal;border:1px dashed #abbeb3;background:#f7faf8;padding:6px}
+#invoiceChooseLogo{width:clamp(88px,12vw,144px);min-height:93px;font-size:11px;white-space:normal;border:1px dashed #abbeb3;background:#f7faf8;padding:6px}
 #invoiceChooseLogo.invoice-drag-over{background:#e1eef8;border-color:#65829e}
 #invoiceChooseLogo .invoice-logo{margin:0;max-width:100px}
 #invoiceRemoveLogo{font-size:10px;padding:3px;border:0}
 #invoiceClient{width:auto;max-width:100%;padding:4px 6px;font-size:11px;margin:0}
-.invoice-paper .invoice-input-table th{white-space:nowrap}
+.invoice-paper .invoice-input-table th{white-space:nowrap;border-bottom:2px solid #87978c;background:#eef2ef}
 .invoice-input-table input{min-width:64px}
 .invoice-input-table td:first-child input{min-width:150px}
 .invoice-input-table button{padding:3px 6px}
@@ -1135,12 +1139,15 @@ body.reply-mode .page-tools{display:none}
 .invoice-paper dl{margin:0}
 .invoice-paper dl>div{display:flex;justify-content:space-between;gap:10px}
 .invoice-paper dd{margin:0;text-align:right}
-.invoice-paper .invoice-totals{margin:17px 0 0 auto;max-width:230px}
-.invoice-totals div:last-child{border-top:2px solid #7b9b8a;font-weight:700;padding-top:5px;margin-top:5px}
+.invoice-paper .invoice-totals{margin:17px 0 0 auto;max-width:260px}
+.invoice-totals div{padding:7px 8px}
+.invoice-totals div:last-child{border-top:2px solid #5d8973;font-weight:700;background:#eff5f1;margin-top:5px}
 .invoice-notes{margin-top:24px;white-space:pre-wrap}
 
 @media(max-width:620px){
+  .invoice-stage{padding:8px}
   .invoice-edit-paper{min-height:0}
+  .invoice-payment,.invoice-payment textarea{text-align:left}
   .invoice-edit-paper :is(.invoice-paper-head,.invoice-paper-meta){grid-template-columns:1fr;gap:12px}
 }
 @media print{
@@ -1153,6 +1160,8 @@ body.reply-mode .page-tools{display:none}
   .invoice-workspace{display:block;max-width:none;border:0;padding:0;background:white}
   .invoice-print-copy{display:block}
   .invoice-paper{page:invoice-a4;padding:0;min-height:0;box-shadow:none;color:#111;print-color-adjust:exact}
+  .invoice-paper :is(.invoice-paper-head,.invoice-paper-meta){grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+  .invoice-paper .invoice-payment{text-align:right}
   .invoice-paper thead{display:table-header-group}
   .invoice-paper tr,.invoice-totals,.invoice-paper-head,.invoice-paper-meta{break-inside:avoid}
 }
@@ -3312,7 +3321,7 @@ const Invoice = (() => {
           <button id="invoicePrint" type="button" class="primary">In / Lưu PDF</button>
         </div>
         <p id="invoiceStatus" role="status"></p>
-        <article class="invoice-paper invoice-edit-paper" aria-label="Chỉnh sửa hóa đơn">
+        <div class="invoice-stage"><article class="invoice-paper invoice-edit-paper" aria-label="Chỉnh sửa hóa đơn">
           <div class="invoice-paper-head">
             <div class="invoice-sender">
               <div class="invoice-logo-control">
@@ -3322,7 +3331,7 @@ const Invoice = (() => {
               </div>
               ${area('seller','Người gửi','Tên, địa chỉ và thông tin liên hệ')}
             </div>
-            ${area('payment','Thông tin thanh toán','Ngân hàng, số tài khoản hoặc cách thanh toán')}
+            <div class="invoice-payment">${area('payment','Thông tin thanh toán','Ngân hàng, số tài khoản hoặc cách thanh toán')}</div>
           </div>
           <div class="invoice-paper-meta">
             <div>
@@ -3345,7 +3354,7 @@ const Invoice = (() => {
           </div>
           <div id="invoiceLiveTotals"></div>
           <div class="invoice-notes">${area('notes','Điều khoản và ghi chú','Thời hạn, điều khoản hoặc lời nhắn cho khách')}</div>
-        </article>
+        </article></div>
       </section>
       <article id="invoicePaper" class="invoice-paper invoice-print-copy" aria-hidden="true"></article>
     </div>`;
@@ -3397,7 +3406,7 @@ const Invoice = (() => {
       find('#invoicePaper').innerHTML = `
         <div class="invoice-paper-head">
           <div>${draft.logo ? `<img class="invoice-logo" src="${esc(draft.logo)}" alt="">` : ''}<div>${esc(draft.seller)}</div></div>
-          ${draft.payment ? `<div><strong>${english?'Payment details':'Thông tin thanh toán'}</strong><div>${esc(draft.payment)}</div></div>` : ''}
+          ${draft.payment ? `<div class="invoice-payment"><strong>${english?'Payment details':'Thông tin thanh toán'}</strong><div>${esc(draft.payment)}</div></div>` : ''}
         </div>
         <div class="invoice-paper-meta">
           <div><strong>${english?'Bill to':'Khách hàng'}</strong><div>${esc(draft.buyer)}</div></div>
