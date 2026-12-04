@@ -1203,6 +1203,12 @@ body, body :is(h1,h2,h3,h4,h5,h6,button,input,select,textarea,.invoice-paper) {
 .invoice-paper .invoice-input-table input[type=number]{width:72px;min-width:64px}
 .invoice-paper .invoice-input-table :is(.invoice-col-tax,.invoice-col-discount) input{width:64px}
 .invoice-paper .invoice-input-table .invoice-line-total{min-width:83px}
+
+@media screen{
+  body.invoice-mode,body.invoice-mode>main{background:#24282e}
+  body.invoice-mode :is(#title,#subtitle,#breadcrumb,#invoiceStatus){color:#f1f3f5}
+  body.invoice-mode .invoice-stage{padding-inline:0}
+}
 </style>
 </head>
 <body><aside id="appSidebar" class="app-sidebar" aria-label="Điều hướng chính"><div class="sidebar-brand"><a class="brand" href="#" aria-label="Freelance Desk"><span aria-hidden="true">◈</span><span class="nav-label">Freelance Desk</span></a></div><p class="sidebar-caption">KHÔNG GIAN LÀM VIỆC</p><nav id="sidebarNav"><button data-view="overview" aria-label="Tổng quan" title="Tổng quan"><span class="nav-icon" aria-hidden="true">◫</span><span class="nav-label">Tổng quan</span></button><button data-view="client" aria-label="Khách hàng" title="Khách hàng"><span class="nav-icon" aria-hidden="true">♙</span><span class="nav-label">Khách hàng</span></button><button data-view="job" aria-label="Công việc" title="Công việc"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Công việc</span><span id="sidebarJobUnread" aria-hidden="true" hidden></span></button><button type="button" data-view="invoice" aria-label="Hóa đơn" title="Hóa đơn"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Hóa đơn</span></button><button type="button" data-view="reply" aria-label="Trả lời khách" title="Trả lời khách"><span class="nav-icon" aria-hidden="true">✉</span><span class="nav-label">Trả lời khách</span></button><div class="nav-studio-group"><button data-view="proposal" aria-label="Proposal Studio" title="Proposal Studio"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">Proposal Studio</span></button></div><div class="sidebar-bottom"><button data-view="settings" aria-label="Cài đặt" title="Cài đặt"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Cài đặt</span></button><footer><span class="nav-label">Không gian làm việc riêng<br><small>Upwork · Khách hàng · Công việc</small></span></footer></div></nav></aside><button id="mobileMenu" aria-label="Mở điều hướng" aria-controls="sidebarNav" aria-expanded="false">☰ <span>Freelance Desk</span></button><button id="sidebarBackdrop" aria-label="Đóng điều hướng" hidden></button><main><header><div><span class="eyebrow">WORKSPACE / <span id="breadcrumb">TỔNG QUAN</span></span><h1 id="title">Một nơi cho mọi cơ hội.</h1><p id="subtitle">Giữ công việc rõ ràng, dành thời gian cho điều bạn làm tốt.</p></div><button id="add" class="primary">+ Thêm khách hàng</button></header><div id="notice" role="status"></div><div class="page-tools"><div id="overviewNavigation" hidden></div><div id="workNavigation" hidden></div><div id="studioNavigation" hidden></div><div class="notification-bar"><span id="feedStatus">Đang tải dữ liệu…</span><button id="notifications">Bật thông báo trình duyệt</button><button id="logout" hidden>Đăng xuất</button></div></div><section id="stats" class="stats"></section><div class="toolbar"><h2 id="listTitle">Việc cần theo dõi</h2><input id="search" placeholder="Tìm tên, nội dung, ghi chú…" aria-label="Tìm kiếm"></div><section id="content"></section><div class="bottom" id="bottom"><button id="export">↓ Xuất dữ liệu JSON</button><span>Dữ liệu được lưu trên máy chủ của bạn.</span></div></main><dialog id="editor"><form id="form"><div class="dialog-head"><h2 id="formTitle"></h2><button type="button" id="close" aria-label="Đóng">✕</button></div><div id="fields"></div><div class="dialog-actions"><button type="button" id="cancel">Hủy</button><button class="primary" type="submit">Lưu thay đổi</button></div></form></dialog><dialog id="login"><form id="loginForm"><span class="eyebrow">FREELANCE DESK · PRIVATE WORKSPACE</span><h2>Chào mừng trở lại.</h2><p class="hint">Đăng nhập để mở không gian làm việc của bạn.</p><label>Mật khẩu<input name="password" type="password" required autocomplete="current-password"></label><p id="loginError" role="alert"></p><button class="primary" type="submit">Mở workspace</button></form></dialog><script>
@@ -1917,6 +1923,7 @@ function render() {
   $('#studioNavigation').hidden=true;
   document.body.classList.toggle('job-mode',view === 'job');
   document.body.classList.toggle('settings-mode',view === 'settings');
+  document.body.classList.toggle('invoice-mode', view === 'invoice');
   document.body.classList.toggle('reply-mode',view === 'reply');
   document.body.classList.toggle('report-mode', ['overview','analytics'].includes(view));
   if(view !== 'job'){if($('#search').parentElement !== $('.toolbar')) $('.toolbar').append($('#search'));$('#search').placeholder='Tìm tên, nội dung, ghi chú…';$('#search').setAttribute('aria-label','Tìm kiếm');}
@@ -3378,7 +3385,8 @@ const Invoice = (() => {
           <label class="sr-only" for="invoiceLanguage">${t('Ngôn ngữ hóa đơn','Invoice language')}</label>
           <select id="invoiceLanguage" data-invoice-field="language">${option('vi','Tiếng Việt')}${option('en','English')}</select>
           <button id="invoiceSave" type="button">${t('Lưu nháp','Save draft')}</button>
-          <button id="invoicePrint" type="button" class="primary">${t('In / Lưu PDF','Print / Save PDF')}</button>
+          <button id="invoicePdf" type="button" class="primary" title="${t('Chọn Lưu dưới dạng PDF trong hộp thoại','Choose Save as PDF in the print dialog')}">${t('Lưu PDF','Save PDF')}</button>
+          <button id="invoicePrint" type="button">${t('In','Print')}</button>
         </div>
         <p id="invoiceStatus" role="status"></p>
         <div class="invoice-stage"><article class="invoice-paper invoice-edit-paper" aria-label="${t('Chỉnh sửa hóa đơn','Edit invoice')}">
@@ -3649,8 +3657,17 @@ const Invoice = (() => {
         controls.forEach(control => { control.disabled = false; });
       }
     };
+    find('#invoicePdf').onclick = () => {
+      if (!valid()) return;
+      status(t('Chọn “Lưu dưới dạng PDF” trong mục Máy in đích.', 'Choose “Save as PDF” as the destination.'));
+      const title = document.title;
+      document.title = draft.number.trim() ? `Invoice ${draft.number.trim()}` : 'Invoice';
+      window.addEventListener('afterprint', () => { document.title = title; }, {once:true});
+      window.print();
+    };
     find('#invoicePrint').onclick = () => {
       if (!valid()) return;
+      status('');
       window.print();
     };
     renderLogo();
