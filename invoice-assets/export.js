@@ -62,7 +62,7 @@ const InvoicePdf = (() => {
       const valueEnd = lines(pair.lastElementChild.textContent, right, metaY, 30, {align:'right'});
       metaY = Math.max(labelEnd, valueEnd);
     }
-    y = Math.max(buyerY, metaY) + 9;
+    y = Math.max(buyerY, metaY) + 24;
     y = lines(text('h2'), left, y, 182, {bold:true,size:15});
     const extractRows = selector => [...paper.querySelectorAll(selector)].map(row => [...row.cells].map(cell => cell.textContent));
     const head = extractRows('thead tr');
