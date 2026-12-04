@@ -1181,6 +1181,11 @@ body.reply-mode .page-tools{display:none}
   .invoice-paper thead{display:table-header-group}
   .invoice-paper tr,.invoice-totals,.invoice-paper-head,.invoice-paper-meta{break-inside:avoid}
 }
+
+/* Use the same text family across workspace screens and invoice output. */
+body, body :is(h1,h2,h3,h4,h5,h6,button,input,select,textarea,.invoice-paper) {
+  font-family: system-ui, "Segoe UI", Arial, sans-serif !important;
+}
 </style>
 </head>
 <body><aside id="appSidebar" class="app-sidebar" aria-label="Điều hướng chính"><div class="sidebar-brand"><a class="brand" href="#" aria-label="Freelance Desk"><span aria-hidden="true">◈</span><span class="nav-label">Freelance Desk</span></a></div><p class="sidebar-caption">KHÔNG GIAN LÀM VIỆC</p><nav id="sidebarNav"><button data-view="overview" aria-label="Tổng quan" title="Tổng quan"><span class="nav-icon" aria-hidden="true">◫</span><span class="nav-label">Tổng quan</span></button><button data-view="client" aria-label="Khách hàng" title="Khách hàng"><span class="nav-icon" aria-hidden="true">♙</span><span class="nav-label">Khách hàng</span></button><button data-view="job" aria-label="Công việc" title="Công việc"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Công việc</span><span id="sidebarJobUnread" aria-hidden="true" hidden></span></button><button type="button" data-view="invoice" aria-label="Hóa đơn" title="Hóa đơn"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Hóa đơn</span></button><button type="button" data-view="reply" aria-label="Trả lời khách" title="Trả lời khách"><span class="nav-icon" aria-hidden="true">✉</span><span class="nav-label">Trả lời khách</span></button><div class="nav-studio-group"><button data-view="proposal" aria-label="Proposal Studio" title="Proposal Studio"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">Proposal Studio</span></button></div><div class="sidebar-bottom"><button data-view="settings" aria-label="Cài đặt" title="Cài đặt"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Cài đặt</span></button><footer><span class="nav-label">Không gian làm việc riêng<br><small>Upwork · Khách hàng · Công việc</small></span></footer></div></nav></aside><button id="mobileMenu" aria-label="Mở điều hướng" aria-controls="sidebarNav" aria-expanded="false">☰ <span>Freelance Desk</span></button><button id="sidebarBackdrop" aria-label="Đóng điều hướng" hidden></button><main><header><div><span class="eyebrow">WORKSPACE / <span id="breadcrumb">TỔNG QUAN</span></span><h1 id="title">Một nơi cho mọi cơ hội.</h1><p id="subtitle">Giữ công việc rõ ràng, dành thời gian cho điều bạn làm tốt.</p></div><button id="add" class="primary">+ Thêm khách hàng</button></header><div id="notice" role="status"></div><div class="page-tools"><div id="overviewNavigation" hidden></div><div id="workNavigation" hidden></div><div id="studioNavigation" hidden></div><div class="notification-bar"><span id="feedStatus">Đang tải dữ liệu…</span><button id="notifications">Bật thông báo trình duyệt</button><button id="logout" hidden>Đăng xuất</button></div></div><section id="stats" class="stats"></section><div class="toolbar"><h2 id="listTitle">Việc cần theo dõi</h2><input id="search" placeholder="Tìm tên, nội dung, ghi chú…" aria-label="Tìm kiếm"></div><section id="content"></section><div class="bottom" id="bottom"><button id="export">↓ Xuất dữ liệu JSON</button><span>Dữ liệu được lưu trên máy chủ của bạn.</span></div></main><dialog id="editor"><form id="form"><div class="dialog-head"><h2 id="formTitle"></h2><button type="button" id="close" aria-label="Đóng">✕</button></div><div id="fields"></div><div class="dialog-actions"><button type="button" id="cancel">Hủy</button><button class="primary" type="submit">Lưu thay đổi</button></div></form></dialog><dialog id="login"><form id="loginForm"><span class="eyebrow">FREELANCE DESK · PRIVATE WORKSPACE</span><h2>Chào mừng trở lại.</h2><p class="hint">Đăng nhập để mở không gian làm việc của bạn.</p><label>Mật khẩu<input name="password" type="password" required autocomplete="current-password"></label><p id="loginError" role="alert"></p><button class="primary" type="submit">Mở workspace</button></form></dialog><script>
@@ -3307,7 +3312,7 @@ const Invoice = (() => {
   if (new URLSearchParams(location.search).get('sample') === '1') {
     draft = {
       ...draft, number:'FD-001', issued:draft.date, currency:'EUR',
-      seller:'Studio Mẫu\n22 River Street\nhello@example.test\n+1 555 0130',
+      seller:'River Studio\n22 River Street\nhello@example.test\n+1 555 0130',
       buyer:'Studio North\n18 Market Street\nclient@example.test',
       payment:'Bank transfer\nAccount: 00123', notes:'Please quote the invoice number with your payment.',
       columns:{quantity:true,price:true,discount:true,tax:true},
@@ -3326,6 +3331,9 @@ const Invoice = (() => {
   const rounded = (value, divisor) => (value + divisor / 2n) / divisor;
 
   function mount() {
+    const english = draft.language === 'en';
+    const t = (vi, en) => english ? en : vi;
+    const columnNames = english ? {quantity:'Quantity',price:'Unit price',discount:'Discount',tax:'Tax'} : optional;
     const root = $('#content');
     const saved = records.filter(record => record.kind === 'invoice');
     const clients = records.filter(record => record.kind === 'client');
@@ -3336,56 +3344,56 @@ const Invoice = (() => {
     root.innerHTML = `<div class="invoice-workspace">
       <section class="invoice-editor">
         <div class="invoice-actions invoice-toolbar">
-          <label class="sr-only" for="invoiceSaved">Hóa đơn đã lưu</label>
-          <select id="invoiceSaved">${option('', 'Hóa đơn đã lưu')}${saved.map(record => option(record.id, record.name)).join('')}</select>
-          <button id="invoiceNew" type="button">Tạo mới</button>
-          <button id="invoiceCopy" type="button">Nhân bản</button>
-          <label class="sr-only" for="invoiceCurrency">Tiền tệ</label>
+          <label class="sr-only" for="invoiceSaved">${t('Hóa đơn đã lưu','Saved invoices')}</label>
+          <select id="invoiceSaved">${option('', t('Hóa đơn đã lưu','Saved invoices'))}${saved.map(record => option(record.id, record.name)).join('')}</select>
+          <button id="invoiceNew" type="button">${t('Tạo mới','New invoice')}</button>
+          <button id="invoiceCopy" type="button">${t('Nhân bản','Duplicate')}</button>
+          <label class="sr-only" for="invoiceCurrency">${t('Tiền tệ','Currency')}</label>
           <select id="invoiceCurrency" data-invoice-field="currency">${currencies.map(code => option(code, code)).join('')}</select>
-          <label class="sr-only" for="invoiceLanguage">Ngôn ngữ hóa đơn</label>
+          <label class="sr-only" for="invoiceLanguage">${t('Ngôn ngữ hóa đơn','Invoice language')}</label>
           <select id="invoiceLanguage" data-invoice-field="language">${option('vi','Tiếng Việt')}${option('en','English')}</select>
-          <button id="invoiceSave" type="button">Lưu nháp</button>
-          <button id="invoicePrint" type="button" class="primary">In / Lưu PDF</button>
+          <button id="invoiceSave" type="button">${t('Lưu nháp','Save draft')}</button>
+          <button id="invoicePrint" type="button" class="primary">${t('In / Lưu PDF','Print / Save PDF')}</button>
         </div>
         <p id="invoiceStatus" role="status"></p>
-        <div class="invoice-stage"><article class="invoice-paper invoice-edit-paper" aria-label="Chỉnh sửa hóa đơn">
+        <div class="invoice-stage"><article class="invoice-paper invoice-edit-paper" aria-label="${t('Chỉnh sửa hóa đơn','Edit invoice')}">
           <div class="invoice-paper-head">
             <div class="invoice-sender">
               <div class="invoice-logo-control">
-                <button id="invoiceChooseLogo" type="button" aria-label="Chọn logo"></button>
+                <button id="invoiceChooseLogo" type="button" aria-label="${t('Chọn logo','Choose logo')}"></button>
                 <input id="invoiceLogo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
-                <button id="invoiceRemoveLogo" type="button">Gỡ logo</button>
+                <button id="invoiceRemoveLogo" type="button">${t('Gỡ logo','Remove logo')}</button>
               </div>
               <div class="invoice-seller-fields">
-                <label class="sr-only" for="invoiceSellerName">Tên người gửi</label>
-                <input id="invoiceSellerName" data-invoice-seller placeholder="Tên người gửi" maxlength="120" value="${esc(sellerName)}">
-                <label class="sr-only" for="invoiceSellerDetails">Địa chỉ và liên hệ người gửi</label>
-                <textarea id="invoiceSellerDetails" data-invoice-seller rows="3" maxlength="1379" placeholder="Địa chỉ, email và số điện thoại">${esc(sellerDetails.join('\n'))}</textarea>
+                <label class="sr-only" for="invoiceSellerName">${t('Tên người gửi','Sender name')}</label>
+                <input id="invoiceSellerName" data-invoice-seller placeholder="${t('Tên người gửi','Sender name')}" maxlength="120" value="${esc(sellerName)}">
+                <label class="sr-only" for="invoiceSellerDetails">${t('Địa chỉ và liên hệ người gửi','Sender address and contact')}</label>
+                <textarea id="invoiceSellerDetails" data-invoice-seller rows="3" maxlength="1379" placeholder="${t('Địa chỉ, email và số điện thoại','Address, email and phone')}">${esc(sellerDetails.join('\n'))}</textarea>
               </div>
             </div>
-            <div class="invoice-payment">${area('payment','Thông tin thanh toán','Ngân hàng, số tài khoản hoặc cách thanh toán')}</div>
+            <div class="invoice-payment">${area('payment',t('Thông tin thanh toán','Payment details'),t('Ngân hàng, số tài khoản hoặc cách thanh toán','Bank, account number or payment method'))}</div>
           </div>
           <div class="invoice-paper-meta">
             <div>
-              ${area('buyer','Khách hàng','Tên, địa chỉ và email của khách')}
-              <label class="sr-only" for="invoiceClient">Lấy thông tin khách</label>
-              <select id="invoiceClient">${option('', 'Lấy từ danh sách khách')}${clients.map(record => option(record.id, record.name)).join('')}</select>
+              ${area('buyer',t('Khách hàng','Bill to'),t('Tên, địa chỉ và email của khách','Client name, address and email'))}
+              <label class="sr-only" for="invoiceClient">${t('Lấy thông tin khách','Select a client')}</label>
+              <select id="invoiceClient">${option('', t('Lấy từ danh sách khách','Choose from clients'))}${clients.map(record => option(record.id, record.name)).join('')}</select>
             </div>
             <div class="invoice-meta-fields">
-              ${input('number','Số hóa đơn')}${input('date','Ngày hóa đơn','date')}${input('issued','Ngày phát hành','date')}${input('due','Hạn thanh toán','date')}
+              ${input('number',t('Số hóa đơn','Invoice No.'))}${input('date',t('Ngày hóa đơn','Invoice Date'),'date')}${input('issued',t('Ngày phát hành','Issue Date'),'date')}${input('due',t('Hạn thanh toán','Due Date'),'date')}
             </div>
           </div>
           <h2 class="invoice-live-title"></h2>
           <div class="invoice-scroll" id="invoiceRows"></div>
           <div class="invoice-actions invoice-line-actions">
-            <button id="invoiceAdd" type="button">+ Thêm dòng</button>
-            <details id="invoiceColumns"><summary>Tùy chỉnh cột</summary>
-              ${Object.entries(optional).map(([key,label]) => `<label><input type="checkbox" value="${key}" ${draft.columns[key] ? 'checked' : ''}> ${label}</label>`).join('')}
-              <p>Ẩn số lượng sẽ tính 1. Đơn giá vẫn được dùng để tính tiền. Thuế và giảm giá chỉ áp dụng khi bật cột.</p>
+            <button id="invoiceAdd" type="button">+ ${t('Thêm dòng','Add row')}</button>
+            <details id="invoiceColumns"><summary>${t('Tùy chỉnh cột','Configure columns')}</summary>
+              ${Object.entries(columnNames).map(([key,label]) => `<label><input type="checkbox" value="${key}" ${draft.columns[key] ? 'checked' : ''}> ${label}</label>`).join('')}
+              <p>${t('Ẩn số lượng sẽ tính 1. Đơn giá vẫn được dùng để tính tiền. Thuế và giảm giá chỉ áp dụng khi bật cột.','Hidden quantities count as 1. Unit price still applies. Tax and discount apply only when shown.')}</p>
             </details>
           </div>
           <div id="invoiceLiveTotals"></div>
-          <div class="invoice-notes">${area('notes','Điều khoản và ghi chú','Thời hạn, điều khoản hoặc lời nhắn cho khách')}</div>
+          <div class="invoice-notes">${area('notes',t('Điều khoản và ghi chú','Terms & Notes'),t('Thời hạn, điều khoản hoặc lời nhắn cho khách','Payment terms or a note for your client'))}</div>
         </article></div>
       </section>
       <article id="invoicePaper" class="invoice-paper invoice-print-copy" aria-hidden="true"></article>
@@ -3399,11 +3407,11 @@ const Invoice = (() => {
 
     function renderRows() {
       const keys = ['item', ...Object.keys(optional).filter(key => key === 'price' || draft.columns[key])];
-      const label = key => key === 'item' ? 'Dịch vụ' : key === 'price' && !draft.columns.price ? 'Đơn giá (ẩn trên PDF)' : optional[key];
+      const label = key => key === 'item' ? t('Dịch vụ','Item') : key === 'price' && !draft.columns.price ? t('Đơn giá (ẩn trên PDF)','Unit price (hidden on PDF)') : columnNames[key];
       find('#invoiceRows').innerHTML = `<table class="invoice-input-table"><thead><tr>
-        <th class="invoice-row-index" scope="col">#</th>${keys.map(key => `<th scope="col">${label(key)}</th>`).join('')}<th scope="col">Thành tiền</th><th scope="col"><span class="sr-only">Xóa</span></th>
+        <th class="invoice-row-index" scope="col">#</th>${keys.map(key => `<th scope="col">${label(key)}</th>`).join('')}<th scope="col">${t('Thành tiền','Amount')}</th><th scope="col"><span class="sr-only">${t('Xóa','Remove')}</span></th>
         </tr></thead><tbody>${draft.rows.map((row, index) => `<tr><td class="invoice-row-index">${index + 1}</td>
-        ${keys.map(key => `<td><input aria-label="${label(key)} dòng ${index+1}" data-row="${index}" data-key="${key}" value="${esc(row[key])}" ${key === 'item' ? 'maxlength="300" placeholder="Nhập tên dịch vụ"' :
+        ${keys.map(key => `<td><input aria-label="${label(key)} dòng ${index+1}" data-row="${index}" data-key="${key}" value="${esc(row[key])}" ${key === 'item' ? `maxlength="300" placeholder="${t('Nhập tên dịch vụ','Enter item description')}"` :
           `type="number" min="0" max="${['discount','tax'].includes(key) ? '100' : '999999999'}" step="${key === 'quantity' ? '0.001' : key === 'price' && draft.currency === 'VND' ? '1' : '0.01'}"`}></td>`).join('')}
         <td class="invoice-line-total" data-line-total="${index}"></td><td><button type="button" data-remove="${index}" aria-label="Xóa dòng ${index+1}">×</button></td></tr>`).join('')}</tbody></table>`;
     }
@@ -3466,7 +3474,7 @@ const Invoice = (() => {
     function renderLogo() {
       find('#invoiceChooseLogo').innerHTML = draft.logo
         ? `<img class="invoice-logo" src="${esc(draft.logo)}" alt="Logo">`
-        : 'Chọn hoặc kéo thả logo';
+        : t('Chọn hoặc kéo thả logo','Choose or drop a logo');
       find('#invoiceRemoveLogo').hidden = !draft.logo;
     }
 
@@ -3534,6 +3542,12 @@ const Invoice = (() => {
       } else if (invoiceField) draft[invoiceField] = event.target.value;
       else if (row !== undefined) draft.rows[Number(row)][key] = event.target.value;
       else return;
+      if (invoiceField === 'language') {
+        dirty = true;
+        mount();
+        root.querySelector('#invoiceLanguage').focus();
+        return;
+      }
       if (invoiceField === 'currency') renderRows();
       change();
     };
@@ -3599,7 +3613,7 @@ const Invoice = (() => {
         else records[index] = record;
         if (editor.isConnected) {
           mount();
-          status('Đã lưu bản nháp.');
+          status(t('Đã lưu bản nháp.','Draft saved.'));
         }
       } catch (error) {
         if (editor.isConnected) status(error.message);
