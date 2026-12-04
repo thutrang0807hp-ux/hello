@@ -1110,7 +1110,10 @@ body.reply-mode .page-tools{display:none}
 .invoice-edit-paper :is(textarea,input:not([type=checkbox])){background:transparent;color:inherit;border:1px solid transparent;border-radius:4px;font:inherit;padding:5px;margin:0}
 .invoice-edit-paper :is(textarea,input:not([type=checkbox])):hover{background:#f3f7f5}
 .invoice-edit-paper :is(textarea,input:not([type=checkbox])):focus{background:#f5f9fd;border-color:#809ab5;outline:none}
-.invoice-edit-paper textarea{field-sizing:content;min-height:55px;resize:vertical;font-weight:400}
+.invoice-edit-paper textarea{field-sizing:content;min-height:55px;resize:vertical}
+.invoice-edit-paper textarea[data-invoice-field]{font-weight:400}
+.invoice-edit-paper .invoice-live-title{color:inherit;font-family:inherit}
+.invoice-paper .invoice-input-table :is(th,td):nth-child(2){text-align:left}
 .invoice-edit-paper input::placeholder,.invoice-edit-paper textarea::placeholder{color:#62766b}
 .invoice-meta-fields{align-self:start}
 .invoice-meta-fields label{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,1fr);align-items:center;gap:8px;font-weight:500}
@@ -1139,7 +1142,8 @@ body.reply-mode .page-tools{display:none}
 #invoiceStatus{font-size:12px;margin:0}
 #invoiceStatus:empty{display:none}
 .invoice-paper{padding:clamp(16px,3vw,36px);min-height:580px;background:#fff;color:#20262e;box-shadow:0 8px 25px #17212a24;font:13px/1.55 system-ui,"Segoe UI",sans-serif;overflow-wrap:anywhere}
-.invoice-paper-head,.invoice-paper-meta{display:grid;grid-template-columns:1fr 1fr;gap:18px;white-space:pre-wrap}
+.invoice-paper-head,.invoice-paper-meta{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.invoice-print-copy :is(.invoice-seller-name + div,.invoice-payment > div,.invoice-paper-meta > div > div){white-space:pre-wrap}
 .invoice-paper-head{border-bottom:1px solid #e1e4e8;padding-bottom:18px;margin-bottom:19px}
 .invoice-logo{display:block;max-width:140px;max-height:65px;margin-bottom:10px;object-fit:contain}
 .invoice-paper h2{font-size:23px;margin:24px 0 8px}
@@ -3300,6 +3304,16 @@ const Invoice = (() => {
   });
   const sellerFields = ['seller', 'payment', 'logo', 'currency'];
   let draft = fresh();
+  if (new URLSearchParams(location.search).get('sample') === '1') {
+    draft = {
+      ...draft, number:'FD-001', issued:draft.date, currency:'EUR',
+      seller:'Studio Mẫu\n22 River Street\nhello@example.test\n+1 555 0130',
+      buyer:'Studio North\n18 Market Street\nclient@example.test',
+      payment:'Bank transfer\nAccount: 00123', notes:'Please quote the invoice number with your payment.',
+      columns:{quantity:true,price:true,discount:true,tax:true},
+      rows:[{item:'Landing page design',quantity:'1',price:'100',discount:'0',tax:'19'}]
+    };
+  }
   let dirty = false;
   let saving = false;
 
