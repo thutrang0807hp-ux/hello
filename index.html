@@ -1100,7 +1100,9 @@ body.reply-mode .page-tools{display:none}
 .invoice-edit-paper .invoice-paper-head,.invoice-edit-paper .invoice-paper-meta{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px}
 .invoice-payment,.invoice-payment textarea{text-align:right}
 .invoice-edit-paper .invoice-meta-fields input{text-align:right}
-.invoice-edit-paper .invoice-paper-head{padding-bottom:24px;margin-bottom:25px}
+.invoice-edit-paper .invoice-paper-head{padding-bottom:28px;margin-bottom:24px}
+.invoice-edit-paper .invoice-paper-meta{padding-top:2px}
+.invoice-edit-paper :is(.invoice-payment,.invoice-paper-meta)>div{min-width:0}
 .invoice-edit-paper h2{margin-top:46px;font-size:20px}
 .invoice-edit-paper .invoice-row-index{width:1%;color:#64796f;text-align:center;padding-inline:7px}
 .invoice-edit-paper .invoice-notes{margin-top:42px}
@@ -1110,8 +1112,12 @@ body.reply-mode .page-tools{display:none}
 .invoice-edit-paper :is(textarea,input:not([type=checkbox])):focus{background:#f5f9fd;border-color:#809ab5;outline:none}
 .invoice-edit-paper textarea{field-sizing:content;min-height:55px;resize:vertical;font-weight:400}
 .invoice-edit-paper input::placeholder,.invoice-edit-paper textarea::placeholder{color:#62766b}
-.invoice-meta-fields label{display:grid;grid-template-columns:minmax(90px,1fr) minmax(100px,1fr);align-items:center}
-.invoice-sender{display:flex;gap:12px;align-items:start}
+.invoice-meta-fields{align-self:start}
+.invoice-meta-fields label{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,1fr);align-items:center;gap:8px;font-weight:500}
+.invoice-edit-paper .invoice-meta-fields input{min-width:0;padding-block:2px}
+.invoice-edit-paper :is(.invoice-payment,.invoice-paper-meta) textarea{display:block;padding-inline:0}
+.invoice-sender{display:flex;gap:16px;align-items:start;min-width:0}
+.invoice-paper #invoiceSellerName,.invoice-paper #invoiceSellerDetails{display:block;padding-inline:0}
 .invoice-seller-fields{flex:1;min-width:0}
 .invoice-paper #invoiceSellerName,.invoice-seller-name{font-size:19px;font-weight:700;line-height:1.25}
 .invoice-paper #invoiceSellerDetails{min-height:64px}
@@ -1153,6 +1159,7 @@ body.reply-mode .page-tools{display:none}
   .invoice-stage{padding:8px}
   .invoice-edit-paper{min-height:0}
   .invoice-payment,.invoice-payment textarea{text-align:left}
+  .invoice-sender{gap:10px}
   .invoice-edit-paper :is(.invoice-paper-head,.invoice-paper-meta){grid-template-columns:1fr;gap:12px}
 }
 @media print{
@@ -3287,7 +3294,7 @@ const Invoice = (() => {
   const optional = {quantity: 'Số lượng', price: 'Đơn giá', discount: 'Giảm giá', tax: 'Thuế'};
   const blankRow = () => ({item: '', quantity: '1', price: '', discount: '0', tax: '0'});
   const fresh = (sender = {}) => ({
-    ...sender, number: '', date: Clients.day(), due: '', buyer: '', notes: '',
+    ...sender, number: '', date: Clients.day(), issued: '', due: '', buyer: '', notes: '',
     currency: sender.currency || 'USD', language: 'en',
     columns: {quantity: true, price: true, discount: false, tax: false}, rows: [blankRow()]
   });
@@ -3351,7 +3358,7 @@ const Invoice = (() => {
               <select id="invoiceClient">${option('', 'Lấy từ danh sách khách')}${clients.map(record => option(record.id, record.name)).join('')}</select>
             </div>
             <div class="invoice-meta-fields">
-              ${input('number','Số hóa đơn')}${input('date','Ngày lập','date')}${input('due','Hạn thanh toán','date')}
+              ${input('number','Số hóa đơn')}${input('date','Ngày hóa đơn','date')}${input('issued','Ngày phát hành','date')}${input('due','Hạn thanh toán','date')}
             </div>
           </div>
           <h2 class="invoice-live-title"></h2>
@@ -3417,14 +3424,15 @@ const Invoice = (() => {
       const [name, ...details] = String(draft.seller || '').split('\n');
       find('#invoicePaper').innerHTML = `
         <div class="invoice-paper-head">
-          <div>${draft.logo ? `<img class="invoice-logo" src="${esc(draft.logo)}" alt="">` : ''}<div><strong class="invoice-seller-name">${esc(name)}</strong><div>${esc(details.join('\n'))}</div></div></div>
+          <div class="invoice-sender">${draft.logo ? `<img class="invoice-logo" src="${esc(draft.logo)}" alt="">` : ''}<div><strong class="invoice-seller-name">${esc(name)}</strong><div>${esc(details.join('\n'))}</div></div></div>
           ${draft.payment ? `<div class="invoice-payment"><strong>${english?'Payment details':'Thông tin thanh toán'}</strong><div>${esc(draft.payment)}</div></div>` : ''}
         </div>
         <div class="invoice-paper-meta">
           <div><strong>${english?'Bill to':'Khách hàng'}</strong><div>${esc(draft.buyer)}</div></div>
           <dl>
             <div><dt>${english?'Invoice no.':'Số hóa đơn'}</dt><dd>${esc(draft.number)}</dd></div>
-            <div><dt>${english?'Invoice date':'Ngày lập'}</dt><dd>${date(draft.date)}</dd></div>
+            <div><dt>${english?'Invoice date':'Ngày hóa đơn'}</dt><dd>${date(draft.date)}</dd></div>
+            ${draft.issued ? `<div><dt>${english?'Issue date':'Ngày phát hành'}</dt><dd>${date(draft.issued)}</dd></div>` : ''}
             ${draft.due ? `<div><dt>${english?'Due date':'Hạn thanh toán'}</dt><dd>${date(draft.due)}</dd></div>` : ''}
           </dl>
         </div>
@@ -3470,7 +3478,7 @@ const Invoice = (() => {
     find('#invoiceCopy').onclick = () => {
       const copy = structuredClone(draft);
       delete copy.id;
-      switchDraft({...copy, number:'', date:Clients.day(), due:''});
+      switchDraft({...copy, number:'', date:Clients.day(), issued:'', due:''});
     };
     find('#invoiceSaved').onchange = event => {
       const select = event.target;
