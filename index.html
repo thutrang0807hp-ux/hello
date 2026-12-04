@@ -1082,32 +1082,41 @@ body.reply-mode .page-tools{display:none}
 #replyDemo{display:block;width:100%;height:680px;border:0;background:transparent}
 #replyDemo[hidden]{display:none}
 </style><style>
-.invoice-workspace{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:22px;align-items:start}
-.invoice-editor,.invoice-preview{min-width:0;border:1px solid var(--line);border-radius:14px;padding:18px}
-.invoice-editor{background:var(--surface,#fff);display:grid;gap:12px}
-.invoice-editor h2{font-size:16px;margin:4px 0 0}
-.invoice-editor label{margin:0}
-.invoice-editor textarea{resize:vertical}
-.invoice-editor details{border:1px solid var(--line);border-radius:9px;padding:10px}
-.invoice-editor details>summary{cursor:pointer;font-weight:650}
-.invoice-editor details[open]>summary{margin-bottom:9px}
-.invoice-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.invoice-actions{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
-.invoice-actions>label{flex:1;min-width:145px}
-.invoice-line-actions{align-items:start}
+/* Inline invoice editor and its print-only copy */
+.invoice-workspace{min-width:0;width:100%;max-width:910px;margin-inline:auto}
+.invoice-editor{min-width:0}
+.invoice-toolbar{align-items:center;margin-bottom:14px}
+.invoice-toolbar select{width:auto;max-width:100%;margin:0}
+.invoice-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.invoice-line-actions{align-items:start;margin-top:8px}
+.invoice-line-actions button,.invoice-line-actions summary{cursor:pointer;font-size:12px;padding:6px 8px}
 .invoice-line-actions details label{display:flex;align-items:center;gap:8px;margin:7px 0}
 .invoice-line-actions input[type=checkbox]{width:auto;margin:0}
 .invoice-line-actions details p{font-size:11px;margin:7px 0 0;max-width:290px}
 .invoice-scroll{overflow-x:auto}
-.invoice-input-table{width:100%;border-spacing:4px}
-.invoice-input-table th{text-align:left;font-size:11px}
-.invoice-input-table input{min-width:76px;margin:0;padding:7px}
-.invoice-input-table td:first-child input{min-width:135px}
-.invoice-input-table button{padding:7px 10px}
+.invoice-edit-paper{border:1px solid #dee6e1;border-radius:5px}
+.invoice-edit-paper label{display:block;margin:0;font-size:12px;font-weight:650}
+.invoice-edit-paper :is(textarea,input:not([type=checkbox])){background:transparent;color:inherit;border:1px solid transparent;border-radius:4px;font:inherit;padding:5px;margin:0}
+.invoice-edit-paper :is(textarea,input:not([type=checkbox])):hover{background:#f3f7f5}
+.invoice-edit-paper :is(textarea,input:not([type=checkbox])):focus{background:#f5f9fd;border-color:#809ab5;outline:none}
+.invoice-edit-paper textarea{field-sizing:content;min-height:55px;resize:vertical;font-weight:400}
+.invoice-edit-paper input::placeholder,.invoice-edit-paper textarea::placeholder{color:#62766b}
+.invoice-meta-fields label{display:grid;grid-template-columns:minmax(90px,1fr) minmax(100px,1fr);align-items:center}
+.invoice-sender{display:flex;gap:12px;align-items:start}
+.invoice-sender>label{flex:1;min-width:0}
+.invoice-logo-control{display:grid;justify-items:center}
+#invoiceChooseLogo{min-width:82px;min-height:58px;border:1px dashed #abbeb3;background:#f7faf8;padding:6px}
+#invoiceChooseLogo .invoice-logo{margin:0;max-width:100px}
+#invoiceRemoveLogo{font-size:10px;padding:3px;border:0}
+#invoiceClient{width:auto;max-width:100%;padding:4px 6px;font-size:11px;margin:0}
+.invoice-paper .invoice-input-table th{white-space:nowrap}
+.invoice-input-table input{min-width:64px}
+.invoice-input-table td:first-child input{min-width:150px}
+.invoice-input-table button{padding:3px 6px}
+.invoice-line-total{white-space:nowrap}
+.invoice-print-copy{display:none}
 #invoiceStatus{font-size:12px;margin:0}
 #invoiceStatus:empty{display:none}
-.invoice-preview{background:#e8eeea}
-html[data-theme=dark] .invoice-preview{background:#17252b}
 .invoice-paper{padding:clamp(16px,3vw,36px);min-height:580px;background:#fff;color:#23352f;box-shadow:0 8px 25px #142d2314;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
 .invoice-paper-head,.invoice-paper-meta{display:grid;grid-template-columns:1fr 1fr;gap:18px;white-space:pre-wrap}
 .invoice-paper-head{border-bottom:1px solid #dde6e1;padding-bottom:18px;margin-bottom:19px}
@@ -1124,7 +1133,9 @@ html[data-theme=dark] .invoice-preview{background:#17252b}
 .invoice-totals div:last-child{border-top:2px solid #7b9b8a;font-weight:700;padding-top:5px;margin-top:5px}
 .invoice-notes{margin-top:24px;white-space:pre-wrap}
 
-@media(max-width:1120px){.invoice-workspace{grid-template-columns:1fr}}
+@media(max-width:620px){
+  .invoice-edit-paper :is(.invoice-paper-head,.invoice-paper-meta){grid-template-columns:1fr;gap:12px}
+}
 @media print{
   @page invoice-a4{size:A4;margin:14mm}
   body:has(.invoice-paper),body:has(.invoice-paper)>main{background:white!important;margin:0!important;padding:0!important;width:auto!important;max-width:none!important}
@@ -1132,7 +1143,8 @@ html[data-theme=dark] .invoice-preview{background:#17252b}
   body:has(.invoice-paper)>main>:not(:has(.invoice-paper)),
   body:has(.invoice-paper) #content>:not(.invoice-workspace),
   .invoice-editor{display:none!important}
-  .invoice-workspace,.invoice-preview{display:block;border:0;padding:0;background:white}
+  .invoice-workspace{display:block;max-width:none;border:0;padding:0;background:white}
+  .invoice-print-copy{display:block}
   .invoice-paper{page:invoice-a4;padding:0;min-height:0;box-shadow:none;color:#111;print-color-adjust:exact}
   .invoice-paper thead{display:table-header-group}
   .invoice-paper tr,.invoice-totals,.invoice-paper-head,.invoice-paper-meta{break-inside:avoid}
@@ -3277,43 +3289,58 @@ const Invoice = (() => {
     const clients = records.filter(record => record.kind === 'client');
     const option = (value, label) => `<option value="${esc(value)}">${esc(label)}</option>`;
     const input = (key, label, type = 'text') => `<label>${label}<input data-invoice-field="${key}" type="${type}" maxlength="120" value="${esc(draft[key])}"></label>`;
-    const area = (key, label) => `<label>${label}<textarea data-invoice-field="${key}" rows="3" maxlength="1500">${esc(draft[key])}</textarea></label>`;
+    const area = (key, label, placeholder) => `<label>${label}<textarea data-invoice-field="${key}" rows="2" placeholder="${placeholder}" maxlength="1500">${esc(draft[key])}</textarea></label>`;
     root.innerHTML = `<div class="invoice-workspace">
       <section class="invoice-editor">
-        <div class="invoice-actions">
-          <label>Hóa đơn đã lưu<select id="invoiceSaved">${option('', 'Chọn hóa đơn')}${saved.map(record => option(record.id, record.name)).join('')}</select></label>
-          <button id="invoiceNew" type="button">Hóa đơn mới</button>
+        <div class="invoice-actions invoice-toolbar">
+          <label class="sr-only" for="invoiceSaved">Hóa đơn đã lưu</label>
+          <select id="invoiceSaved">${option('', 'Hóa đơn đã lưu')}${saved.map(record => option(record.id, record.name)).join('')}</select>
+          <button id="invoiceNew" type="button">Tạo mới</button>
           <button id="invoiceCopy" type="button">Nhân bản</button>
-        </div>
-        <div class="invoice-fields">
-          ${input('number','Số hóa đơn')}${input('date','Ngày lập','date')}${input('due','Hạn thanh toán','date')}
-          <label>Tiền tệ<select data-invoice-field="currency">${currencies.map(code => option(code, code)).join('')}</select></label>
-          <label>Ngôn ngữ hóa đơn<select data-invoice-field="language">${option('vi','Tiếng Việt')}${option('en','English')}</select></label>
-        </div>
-        <details><summary>Người gửi, logo và thanh toán</summary>
-          ${area('seller','Thông tin người gửi')}${area('payment','Thông tin thanh toán')}
-          <label>Logo (PNG, JPEG hoặc WebP, tối đa 128 KB)<input id="invoiceLogo" type="file" accept="image/png,image/jpeg,image/webp"></label>
-          <button id="invoiceRemoveLogo" type="button">Gỡ logo</button>
-        </details>
-        <label>Lấy thông tin khách<select id="invoiceClient">${option('', 'Chọn khách hàng')}${clients.map(record => option(record.id, record.name)).join('')}</select></label>
-        ${area('buyer','Thông tin khách nhận hóa đơn')}
-        <h2>Dịch vụ</h2>
-        <div class="invoice-scroll" id="invoiceRows"></div>
-        <div class="invoice-actions invoice-line-actions">
-          <button id="invoiceAdd" type="button">+ Thêm dòng</button>
-          <details id="invoiceColumns"><summary>Tùy chỉnh cột</summary>
-            ${Object.entries(optional).map(([key,label]) => `<label><input type="checkbox" value="${key}" ${draft.columns[key] ? 'checked' : ''}> ${label}</label>`).join('')}
-            <p>Ẩn số lượng sẽ tính 1. Đơn giá vẫn được dùng để tính tiền. Thuế và giảm giá chỉ áp dụng khi bật cột.</p>
-          </details>
-        </div>
-        ${area('notes','Điều khoản và ghi chú')}
-        <div class="invoice-actions">
-          <button id="invoiceSave" type="button" class="primary">Lưu nháp</button>
-          <button id="invoicePrint" type="button">In / Lưu PDF</button>
+          <label class="sr-only" for="invoiceCurrency">Tiền tệ</label>
+          <select id="invoiceCurrency" data-invoice-field="currency">${currencies.map(code => option(code, code)).join('')}</select>
+          <label class="sr-only" for="invoiceLanguage">Ngôn ngữ hóa đơn</label>
+          <select id="invoiceLanguage" data-invoice-field="language">${option('vi','Tiếng Việt')}${option('en','English')}</select>
+          <button id="invoiceSave" type="button">Lưu nháp</button>
+          <button id="invoicePrint" type="button" class="primary">In / Lưu PDF</button>
         </div>
         <p id="invoiceStatus" role="status"></p>
+        <article class="invoice-paper invoice-edit-paper" aria-label="Chỉnh sửa hóa đơn">
+          <div class="invoice-paper-head">
+            <div class="invoice-sender">
+              <div class="invoice-logo-control">
+                <button id="invoiceChooseLogo" type="button" aria-label="Chọn logo"></button>
+                <input id="invoiceLogo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                <button id="invoiceRemoveLogo" type="button">Gỡ logo</button>
+              </div>
+              ${area('seller','Người gửi','Tên, địa chỉ và thông tin liên hệ')}
+            </div>
+            ${area('payment','Thông tin thanh toán','Ngân hàng, số tài khoản hoặc cách thanh toán')}
+          </div>
+          <div class="invoice-paper-meta">
+            <div>
+              ${area('buyer','Khách hàng','Tên, địa chỉ và email của khách')}
+              <label class="sr-only" for="invoiceClient">Lấy thông tin khách</label>
+              <select id="invoiceClient">${option('', 'Lấy từ danh sách khách')}${clients.map(record => option(record.id, record.name)).join('')}</select>
+            </div>
+            <div class="invoice-meta-fields">
+              ${input('number','Số hóa đơn')}${input('date','Ngày lập','date')}${input('due','Hạn thanh toán','date')}
+            </div>
+          </div>
+          <h2 class="invoice-live-title"></h2>
+          <div class="invoice-scroll" id="invoiceRows"></div>
+          <div class="invoice-actions invoice-line-actions">
+            <button id="invoiceAdd" type="button">+ Thêm dòng</button>
+            <details id="invoiceColumns"><summary>Tùy chỉnh cột</summary>
+              ${Object.entries(optional).map(([key,label]) => `<label><input type="checkbox" value="${key}" ${draft.columns[key] ? 'checked' : ''}> ${label}</label>`).join('')}
+              <p>Ẩn số lượng sẽ tính 1. Đơn giá vẫn được dùng để tính tiền. Thuế và giảm giá chỉ áp dụng khi bật cột.</p>
+            </details>
+          </div>
+          <div id="invoiceLiveTotals"></div>
+          <div class="invoice-notes">${area('notes','Điều khoản và ghi chú','Thời hạn, điều khoản hoặc lời nhắn cho khách')}</div>
+        </article>
       </section>
-      <section class="invoice-preview" aria-label="Xem trước hóa đơn"><article id="invoicePaper" class="invoice-paper"></article></section>
+      <article id="invoicePaper" class="invoice-paper invoice-print-copy" aria-hidden="true"></article>
     </div>`;
     const find = selector => root.querySelector(selector);
     const status = message => { find('#invoiceStatus').textContent = message; };
@@ -3323,14 +3350,14 @@ const Invoice = (() => {
     find('[data-invoice-field="language"]').value = draft.language;
 
     function renderRows() {
-      const keys = ['item', 'price', ...['quantity', 'discount', 'tax'].filter(key => draft.columns[key])];
+      const keys = ['item', ...Object.keys(optional).filter(key => key === 'price' || draft.columns[key])];
       const label = key => key === 'item' ? 'Dịch vụ' : key === 'price' && !draft.columns.price ? 'Đơn giá (ẩn trên PDF)' : optional[key];
       find('#invoiceRows').innerHTML = `<table class="invoice-input-table"><thead><tr>
-        ${keys.map(key => `<th scope="col">${label(key)}</th>`).join('')}<th scope="col">Xóa</th>
+        ${keys.map(key => `<th scope="col">${label(key)}</th>`).join('')}<th scope="col">Thành tiền</th><th scope="col"><span class="sr-only">Xóa</span></th>
         </tr></thead><tbody>${draft.rows.map((row, index) => `<tr>
         ${keys.map(key => `<td><input aria-label="${label(key)} dòng ${index+1}" data-row="${index}" data-key="${key}" value="${esc(row[key])}" ${key === 'item' ? 'maxlength="300"' :
           `type="number" min="0" max="${['discount','tax'].includes(key) ? '100' : '999999999'}" step="${key === 'quantity' ? '0.001' : key === 'price' && draft.currency === 'VND' ? '1' : '0.01'}"`}></td>`).join('')}
-        <td><button type="button" data-remove="${index}" aria-label="Xóa dòng ${index+1}">×</button></td></tr>`).join('')}</tbody></table>`;
+        <td class="invoice-line-total" data-line-total="${index}"></td><td><button type="button" data-remove="${index}" aria-label="Xóa dòng ${index+1}">×</button></td></tr>`).join('')}</tbody></table>`;
     }
 
     function preview() {
@@ -3347,12 +3374,14 @@ const Invoice = (() => {
       const date = value => /^\d{4}-\d{2}-\d{2}$/.test(value) ? value.split('-').reverse().join('/') : '';
       const keys = ['item', ...Object.keys(optional).filter(key => draft.columns[key])];
       let subtotal = 0n, tax = 0n;
-      const rows = draft.rows.filter(row => row.item.trim()).map(row => {
+      const rows = draft.rows.map((row, index) => {
         const price = scaled(row.price, digits);
         const quantity = draft.columns.quantity ? scaled(row.quantity, 3) : 1000n;
         const discount = draft.columns.discount ? scaled(row.discount, 2) : 0n;
         const rate = draft.columns.tax ? scaled(row.tax, 2) : 0n;
         const net = rounded(price * quantity * (10000n - discount), 10000000n);
+        find(`[data-line-total="${index}"]`).textContent = row.item.trim() ? amount(net) : '';
+        if (!row.item.trim()) return '';
         subtotal += net;
         tax += rounded(net * rate, 10000n);
         const cells = {item:row.item, quantity:row.quantity, price:amount(price), discount:row.discount+'%', tax:row.tax+'%'};
@@ -3380,6 +3409,15 @@ const Invoice = (() => {
           <div><dt>${english?'Total':'Tổng cộng'}</dt><dd>${esc(amount(subtotal + tax))}</dd></div>
         </dl>
         ${draft.notes ? `<section class="invoice-notes"><strong>${english?'Terms & Notes':'Điều khoản và ghi chú'}</strong><div>${esc(draft.notes)}</div></section>` : ''}`;
+      find('.invoice-live-title').textContent = english ? 'INVOICE' : 'HÓA ĐƠN';
+      find('#invoiceLiveTotals').replaceChildren(find('#invoicePaper .invoice-totals').cloneNode(true));
+    }
+
+    function renderLogo() {
+      find('#invoiceChooseLogo').innerHTML = draft.logo
+        ? `<img class="invoice-logo" src="${esc(draft.logo)}" alt="Logo">`
+        : '+ Thêm logo';
+      find('#invoiceRemoveLogo').hidden = !draft.logo;
     }
 
     const valid = () => {
@@ -3447,6 +3485,7 @@ const Invoice = (() => {
       if (invoiceField === 'currency') renderRows();
       change();
     };
+    find('#invoiceChooseLogo').onclick = () => find('#invoiceLogo').click();
     find('#invoiceLogo').onchange = async event => {
       const file = event.target.files[0];
       if (!file) return;
@@ -3460,6 +3499,7 @@ const Invoice = (() => {
       reader.onload = () => {
         if (draft !== targetDraft || !event.target.isConnected || event.target.files[0] !== file) return;
         draft.logo = reader.result;
+        renderLogo();
         change();
       };
       reader.onerror = () => status('Chưa đọc được ảnh logo.');
@@ -3468,6 +3508,7 @@ const Invoice = (() => {
     find('#invoiceRemoveLogo').onclick = () => {
       draft.logo = '';
       find('#invoiceLogo').value = '';
+      renderLogo();
       change();
     };
     find('#invoiceSave').onclick = async () => {
@@ -3499,13 +3540,13 @@ const Invoice = (() => {
       if (!valid()) return;
       window.print();
     };
+    renderLogo();
     renderRows();
     preview();
   }
 
   return {mount};
 })();
-
 boot();
 
 for(let i=0;i<16;i++)demoRecords.push({id:200+i,kind:'template',name:i<12?'Mẫu SaaS dashboard · '+(i+1):'Mẫu kế toán · '+(i+1),body:i<12?'Hi, I can help clarify your SaaS dashboard goals, map user flows and create Figma wireframes. Let us confirm the scope. Example '+(i+1):'I can help organize tax receipts and payroll reports. Example '+(i+1)});
