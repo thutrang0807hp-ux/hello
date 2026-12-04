@@ -1214,13 +1214,15 @@ body, body :is(h1,h2,h3,h4,h5,h6,button,input,select,textarea,.invoice-paper) {
   }
   body.invoice-mode>main{padding:0;background:var(--invoice-heading)}
   body.invoice-mode>main>header{
-    min-height:0;margin:0;padding:24px clamp(18px,4vw,48px);
+    min-height:0;margin:0;padding:12px clamp(18px,4vw,48px) 10px;
   }
+  body.invoice-mode>main>header #title{margin:4px 0 3px}
+  body.invoice-mode>main>header #subtitle{line-height:1.45}
   body.invoice-mode>main>header #logout{right:18px}
   body.invoice-mode :is(#title,#subtitle,#breadcrumb,#invoiceStatus){color:#f1f3f5}
   body.invoice-mode header .eyebrow{color:#b8c6d4}
   body.invoice-mode .page-tools:not(:has(nav,[role=group])){display:none}
-  body.invoice-mode .demo-banner{margin:16px clamp(18px,4vw,48px) 0}
+  body.invoice-mode .demo-banner{margin:12px clamp(18px,4vw,48px) 0!important}
   body.invoice-mode #content{background:var(--invoice-canvas)}
   body.invoice-mode .invoice-workspace{max-width:none}
   body.invoice-mode .invoice-toolbar{
@@ -1235,7 +1237,7 @@ body, body :is(h1,h2,h3,h4,h5,h6,button,input,select,textarea,.invoice-paper) {
   body.invoice-mode .invoice-toolbar #invoicePdf:hover{background:#406b91}
   body.invoice-mode #invoiceStatus:not(:empty){padding:9px 14px 0;text-align:center}
   body.invoice-mode .invoice-stage{
-    padding:clamp(18px,3vw,40px) clamp(10px,3vw,28px);background:var(--invoice-canvas);border-radius:0;
+    padding:clamp(12px,1.5vw,22px) clamp(10px,3vw,28px);background:var(--invoice-canvas);border-radius:0;
   }
 }
 
