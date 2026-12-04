@@ -66,6 +66,13 @@ def main():
                 if not updater or iteration == 1:
                     assert b'JobTrends' in request('/job-trends.js')
                     assert b'ReplyComposer' in request('/reply.js')
+                    assert b'data-view="invoice"' in request('/')
+                    assert b'InvoicePdf.save' in request('/invoice.js')
+                    assert b'jsPDF' in request('/invoice-assets/jspdf.js')
+                    assert b'autoTable' in request('/invoice-assets/autotable.js')
+                    assert b'InvoicePdf' in request('/invoice-assets/export.js')
+                    for weight in ('Regular', 'Bold'):
+                        assert request(f'/invoice-assets/NotoSans-{weight}.ttf').startswith(b'\x00\x01\x00\x00')
                 else:
                     assert b'analytics-report-controls' not in request('/analytics.js')
                 try:

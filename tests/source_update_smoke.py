@@ -67,6 +67,13 @@ def main(directory, updater):
                     raise RuntimeError('The updated backend did not become ready')
                 assert b'JobTrends' in get('/job-trends.js')
                 assert b'ReplyComposer' in get('/reply.js')
+                assert b'data-view="invoice"' in get('/')
+                assert b'InvoicePdf.save' in get('/invoice.js')
+                assert b'jsPDF' in get('/invoice-assets/jspdf.js')
+                assert b'autoTable' in get('/invoice-assets/autotable.js')
+                assert b'InvoicePdf' in get('/invoice-assets/export.js')
+                for weight in ('Regular', 'Bold'):
+                    assert get(f'/invoice-assets/NotoSans-{weight}.ttf').startswith(b'\x00\x01\x00\x00')
                 assert b'analytics-report-controls' in get('/analytics.js')
                 assert {1, 3} <= {record['id'] for record in json.loads(get('/api/records'))}
                 archived = next(item for item in json.loads(get('/api/job-trends')) if item['id'] == 2)

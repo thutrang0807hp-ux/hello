@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import sqlite3
 import threading
@@ -180,6 +181,40 @@ def client_lifecycle_worker():
         except Exception:
             pass  # Retry on next pass; never expose customer data in logs.
         time.sleep(60)
+
+
+def validate_invoice(item):
+    column_keys = {'quantity', 'price', 'discount', 'tax'}
+    columns = item.get('columns')
+    rows = item.get('rows')
+    if (item.get('currency') not in ('USD', 'VND', 'EUR', 'GBP') or
+            item.get('language') not in ('vi', 'en') or
+            not isinstance(columns, dict) or columns.keys() != column_keys or
+            any(type(value) is not bool for value in columns.values()) or
+            not isinstance(rows, list) or not rows):
+        raise ServiceError('Hóa đơn không hợp lệ.')
+    for key in ('number', 'date', 'issued', 'due', 'seller', 'payment', 'buyer', 'notes'):
+        if not isinstance(item.get(key, ''), str) or len(item.get(key, '')) > 1500:
+            raise ServiceError('Thông tin hóa đơn không hợp lệ.')
+    labels = item.get('labels', {})
+    if (not isinstance(labels, dict) or len(labels) > 34 or
+            any(not re.fullmatch(r'(en|vi):[a-zA-Z]+', key) or
+                not isinstance(value, str) or len(value) > 80 for key, value in labels.items())):
+        raise ServiceError('Nhãn hóa đơn không hợp lệ.')
+    logo = item.get('logo', '')
+    if (not isinstance(logo, str) or len(logo) > 175000 or
+            (logo and not re.fullmatch(r'data:image/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}', logo))):
+        raise ServiceError('Ảnh logo không hợp lệ.')
+    for row in rows:
+        if (not isinstance(row, dict) or row.keys() != column_keys | {'item'} or
+                any(not isinstance(value, str) or len(value) > 300 for value in row.values())):
+            raise ServiceError('Dòng dịch vụ không hợp lệ.')
+        for key in column_keys:
+            value = row[key]
+            if value and not re.fullmatch(r'[0-9]{0,12}(?:\.[0-9]{1,3})?', value):
+                raise ServiceError('Số lượng và số tiền không hợp lệ.')
+            if key in ('tax', 'discount') and value and float(value) > 100:
+                raise ServiceError('Thuế và giảm giá phải từ 0 đến 100%.')
 
 
 def records(ident=None):
@@ -447,17 +482,19 @@ class Handler(BaseHTTPRequestHandler):
                     delivery = [dict(row) for row in db.execute('SELECT id,channel,status,attempts,error FROM outbox ORDER BY id DESC LIMIT 20')]
                 return self.reply(200, {'profile': settings(), 'storagePath':str(DATA), 'aiConfigured': bool(os.environ.get('FREELANCE_AI_KEY')), 'aiModel': ai_model(), 'aiProvider': ai_provider(), 'aiAutoJobs': ai_auto_jobs(), 'passwordConfigured': bool(PASSWORD), 'webhookPath': '/api/webhook/' + WEBHOOK_TOKEN, 'channels': channels(), 'channelTargets': {'slack':os.environ.get('FREELANCE_SLACK_CHANNEL',''),'telegram':os.environ.get('FREELANCE_TELEGRAM_CHAT_ID','')}, 'deliveries': delivery, 'backups': {'folder': str(DATA / 'backups'), 'keep': backup.KEEP, 'items': backup.listing(DATA / 'backups')}})
             return self.reply(404, {'error': 'Không tìm thấy.'})
-        files = {'/theme.js': 'theme.js', '/message-templates.js': 'message-templates.js', '/reply.js': 'reply.js', '/': 'index.html', '/daily-tasks.js': 'daily-tasks.js', '/app.js': 'app.js', '/focus.js': 'focus.js', '/analytics.js': 'analytics.js', '/job-trends.js': 'job-trends.js', '/excel.js': 'excel.js', '/us-context.js': 'us-context.js', '/studio.js': 'studio.js', '/template-library.js': 'template-library.js', '/jobs.js': 'jobs.js', '/job-filters.js': 'job-filters.js', '/style.css': 'style.css', '/upwork-mail.js': 'upwork-mail.js'}
+        files = {'/theme.js': 'theme.js', '/message-templates.js': 'message-templates.js', '/reply.js': 'reply.js', '/invoice.js': 'invoice.js', '/': 'index.html', '/daily-tasks.js': 'daily-tasks.js', '/app.js': 'app.js', '/focus.js': 'focus.js', '/analytics.js': 'analytics.js', '/job-trends.js': 'job-trends.js', '/excel.js': 'excel.js', '/us-context.js': 'us-context.js', '/studio.js': 'studio.js', '/template-library.js': 'template-library.js', '/jobs.js': 'jobs.js', '/job-filters.js': 'job-filters.js', '/style.css': 'style.css', '/upwork-mail.js': 'upwork-mail.js'}
+        for asset in ('jspdf.js', 'autotable.js', 'export.js', 'NotoSans-Regular.ttf', 'NotoSans-Bold.ttf'):
+            files['/invoice-assets/' + asset] = 'invoice-assets/' + asset
         if path in files:
             file = ROOT / 'public' / files[path]
             raw = file.read_bytes()
             self.send_response(200)
-            self.send_header('Content-Type', {'html': 'text/html; charset=utf-8', 'js': 'text/javascript; charset=utf-8', 'css': 'text/css; charset=utf-8'}[file.suffix[1:]])
+            self.send_header('Content-Type', {'html': 'text/html; charset=utf-8', 'js': 'text/javascript; charset=utf-8', 'css': 'text/css; charset=utf-8', 'ttf': 'font/ttf'}[file.suffix[1:]])
             self.send_header('Content-Length', str(len(raw)))
             self.send_header('Cache-Control', 'no-cache')
             self.send_header('X-Content-Type-Options', 'nosniff')
             self.send_header('Referrer-Policy', 'no-referrer')
-            self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+            self.send_header('Content-Security-Policy', "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
             self.end_headers()
             self.wfile.write(raw)
             return
@@ -854,8 +891,10 @@ class Handler(BaseHTTPRequestHandler):
             kind = item.pop('kind', None)
             ident = item.pop('id', None)
             item['name'] = text(item.get('name'), 1000)
-            if kind not in ('client', 'job', 'proposal', 'template', 'sentproposal', 'messageTemplate', 'messageTopic') or not item['name']:
+            if kind not in ('client', 'job', 'proposal', 'template', 'sentproposal', 'messageTemplate', 'messageTopic', 'invoice') or not item['name']:
                 raise ServiceError('Vui lòng điền tên.')
+            if kind == 'invoice' and (ident is None or item.keys() != {'name'}):
+                validate_invoice(item)
             if kind == 'messageTopic':
                 item = {'name': text(item['name'], 100)}
             if kind == 'messageTemplate':
