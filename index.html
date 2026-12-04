@@ -1264,6 +1264,25 @@ body, body :is(h1,h2,h3,h4,h5,h6,button,input,select,textarea,.invoice-paper) {
 #invoiceConfirm{width:min(420px,calc(100% - 30px));padding:20px}
 #invoiceConfirm .invoice-actions{justify-content:flex-end}
 #invoiceConfirmText{overflow-wrap:anywhere}
+
+
+.invoice-saved{position:relative;max-width:100%}
+.invoice-saved>summary{
+  padding:7px 9px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  border:1px solid #53667a;border-radius:7px;background:#2d3744;color:#edf4fc;cursor:pointer;font-size:12px;
+}
+.invoice-saved-list{
+  position:absolute;z-index:10;top:calc(100% + 6px);left:0;width:min(510px,calc(100vw - 45px));
+  max-height:50vh;overflow:auto;padding:9px;display:grid;gap:6px;
+  background:#222934;color:#edf4fc;border:1px solid #53667a;border-radius:8px;
+  box-shadow:0 8px 25px #0004;
+}
+.invoice-saved-list p{margin:5px}
+.invoice-saved-row{display:flex;gap:5px;align-items:center;margin:0;flex-wrap:wrap}
+.invoice-saved-row input{
+  flex:1 1 140px;min-width:0;margin:0;background:#2d3744;color:#edf4fc;border-color:#53667a;
+}
+@media(max-width:600px){.invoice-saved-list{position:static;width:auto}}
 </style>
 <script src="./invoice-assets/jspdf.js"></script><script src="./invoice-assets/autotable.js"></script><script src="./invoice-assets/export.js"></script></head>
 <body><aside id="appSidebar" class="app-sidebar" aria-label="Điều hướng chính"><div class="sidebar-brand"><a class="brand" href="#" aria-label="Freelance Desk"><span aria-hidden="true">◈</span><span class="nav-label">Freelance Desk</span></a></div><p class="sidebar-caption">KHÔNG GIAN LÀM VIỆC</p><nav id="sidebarNav"><button data-view="overview" aria-label="Tổng quan" title="Tổng quan"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 10h18M10 10v11"/></svg></span><span class="nav-label">Tổng quan</span></button><button data-view="client" aria-label="Khách hàng" title="Khách hàng"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/></svg></span><span class="nav-label">Khách hàng</span></button><button data-view="job" aria-label="Công việc" title="Công việc"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M3 12h18m-11 0v2h4v-2"/></svg></span><span class="nav-label">Công việc</span><span id="sidebarJobUnread" aria-hidden="true" hidden></span></button><button type="button" data-view="reply" aria-label="Trả lời khách" title="Trả lời khách"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10m-10 4h6"/></svg></span><span class="nav-label">Trả lời khách</span></button><div class="nav-studio-group"><button data-view="proposal" aria-label="Proposal Studio" title="Proposal Studio"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="4" y="5" width="14" height="16" rx="2"/><path d="M8 3h10a2 2 0 0 1 2 2v12M8 10h6m-6 4h6m-6 3h3"/></svg></span><span class="nav-label">Proposal Studio</span></button></div><button type="button" data-view="invoice" aria-label="Hóa đơn" title="Hóa đơn"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M6 3h12a1 1 0 0 1 1 1v17l-3-2-4 2-4-2-3 2V4a1 1 0 0 1 1-1Z"/><path d="M9 8h6m-6 4h6m-6 4h3"/></svg></span><span class="nav-label">Hóa đơn</span></button><div class="sidebar-bottom"><button data-view="settings" aria-label="Cài đặt" title="Cài đặt"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/></svg></span><span class="nav-label">Cài đặt</span></button><footer><span class="nav-label">Không gian làm việc riêng<br><small>Upwork · Khách hàng · Công việc</small></span></footer></div></nav></aside><button id="mobileMenu" aria-label="Mở điều hướng" aria-controls="sidebarNav" aria-expanded="false">☰ <span>Freelance Desk</span></button><button id="sidebarBackdrop" aria-label="Đóng điều hướng" hidden></button><main><header><div><span class="eyebrow">WORKSPACE / <span id="breadcrumb">TỔNG QUAN</span></span><h1 id="title">Một nơi cho mọi cơ hội.</h1><p id="subtitle">Giữ công việc rõ ràng, dành thời gian cho điều bạn làm tốt.</p></div><button id="add" class="primary">+ Thêm khách hàng</button></header><div id="notice" role="status"></div><div class="page-tools"><div id="overviewNavigation" hidden></div><div id="workNavigation" hidden></div><div id="studioNavigation" hidden></div><div class="notification-bar"><span id="feedStatus">Đang tải dữ liệu…</span><button id="notifications">Bật thông báo trình duyệt</button><button id="logout" hidden>Đăng xuất</button></div></div><section id="stats" class="stats"></section><div class="toolbar"><h2 id="listTitle">Việc cần theo dõi</h2><input id="search" placeholder="Tìm tên, nội dung, ghi chú…" aria-label="Tìm kiếm"></div><section id="content"></section><div class="bottom" id="bottom"><button id="export">↓ Xuất dữ liệu JSON</button><span>Dữ liệu được lưu trên máy chủ của bạn.</span></div></main><dialog id="editor"><form id="form"><div class="dialog-head"><h2 id="formTitle"></h2><button type="button" id="close" aria-label="Đóng">✕</button></div><div id="fields"></div><div class="dialog-actions"><button type="button" id="cancel">Hủy</button><button class="primary" type="submit">Lưu thay đổi</button></div></form></dialog><dialog id="login"><form id="loginForm"><span class="eyebrow">FREELANCE DESK · PRIVATE WORKSPACE</span><h2>Chào mừng trở lại.</h2><p class="hint">Đăng nhập để mở không gian làm việc của bạn.</p><label>Mật khẩu<input name="password" type="password" required autocomplete="current-password"></label><p id="loginError" role="alert"></p><button class="primary" type="submit">Mở workspace</button></form></dialog><script>
@@ -3442,12 +3461,19 @@ const Invoice = (() => {
     root.innerHTML = `<div class="invoice-workspace">
       <section class="invoice-editor">
         <div class="invoice-actions invoice-toolbar">
-          <label class="sr-only" for="invoiceSaved">${t('Hóa đơn đã lưu','Saved invoices')}</label>
-          <select id="invoiceSaved">${option('', t('Hóa đơn đã lưu','Saved invoices'))}${saved.map(record => option(record.id, record.name)).join('')}</select>
-          <button id="invoiceDelete" type="button" ${draft.id ? '' : 'hidden'}>${t('Xóa hóa đơn','Delete invoice')}</button>
+          <details id="invoiceSaved" class="invoice-saved">
+            <summary aria-label="${t('Hóa đơn đã lưu','Saved invoices')}">${esc(draft.name || t('Hóa đơn đã lưu','Saved invoices'))}</summary>
+            <div class="invoice-saved-list">
+              ${saved.length ? saved.map(record => `<form class="invoice-saved-row" data-saved-id="${record.id}">
+                <input type="text" name="name" aria-label="${t('Tên bản nháp','Draft name')}" value="${esc(record.name)}" maxlength="120" required>
+                <button type="submit">${t('Lưu tên','Save name')}</button>
+                <button type="button" data-saved-open>${t('Mở','Open')}</button>
+                <button type="button" data-saved-delete>${t('Xóa','Delete')}</button>
+              </form>`).join('') : `<p>${t('Chưa có hóa đơn đã lưu.','No saved invoices yet.')}</p>`}
+            </div>
+          </details>
           <button id="invoiceReset" type="button">${t('Mẫu mặc định','Default template')}</button>
           <button id="invoiceNew" type="button">${t('Tạo mới','New invoice')}</button>
-          <button id="invoiceCopy" type="button">${t('Nhân bản','Duplicate')}</button>
           <label class="sr-only" for="invoiceCurrency">${t('Tiền tệ','Currency')}</label>
           <select id="invoiceCurrency" data-invoice-field="currency">${currencies.map(code => option(code, code)).join('')}</select>
           <label class="sr-only" for="invoiceLanguage">${t('Ngôn ngữ hóa đơn','Invoice language')}</label>
@@ -3510,7 +3536,6 @@ const Invoice = (() => {
     const find = selector => root.querySelector(selector);
     const status = message => { find('#invoiceStatus').textContent = message; };
     const change = () => { dirty = true; preview(); };
-    find('#invoiceSaved').value = draft.id || '';
     find('[data-invoice-field="currency"]').value = draft.currency;
     find('[data-invoice-field="language"]').value = draft.language;
 
@@ -3624,9 +3649,7 @@ const Invoice = (() => {
           'Unsaved changes will be discarded. Saved invoices stay in the list.'),
         t('Về mẫu mặc định','Open default template'), reset);
     };
-    find('#invoiceDelete').onclick = () => {
-      const selected = saved.find(invoice => invoice.id === draft.id);
-      if (!selected) return;
+    function deleteSaved(selected) {
       confirm(t('Xóa hóa đơn đã lưu?','Delete saved invoice?'),
         t('Xóa vĩnh viễn “','Permanently delete “') + selected.name + '”?',
         t('Xóa hóa đơn','Delete invoice'), async () => {
@@ -3637,10 +3660,11 @@ const Invoice = (() => {
           try {
             await api('/api/records/' + selected.id, {method:'DELETE'});
             records = records.filter(record => record.id !== selected.id);
-            draft = fresh();
-            dirty = false;
+            if (draft.id === selected.id) { draft = fresh(); dirty = false; }
             if (editor.isConnected) {
               mount();
+              root.querySelector('#invoiceSaved').open = true;
+              root.querySelector('#invoiceSaved summary').focus();
               status(t('Đã xóa hóa đơn.','Invoice deleted.'));
             }
           } catch (error) {
@@ -3650,22 +3674,50 @@ const Invoice = (() => {
             saving = false;
           }
         });
-    };
+    }
     find('#invoiceNew').onclick = () => {
       const latest = saved[0] || {};
       switchDraft(fresh(Object.fromEntries(sellerFields.filter(key => latest[key]).map(key => [key, latest[key]]))));
     };
-    find('#invoiceCopy').onclick = () => {
-      const copy = structuredClone(draft);
-      delete copy.id;
-      switchDraft({...copy, number:'', date:Clients.day(), issued:'', due:''});
+    const savedMenu = find('#invoiceSaved');
+    savedMenu.onkeydown = event => {
+      if (event.key !== 'Escape') return;
+      savedMenu.open = false;
+      savedMenu.querySelector('summary').focus();
     };
-    find('#invoiceSaved').onchange = event => {
-      const select = event.target;
-      const record = saved.find(item => item.id === Number(select.value));
-      select.value = draft.id || '';
-      if (record) switchDraft(structuredClone(record));
-    };
+    for (const row of savedMenu.querySelectorAll('[data-saved-id]')) {
+      const selected = saved.find(record => record.id === Number(row.dataset.savedId));
+      row.querySelector('[data-saved-open]').onclick = () => {
+        savedMenu.open = false;
+        if (selected.id !== draft.id) switchDraft(structuredClone(selected));
+      };
+      row.querySelector('[data-saved-delete]').onclick = () => deleteSaved(selected);
+      row.onsubmit = async event => {
+        event.preventDefault();
+        if (saving) return;
+        const input = row.elements.namedItem('name');
+        const name = input.value.trim();
+        if (!name || name === selected.name) { input.value = selected.name; return; }
+        saving = true;
+        row.inert = true;
+        try {
+          await post('/api/records', {id:selected.id, kind:'invoice', name});
+          selected.name = name;
+          const current = records.find(record => record.id === selected.id);
+          if (current) current.name = name;
+          if (draft.id === selected.id) {
+            draft.name = name;
+            if (savedMenu.isConnected) savedMenu.querySelector('summary').textContent = name;
+          }
+          if (row.isConnected) status(t('Đã đổi tên bản nháp.','Draft renamed.'));
+        } catch (error) {
+          if (row.isConnected) status(error.message);
+        } finally {
+          row.inert = false;
+          saving = false;
+        }
+      };
+    }
     find('#invoiceClient').onchange = event => {
       const client = clients.find(item => item.id === Number(event.target.value));
       if (!client) return;
@@ -3784,7 +3836,7 @@ const Invoice = (() => {
       const controls = [...editor.querySelectorAll('button,input,textarea,select')];
       controls.forEach(control => { control.disabled = true; });
       try {
-        const name = [draft.number, draft.buyer.split('\n')[0]].filter(Boolean).join(' · ') || 'Hóa đơn nháp';
+        const name = draft.name || [draft.number, draft.buyer.split('\n')[0]].filter(Boolean).join(' · ').slice(0, 120) || t('Hóa đơn nháp','Invoice draft');
         const record = await post('/api/records', {...draft, name, kind:'invoice'});
         draft = structuredClone(record);
         dirty = false;
