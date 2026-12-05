@@ -32,6 +32,7 @@ export function normalizeJob(job) {
     description: plain(job.description), type: plain(job.type, 200), budget,
     skills, engagement: plain(job.engagement, 200), duration: plain(job.durationLabel || job.duration, 200),
     proposalsTier: plain(job.proposalsTier, 200),
+    publishedAt: stamp(job.publishedOn),
     postedAt: stamp(job.renewedOn) || stamp(job.publishedOn) || stamp(job.createdOn),
     client: {
       rating: number(job.client?.totalFeedback), country: plain(job.client?.location?.country, 200),
@@ -43,21 +44,23 @@ export function normalizeJob(job) {
 export function installBridge(api, request = fetch) {
   let chain = Promise.resolve();
   const serialize = action => {
-    const result = chain.then(action);
+    const result = chain.then(() => action());
     chain = result.catch(() => {});
     return result;
   };
   const load = async () => (await api.storage.local.get(KEY))[KEY] || { enabled: false, url: '', pending: [], sent: [], total: 0 };
   const store = state => api.storage.local.set({ [KEY]: state });
   const report = state => ({ enabled: !!state.enabled, configured: !!state.url, pending: state.pending?.length || 0,
-    total: state.total || 0, lastSuccess: state.lastSuccess || '', error: state.error || '', rejected: state.rejected || 0, overflow: state.overflow || 0 });
-  async function synchronize() {
+    total: state.total || 0, lastSuccess: state.lastSuccess || '', error: state.error || '', rejected: state.rejected || 0, overflow: state.overflow || 0, cached: state.cached ?? null });
+  async function synchronize(replay = false) {
     const state = await load();
     if (!state.enabled || !state.url) return report(state);
     try { validateEndpoint(state.url); } catch { state.enabled = false; state.error = 'URL cấu hình không hợp lệ.'; await store(state); return report(state); }
     const jobs = (await api.storage.local.get('__JOBS')).__JOBS;
     const source = Array.isArray(jobs) ? jobs : [];
-    const known = new Set([...(state.sent || []), ...(state.pending || []).map(job => job.id)]);
+    state.cached = source.length;
+    let created = 0, duplicates = 0;
+    const known = new Set([...(replay ? [] : state.sent || []), ...(state.pending || []).map(job => job.id)]);
     state.pending ||= []; state.sent ||= []; state.rejected = 0; state.overflow = 0;
     let bytes = JSON.stringify(state.pending).length * 3;
     for (const raw of source) {
@@ -84,6 +87,7 @@ export function installBridge(api, request = fetch) {
         if (!Number.isInteger(result.created) || !Number.isInteger(result.duplicates) || result.created + result.duplicates !== batch.length) throw new Error('Invalid acknowledgement');
         state.pending.splice(0, batch.length);
         state.sent = [...new Set([...state.sent, ...batch.map(job => job.id)])].slice(-5000);
+        created += result.created; duplicates += result.duplicates;
         state.total = (state.total || 0) + result.created;
         state.lastSuccess = new Date().toISOString(); state.error = '';
         await store(state);
@@ -92,7 +96,8 @@ export function installBridge(api, request = fetch) {
         await store(state); return report(state);
       }
     }
-    state.error = ''; await store(state); return report(state);
+    state.error = ''; await store(state);
+    return replay ? { ...report(state), replay: { created, duplicates } } : report(state);
   }
   const safeRun = action => serialize(action).catch(() => ({ error: 'Không lưu được hàng đợi kết nối. Kiểm tra bộ nhớ tiện ích và thử lại.' }));
   api.storage.onChanged.addListener((changes, area) => {
@@ -114,6 +119,7 @@ export function installBridge(api, request = fetch) {
         return synchronize();
       }
       if (message.action === 'sync') return synchronize();
+      if (message.action === 'replay') return synchronize(true);
       return { error: 'Thao tác không hợp lệ.' };
     }).then(reply);
     return true;

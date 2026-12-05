@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
 let busy = false;
+let replayResult = null;
 async function command(action, extra = {}) {
   return chrome.runtime.sendMessage({ target: 'freelance-desk-bridge', action, ...extra });
 }
@@ -9,7 +10,10 @@ function paint(value) {
     $('status').textContent = value.enabled ? 'Kết nối đã bật' : 'Kết nối đang tắt';
     $('total').textContent = value.total || 0; $('pending').textContent = value.pending || 0;
     $('time').textContent = value.lastSuccess ? `Gửi thành công gần nhất: ${new Date(value.lastSuccess).toLocaleString('vi-VN')}` : 'Chưa có lần gửi thành công.';
-    $('notice').textContent = [value.rejected ? `${value.rejected} job trong bộ nhớ thiếu ID hoặc tiêu đề nên chưa gửi.` : '', value.overflow ? `Hàng đợi đầy: ${value.overflow} job hiện có chưa vào hàng đợi. Mở web để giải phóng hàng đợi rồi gửi lại.` : ''].filter(Boolean).join(' ');
+    if (value.replay) replayResult = value.replay;
+    $('notice').textContent = [
+      Number.isInteger(value.cached) ? `Đọc được ${value.cached} job trong bộ nhớ của bản Toolkit này.` : '',
+      replayResult ? `Lần gửi tay: thêm ${replayResult.created}, đã có ${replayResult.duplicates}.` : '',value.rejected ? `${value.rejected} job trong bộ nhớ thiếu ID hoặc tiêu đề nên chưa gửi.` : '', value.overflow ? `Hàng đợi đầy: ${value.overflow} job hiện có chưa vào hàng đợi. Mở web để giải phóng hàng đợi rồi gửi lại.` : ''].filter(Boolean).join(' ');
     if (value.configured && !$('endpoint').value) $('endpoint').placeholder = 'Đã lưu URL. Dán URL mới khi muốn đổi kết nối.';
   }
   $('error').textContent = value.error || '';
@@ -17,7 +21,8 @@ function paint(value) {
 async function act(action) {
   if (busy) return; busy = true;
   document.querySelectorAll('button').forEach(button => button.disabled = true);
-  try { paint(await command(action, action === 'connect' ? { url: $('endpoint').value.trim() } : {})); }
+  if (action === 'sync') replayResult = null;
+  try { paint(await command(action === 'sync' ? 'replay' : action, action === 'connect' ? { url: $('endpoint').value.trim() } : {})); }
   catch { $('error').textContent = 'Không liên lạc được với cầu nối. Thử Reload tiện ích và mở lại trang này.'; }
   finally { busy = false; document.querySelectorAll('button').forEach(button => button.disabled = false); }
 }

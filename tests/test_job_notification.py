@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone
 import os
 from pathlib import Path
 import random
@@ -30,6 +31,24 @@ class TelegramJobNotificationTests(unittest.TestCase):
         self.assertNotIn('callback_data',payload['text'])
         self.assertTrue(payload['link_preview_options']['is_disabled'])
         self.assertEqual(send.call_count,1)
+
+    def test_proposals_and_actual_publish_date_appear_in_telegram(self):
+        job = dict(self.job(), proposalsTier='10 to 15',
+                   publishedAt='2026-12-04T18:30:00Z', postedAt='2026-12-05T02:00:00Z')
+        message = render(job, now=datetime(2026, 12, 5, 2, 5, tzinfo=timezone.utc))
+        self.assertIn('Hồ sơ đã nộp: 10–15', message)
+        self.assertIn('Đăng 7 giờ trước', message)
+        self.assertNotIn('Đăng chưa tới 1 phút trước', message)
+
+    def test_legacy_and_missing_job_metadata(self):
+        job = dict(self.job(), postedAt='2026-12-05T02:00:00Z')
+        for tier, label in [('Less than 5','Dưới 5'), ('50+','50+'), ('0','0'), ('','Chưa có dữ liệu')]:
+            self.assertIn('Hồ sơ đã nộp: ' + label, render(dict(job, proposalsTier=tier)))
+        now = datetime(2026, 12, 5, 4, 12, tzinfo=timezone.utc)
+        self.assertIn('Đăng / làm mới 2 giờ trước', render(job, now=now))
+        self.assertIn('Đăng 12 phút trước', render(dict(job, publishedAt='2026-12-05T04:00:00Z'), now=now))
+        self.assertIn('Đăng 2 ngày trước', render(dict(job, publishedAt='2026-12-03T04:00:00Z'), now=now))
+        self.assertIn('Giờ đăng: Chưa có dữ liệu', render(dict(job, postedAt='2026-12-05')))
 
     def test_missing_client_data_does_not_invent_stars(self):
         message=render({'name':'New job','url':'https://www.upwork.com/jobs/~x'})

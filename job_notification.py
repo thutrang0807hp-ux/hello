@@ -1,5 +1,7 @@
 """Escaped Telegram job notifications with local customer scoring. No AI or translation calls."""
 import math
+import re
+from datetime import datetime, timezone
 from html import escape
 from urllib.parse import urlsplit
 
@@ -40,7 +42,40 @@ def units(value):
     return len(value.encode('utf-16-le'))//2
 
 
-def render(job):
+def proposal_label(value):
+    raw = clip(value, 100).strip().lower()
+    if match := re.fullmatch(r'(?:less than|<)\s*(\d+)', raw):
+        return f'Dưới {match[1]}'
+    if match := re.fullmatch(r'(\d+)\s*(?:to|[-–—])\s*(\d+)', raw):
+        if int(match[1]) <= int(match[2]):
+            return f'{match[1]}–{match[2]}'
+    if match := re.fullmatch(r'(?:more than|>)\s*(\d+)', raw):
+        return f'Trên {match[1]}'
+    if re.fullmatch(r'\d+\s*\+?', raw):
+        return raw.replace(' ', '')
+    return 'Chưa có dữ liệu'
+
+
+def posting_age(value, now):
+    if not isinstance(value, str):
+        return ''
+    try:
+        stamp = datetime.fromisoformat(value.replace('Z', '+00:00'))
+        if stamp.tzinfo is None or stamp > now:
+            return ''
+        elapsed = now - stamp
+    except (ValueError, OverflowError):
+        return ''
+    if elapsed.days:
+        return f'{elapsed.days} ngày trước'
+    hours, remainder = divmod(elapsed.seconds, 3600)
+    if hours:
+        return f'{hours} giờ trước'
+    minutes = remainder // 60
+    return f'{minutes} phút trước' if minutes else 'chưa tới 1 phút trước'
+
+
+def render(job, *, now=None):
     """One self-contained Telegram message with a native expandable description."""
     stars=customer_stars(job)
     score='★'*stars+'☆'*(5-stars) if stars is not None else 'Chưa đủ dữ liệu chấm sao'
@@ -51,6 +86,14 @@ def render(job):
     facts='Điểm khách theo quy tắc, không dùng AI.\nNgân sách: '+value(job.get('budget'))+' · Khách: '+value(client.get('country'))
     rating=number(client.get('rating'))
     if rating is not None and 0<rating<=5:facts+=f'\nSao Upwork: {rating:g}/5'
+    facts += '\nHồ sơ đã nộp: ' + proposal_label(job.get('proposalsTier'))
+    now = now or datetime.now(timezone.utc)
+    published = posting_age(job.get('publishedAt'), now)
+    if published:
+        facts += '\nĐăng ' + published
+    else:
+        last_posted = posting_age(job.get('postedAt'), now)
+        facts += ('\nĐăng / làm mới ' + last_posted) if last_posted else '\nGiờ đăng: Chưa có dữ liệu'
     notes=job.get('notes') or 'Nguồn chưa gửi mô tả. Hãy mở job trên Upwork để xem tại nguồn.'
     url=job.get('url');valid=valid_url(url)
     footer='Mở job trên Upwork ↗' if valid else 'Chưa có đường dẫn Upwork hợp lệ.'

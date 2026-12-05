@@ -30,7 +30,7 @@ def package(original, destination):
     manifest.pop('key', None)  # Keep the installed Web Store edition available under its own ID.
     manifest.pop('update_url', None)  # The store must not overwrite this additive patch.
     manifest['name'] = 'Upwork Toolkit · Freelance Desk Bridge'
-    manifest['version_name'] = '1.6.0 + Freelance Desk ChatGPT bridge 3'
+    manifest['version_name'] = '1.6.0 + Freelance Desk ChatGPT bridge 5'
     manifest['permissions']=list(dict.fromkeys(manifest.get('permissions',[])+['scripting']))
     manifest['optional_host_permissions']=list(dict.fromkeys(manifest.get('optional_host_permissions',[])+['https://chatgpt.com/*']))
     manifest['options_ui'] = {'open_in_tab': True, 'page': 'desk-bridge.html'}
@@ -83,7 +83,7 @@ def upgrade(archive, destination):
             if part.is_absolute() or '..' in part.parts:raise ValueError('Unsafe archive path.')
             target=extension/part;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(source.read(full))
     manifest=json.loads((extension/'manifest.json').read_text())
-    manifest['version_name']='1.6.0 + Freelance Desk ChatGPT bridge 3'
+    manifest['version_name']='1.6.0 + Freelance Desk ChatGPT bridge 5'
     manifest['permissions']=list(dict.fromkeys(manifest.get('permissions',[])+['scripting']))
     manifest['optional_host_permissions']=list(dict.fromkeys(manifest.get('optional_host_permissions',[])+['https://chatgpt.com/*']))
     (extension/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2),encoding='utf-8')

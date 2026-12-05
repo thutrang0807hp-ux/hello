@@ -83,3 +83,24 @@ test('concurrent sync serialized, malformed jobs skipped, no foreign extension c
   assert.equal(await m.send('stop', {}, { id: 'foreign' }), undefined);
   assert.equal((await m.send('status')).enabled, true);
 });
+
+
+test('manual replay restores cached jobs after a database reset without resending on automatic sync', async () => {
+  const m = mock({__JOBS: [job('first'), job('second')]});
+  const imported = new Set();
+  installBridge(m.api, async (_, options) => {
+    const batch = JSON.parse(options.body).jobs;
+    let created = 0;
+    for (const entry of batch) {
+      if (!imported.has(entry.id)) created++;
+      imported.add(entry.id);
+    }
+    return {ok:true,json:async () => ({created,duplicates:batch.length-created})};
+  });
+  assert.equal((await m.send('connect', {url:URL})).cached, 2);
+  assert.deepEqual((await m.send('replay')).replay, {created:0,duplicates:2});
+  imported.clear();
+  await m.send('sync');
+  assert.equal(imported.size, 0);
+  assert.deepEqual((await m.send('replay')).replay, {created:2,duplicates:0});
+});

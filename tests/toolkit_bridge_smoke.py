@@ -35,7 +35,9 @@ with tempfile.TemporaryDirectory(dir='/tmp') as data:
         assert jobs[0]['budget']=='$25–$40/hr'
         assert len(jobs[0]['notes'])>2000
         assert jobs[0]['clientInfo']['totalHires']==5
-        assert jobs[0]['postedAt']=='2026-10-10T15:30:00.000Z'
+        assert jobs[0]['postedAt']=='2026-10-10T16:30:00.000Z'
+        assert jobs[0]['publishedAt']=='2026-10-10T15:30:00.000Z'
+        assert jobs[0]['proposalsTier']=='10 to 15'
         print('PASS normalized full description, hourly budget, client info and source timestamp persisted')
     finally:
         process.terminate()
