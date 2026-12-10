@@ -1,6 +1,6 @@
 # Freelance Desk — instructions for coding agents
 
-Read `DOC-TRUOC-KHI-SUA.md` first, then the relevant source and README. This project has established behavior; do not rebuild it from scratch or infer current behavior from an old demo. The user's explicit new requirements take precedence over these defaults.
+Read `docs/handoff/DOC-TRUOC-KHI-SUA.md` first, then the relevant source and README. This project has established behavior; do not rebuild it from scratch or infer current behavior from an old demo. The user's explicit new requirements take precedence over these defaults.
 
 - Python stdlib + SQLite backend, vanilla JS frontend. Preserve the stack unless a change actually requires otherwise.
 - UI and AI explanation output must be Vietnamese. Keep ordinary user flows concise; advanced configuration is collapsed by default.

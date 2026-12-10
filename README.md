@@ -1,4 +1,4 @@
-BÀN GIAO SANG CODEX KHÁC: đọc BAN-GIAO-HIEN-TAI.md và dùng PROMPT-CHO-CODEX-MOI.txt. Gói nguồn đầy đủ có bộ cài desktop; không kèm dữ liệu/khóa riêng.
+BÀN GIAO SANG CODEX KHÁC: đọc docs/handoff/BAN-GIAO-HIEN-TAI.md và dùng docs/handoff/PROMPT-CHO-CODEX-MOI.txt. Gói nguồn đầy đủ có bộ cài desktop; không kèm dữ liệu/khóa riêng.
 
 # Freelance Desk
 
@@ -6,11 +6,11 @@ BÀN GIAO SANG CODEX KHÁC: đọc BAN-GIAO-HIEN-TAI.md và dùng PROMPT-CHO-COD
 
 - [Bản xem thử và ảnh bàn giao](previews/README.md), gồm Proposal Studio từ EXE và các bản thiết kế cũ.
 - [Gói cài đặt và cập nhật](downloads/README.md) và [hướng dẫn Windows](HUONG-DAN-WINDOWS.txt).
-- [Hướng dẫn sửa và bàn giao](DOC-TRUOC-KHI-SUA.md) và [tình trạng hiện tại](BAN-GIAO-HIEN-TAI.md).
+- [Tài liệu](docs/README.md), gồm hướng dẫn sửa, tình trạng bàn giao, nhật ký kiểm thử và ghi chú cập nhật.
 - [Máy chủ Python](server.py), [giao diện ứng dụng](public/), [cầu nối Toolkit](toolkit-bridge/), [kiểm thử](tests/) và [script đóng gói](scripts/).
 
 
-**Bàn giao cho Codex/tài khoản khác:** đọc [DOC-TRUOC-KHI-SUA.md](DOC-TRUOC-KHI-SUA.md) trước. ZIP bàn giao chứa mã nguồn và kiểm thử, không chứa thư mục dữ liệu hay khóa.
+**Bàn giao cho Codex/tài khoản khác:** đọc [docs/handoff/DOC-TRUOC-KHI-SUA.md](docs/handoff/DOC-TRUOC-KHI-SUA.md) trước. ZIP bàn giao chứa mã nguồn và kiểm thử, không chứa thư mục dữ liệu hay khóa.
 
 Web dùng riêng cho freelancer: quản lý khách hàng, nhận job từ Upwork Toolkit trên Chrome, soạn proposal bằng AI và nhận thông báo trong web, Slack, Telegram.
 
