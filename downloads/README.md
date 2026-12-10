@@ -1,5 +1,7 @@
 # Bản cập nhật mới nhất
 
+Các bản HTML để duyệt giao diện nằm trong [previews](../previews/README.md).
+
 [FreelanceDesk-Update.zip](FreelanceDesk-Update.zip) gồm Gemini và huy hiệu tròn đỏ đếm job chưa xem trên tab Chrome. Dừng server, chép file trong ZIP đè vào thư mục web cũ, giữ `data`, chạy lại và Ctrl+F5. Hướng dẫn ở `CAP-NHAT.txt` trong ZIP.
 
 ---

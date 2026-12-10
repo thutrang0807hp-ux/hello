@@ -35,6 +35,7 @@ def main():
     tracked=subprocess.check_output(['git','ls-files','-z'],cwd=ROOT).decode().split('\0')
     files={}
     for name in filter(None,tracked):
+        if name.startswith('previews/'):continue
         if name.startswith('downloads/') and name not in INCLUDED_DOWNLOADS:continue
         raw=(ROOT/name).read_bytes();inspect(name,raw);files[name]=raw
     files['downloads/README.md']=('Hai gói Toolkit đi kèm:\n'
