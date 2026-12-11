@@ -30,7 +30,7 @@ function updateTabBadge(jobCount = records.filter(record => record.kind === 'job
   document.title=labels.length?`(${labels.join(' · ')}) Freelance Desk`:'Freelance Desk';
   let icon=document.getElementById('unreadTabIcon');
   if(!icon){icon=document.createElement('link');icon.id='unreadTabIcon';icon.rel='icon';icon.type='image/svg+xml';document.head.append(icon);}
-  icon.href=`/favicon.svg?unread=${count}`;
+  icon.href=`./desktop.ico?unread=${count}`;
 }
 function requireLogin() {updateTabBadge(0,0); clearInterval(pollTimer); if (!$('#login').open) $('#login').showModal();}
 async function api(path, options) {
