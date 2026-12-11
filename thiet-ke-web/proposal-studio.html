@@ -36,7 +36,10 @@ summary{cursor:pointer;font-weight:700}.job summary small{display:block;font-wei
 .review-card dd{margin:1px 0 0;overflow-wrap:anywhere}.review-card dl{margin:0}
 .review-card blockquote{margin:8px 0;padding:6px 8px;border-left:2px solid #aa711d;background:#fffaf0}
 .review-card button{font-size:12px}.review details{margin-top:8px;padding:8px}.review details ul{margin-bottom:0}
-dialog{width:min(480px,92vw);border:1px solid var(--line);border-radius:14px;color:inherit;padding:16px}dialog::backdrop{background:#102c2655}
+dialog{width:min(480px,92vw);border:1px solid var(--line);border-radius:14px;color:inherit;padding:16px}#studio-tools iframe{display:block;width:100%;height:780px;border:0;margin-top:8px}
+.template-control{margin-top:10px;padding:8px 11px;background:#f2f7f3;border-radius:10px}
+.template-control button{margin-bottom:5px}
+dialog::backdrop{background:#102c2655}
 dialog input, dialog select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px}dialog .actions{margin-top:12px}[hidden]{display:none!important}
 @media(max-width:1100px){main{grid-template-columns:minmax(200px,.75fr) minmax(0,1.8fr)}.review{grid-column:1/-1}}
 @media(max-width:660px){main,.letters{grid-template-columns:minmax(0,1fr)}.letters>div+div{border:0;padding:0}.letters textarea{min-height:300px}h1{font-size:28px}}
@@ -59,7 +62,7 @@ dialog input, dialog select{width:100%;padding:8px;border:1px solid var(--line);
   <h2 id="job-heading">Mô tả job</h2>
   <label for="job" id="job-name">Dựng video YouTube nhiều camera</label>
   <textarea id="job">Edit long-form YouTube videos. Sync multicam footage, clean up audio, and produce a first cut for feedback.</textarea>
-  <details><summary>Mẫu tham khảo<small>Tự chọn theo mô tả job</small></summary><label><input id="reference" type="checkbox" checked> Dựng video nhiều camera</label></details>
+  <div class="template-control"><button id="library">Kho mẫu thư</button><p id="reference" class="muted">Tự chọn theo mô tả job</p></div>
   <button id="generate" class="primary">Viết thư báo giá</button>
   <p class="muted">ChatGPT qua Toolkit · chế độ xem thử</p>
 </section>
@@ -93,10 +96,9 @@ dialog input, dialog select{width:100%;padding:8px;border:1px solid var(--line);
     <div class="actions"><button value="cancel" formnovalidate>Hủy</button><button class="primary" value="apply">Áp dụng</button></div>
   </form>
 </dialog>
-<dialog id="sent-dialog">
-  <h2>Thư đã gửi</h2><p>Chưa có thư đã gửi trong bản mô phỏng.</p>
-  <form method="dialog" class="actions"><button>Đóng</button></form>
-</dialog>
+<section id="studio-tools" hidden>
+  <div class="actions"><button type="button" id="back-to-draft">Quay lại bản soạn</button></div>
+</section>
 <script>
 const byId = id => document.getElementById(id);
 const job = byId('job');
@@ -186,8 +188,8 @@ byId('rescore').onclick = assess;
 byId('generate').onclick = () => {
   if (!job.value.trim()) { job.focus(); return notice('Nhập mô tả job trước khi viết thư.'); }
   if ((en.value !== sample.en || vi.value !== sample.vi) && !confirm('Thay nội dung hai bản thư bằng bản mô phỏng mới?')) return;
-  en.value = byId('reference').checked ? sample.en : 'Hi,\n\nCould you share a reference video and the target runtime?\n\nBest,\nTrang Tran';
-  vi.value = byId('reference').checked ? sample.vi : 'Chào bạn,\n\nBạn có thể gửi video tham khảo và cho biết thời lượng mong muốn không?\n\nTrân trọng,\nTrang Tran';
+  en.value = useReference ? sample.en : 'Hi,\n\nCould you share a reference video and the target runtime?\n\nBest,\nTrang Tran';
+  vi.value = useReference ? sample.vi : 'Chào bạn,\n\nBạn có thể gửi video tham khảo và cho biết thời lượng mong muốn không?\n\nTrân trọng,\nTrang Tran';
   assess();
   notice('Đã tạo thư mẫu.');
 };
@@ -201,7 +203,38 @@ byId('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(en.value); notice('Đã sao chép thư tiếng Anh.'); }
   catch { en.focus(); en.select(); notice('Nhấn Ctrl+C hoặc ⌘C để sao chép thư.'); }
 };
-byId('sent').onclick = () => byId('sent-dialog').showModal();
+let useReference = true;
+let toolsFrame;
+const tools = byId('studio-tools');
+const composer = document.querySelector('main');
+function closeTools() {
+  toolsFrame?.remove();
+  toolsFrame = null;
+  tools.hidden = true;
+  composer.hidden = false;
+}
+function openTools(mode) {
+  const frame = document.createElement('iframe');
+  frame.title = mode === 'archive' ? 'Thư đã gửi' : 'Kho mẫu thư';
+  frame.src = '../mo-phong-studio-khung-thu-mau.html?embedded=' + mode;
+  toolsFrame?.remove();
+  toolsFrame = frame;
+  tools.append(frame);
+  composer.hidden = true;
+  tools.hidden = false;
+}
+byId('back-to-draft').onclick = closeTools;
+byId('library').onclick = () => openTools('library');
+byId('sent').onclick = () => openTools('archive');
+window.addEventListener('message', event => {
+  if (event.source !== toolsFrame?.contentWindow || event.origin !== location.origin ||
+      event.data?.type !== 'proposal-reference' || !Array.isArray(event.data.names)) return;
+  const names = event.data.names.filter(name => typeof name === 'string');
+  useReference = names.length > 0;
+  byId('reference').textContent = names.join(', ') || 'Tự chọn theo mô tả job';
+  closeTools();
+  if (event.data.write) byId('generate').click();
+});
 byId('customize').onclick = () => byId('custom-dialog').showModal();
 byId('custom-form').onsubmit = event => {
   if (event.submitter.value !== 'apply') return;
@@ -235,7 +268,7 @@ if (window.frameElement) {
     assess();
   });
 }
-if (new URLSearchParams(location.search).get('archive') === '1') byId('sent-dialog').showModal();
+if (new URLSearchParams(location.search).get('archive') === '1') openTools('archive');
 </script>
 </body>
 </html>
