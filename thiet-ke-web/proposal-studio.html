@@ -35,21 +35,24 @@ dialog{width:min(480px,92vw);border:1px solid var(--line);border-radius:14px;col
 dialog input, dialog select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px}dialog .actions{margin-top:12px}[hidden]{display:none!important}
 @media(max-width:1100px){main{grid-template-columns:minmax(200px,.75fr) minmax(0,1.8fr)}.review{grid-column:1/-1}}
 @media(max-width:660px){main,.letters{grid-template-columns:minmax(0,1fr)}.letters>div+div{border:0;padding:0}.letters textarea{min-height:300px}h1{font-size:28px}}
+.embedded { max-width: none; padding: 0 0 10px; }
+.embedded > header { justify-content: flex-end; }
+.embedded > header h1, .embedded .back-to-demo { display: none; }
 </style>
 </head>
 <body>
 <header>
   <h1>Proposal Studio</h1>
   <nav class="preview-nav" aria-label="Bản mô phỏng">
-    <a href="./">Về web mô phỏng</a>
-    <a href="../mo-phong-studio-khung-thu-mau.html">Mở bản cũ</a>
+    <a class="back-to-demo" href="./">Về web mô phỏng</a>
+    <a href="../mo-phong-studio-khung-thu-mau.html" target="_blank" rel="noopener">Mở bản cũ</a>
     <button id="sent">Thư đã gửi</button>
   </nav>
 </header>
 <main>
 <section class="panel job" aria-labelledby="job-heading">
   <h2 id="job-heading">Mô tả job</h2>
-  <label for="job">Dựng video YouTube nhiều camera</label>
+  <label for="job" id="job-name">Dựng video YouTube nhiều camera</label>
   <textarea id="job">Edit long-form YouTube videos. Sync multicam footage, clean up audio, and produce a first cut for feedback.</textarea>
   <details><summary>Mẫu tham khảo<small>Tự chọn theo mô tả job</small></summary><label><input id="reference" type="checkbox" checked> Dựng video nhiều camera</label></details>
   <button id="generate" class="primary">Viết thư báo giá</button>
@@ -209,6 +212,25 @@ byId('custom-form').onsubmit = event => {
   notice('Đã cập nhật tên ký thư.');
 };
 assess();
+if (window.frameElement) {
+  document.body.classList.add('embedded');
+  const frame = window.frameElement;
+  const fit = () => { frame.style.height = Math.ceil(document.body.getBoundingClientRect().height) + 'px'; };
+  new ResizeObserver(fit).observe(document.body);
+  fit();
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent || event.origin !== location.origin ||
+        event.data?.type !== 'freelance-preview-job') return;
+    const incoming = event.data.job;
+    if (typeof incoming?.notes !== 'string') return;
+    job.value = incoming.notes;
+    if (typeof incoming.name === 'string' && incoming.name.trim()) {
+      byId('job-name').textContent = incoming.name;
+    }
+    assess();
+  });
+}
+if (new URLSearchParams(location.search).get('archive') === '1') byId('sent-dialog').showModal();
 </script>
 </body>
 </html>
