@@ -10,48 +10,193 @@ if (window === window.top && location.protocol !== 'file:') {
 }
 </script>
 <style>
-:root{font:14px/1.55 system-ui,sans-serif;color:#162e29;background:#edf3ef;--green:#247452;--line:#c8ddd0}
-*{box-sizing:border-box}body{margin:0;padding:14px clamp(8px,1.1vw,20px) 28px}
+:root{
+  --ink:#1b332c;
+  --muted:#5c7269;
+  --green:#1f6b4e;
+  --green-hover:#17553d;
+  --green-soft:#ebf4ee;
+  --line:#dce6e0;
+  --surface:#ffffff;
+  font:13.5px/1.55 Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+  color:var(--ink);
+  background:transparent;
+}
+*{box-sizing:border-box}
+body{margin:0;padding:10px 0 24px;background:transparent}
 header,.bar,.score,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-body>header{margin-bottom:12px}.preview-nav{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.preview-nav a{color:#14543c;font-weight:650}h1,h2,h3,p{margin:0}h1{font-size:34px;letter-spacing:-.055em;color:#154b3b}h2{font-size:20px;line-height:1.2}h3{font-size:15px}.muted{font-size:12px;color:#435e55}
-main{display:grid;grid-template-columns:minmax(210px,.68fr) minmax(455px,1.6fr) minmax(318px,.96fr);gap:12px;align-items:start}
-.panel{border:1px solid var(--line);border-radius:17px;padding:14px;min-width:0}
-.job{background:#e3f0e8}.draft{background:#fafcff;border-color:#cfdcf4}.review{background:#fbf7ee;border-color:#eadcc5}
-label{display:block;font-weight:700;margin:5px 0 7px}textarea,input,button,select{font:inherit}
-textarea{display:block;width:100%;resize:vertical;border:1px solid transparent;border-radius:12px;padding:11px;color:inherit;background:#fbfdfb}
-#job{min-height:145px}button{padding:8px 14px;border:1px solid #a7cbbb;border-radius:999px;background:#f2f8f4;color:#14543c;font-weight:700;cursor:pointer}
-button:hover{background:#e4f1e8}button:disabled{opacity:.55;cursor:default}:focus-visible{outline:3px solid #467eac;outline-offset:2px}
-.primary{background:var(--green);border-color:var(--green);color:white}.primary:hover{background:#185c41}
-#generate{width:100%;margin:12px 0 6px}.job details{margin:10px 0;background:#f2f7f3;border-radius:10px;padding:8px 11px}
-summary{cursor:pointer;font-weight:700}.job summary small{display:block;font-weight:400;margin-left:15px}
-.draft h2{color:#385f9f}.letters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
-.letters>div+div{border-left:1px solid var(--line);padding-left:12px}
-.letters textarea{min-height:468px;background:#e9effc}.letters #vi{background:#ebf4e8}.actions{justify-content:flex-end}
-.review-head{padding:12px;border-radius:12px;background:var(--green);color:#fff}.review-head button{background:transparent;color:#fff;border-color:#afcfbc}.review-head button:hover{background:#155f43}
-.score{margin:8px 0}.score strong{font-size:40px;letter-spacing:-.055em;line-height:1}
-.review-head p{border-top:1px solid #ffffff55;padding-top:8px}#review-status{margin-top:8px}
-.review-card{margin-top:8px;padding:10px;border:1px solid #e3ddcf;border-radius:11px;background:white;font-size:13px}
-.review-card.covered{background:#e8f3ea;border-color:#cce3d2}.review-card.missing{background:#fff3de;border-color:#eed4aa}
-.review-card h3{margin-bottom:4px}.review-card dt{font-size:12px;font-weight:750;margin-top:6px}
-.review-card dd{margin:1px 0 0;overflow-wrap:anywhere}.review-card dl{margin:0}
-.review-card blockquote{margin:8px 0;padding:6px 8px;border-left:2px solid #aa711d;background:#fffaf0}
-.review-card button{font-size:12px}.review details{margin-top:8px;padding:8px}.review details ul{margin-bottom:0}
-dialog{width:min(480px,92vw);border:1px solid var(--line);border-radius:14px;color:inherit;padding:16px}
-dialog.tools-dialog{width:min(880px,92vw);height:min(660px,88vh);max-height:90vh;margin:20px auto auto;padding:0;overflow:hidden;border-radius:16px;background:#fff;box-shadow:0 18px 48px #0c231c38}
+body>header{margin-bottom:10px}
+.preview-nav{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.preview-nav a{color:#49665a;font-size:12.5px;font-weight:600;text-decoration:none;padding:6px 10px;border-radius:8px;transition:background .15s,color .15s}
+.preview-nav a:hover{background:#edf4ef;color:#184e39}
+h1,h2,h3,p{margin:0}
+h1{font-size:28px;letter-spacing:-.04em;color:#154b3b}
+h2{font-size:16.5px;font-weight:700;letter-spacing:-.015em;line-height:1.25;color:#173d31}
+h3{font-size:13.5px;font-weight:650}
+.muted{font-size:12px;color:var(--muted);line-height:1.45}
+main{display:grid;grid-template-columns:minmax(272px,.36fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 13px;min-width:0;box-shadow:0 3px 12px rgba(20,56,43,.06)}
+.review{grid-column:1/-1;grid-row:1;background:linear-gradient(180deg,#fdf8ee 0%,#faf2e0 100%);border:1px solid #e6d3ad;border-top:3.5px solid #c98622;padding:11px 13px;min-height:0}
+.draft .bar{margin-bottom:2px}
+.draft-sig-btn{padding:3.5px 9px;font-size:11.5px;border-radius:7px;background:#f4f8ff;border-color:#c9d9f3;color:#2c528f;font-weight:600}
+.draft-sig-btn:hover:not(:disabled){background:#e7effe;border-color:#9fbbe9}
+.job{grid-column:1;grid-row:2;background:#ddf0e5;border-color:#b9d9c7;border-top:3.5px solid #247452;display:flex;flex-direction:column;min-height:0}
+.draft{grid-column:2;grid-row:2;background:#e6eefc;border-color:#c2d4f4;border-top:3.5px solid #3c69b5;display:flex;flex-direction:column;min-height:0}
+label{display:block;font-weight:650;font-size:12px;color:#2e4a40;margin:6px 0 4px}
+textarea,input,button,select{font:inherit}
+textarea{
+  display:block;width:100%;resize:none;
+  border:1px solid #d7e2db;border-radius:9px;padding:9px 10px;
+  color:var(--ink);background:#ffffff;line-height:1.52;
+  scrollbar-width:thin;scrollbar-color:#c3d4ca transparent;
+  transition:border-color .15s,background .15s,box-shadow .15s;
+}
+textarea:focus{outline:none;border-color:#2b7d5c;background:#fff;box-shadow:0 0 0 3px rgba(31,107,78,.1)}
+#job{flex:1 1 0;height:0;min-height:145px;margin-top:6px;font-size:12.5px;overflow-y:auto}
+button{
+  padding:6px 12px;border:1px solid #cddbd3;border-radius:8px;
+  background:#f5f9f6;color:#194f3b;font-size:12px;font-weight:600;
+  cursor:pointer;transition:background .15s,border-color .15s,transform .08s,box-shadow .15s;
+}
+button:hover:not(:disabled){background:#e7f2eb;border-color:#adc7b9}
+button:active:not(:disabled){transform:translateY(1px)}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2.5px solid #3578a8;outline-offset:2px}
+.primary{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 2px 6px rgba(31,107,78,.18)}
+.primary:hover:not(:disabled){background:var(--green-hover);border-color:var(--green-hover)}
+#generate{width:100%;margin:8px 0 4px;padding:8px 12px;font-size:13px;border-radius:9px}
+.job details{margin:8px 0;background:#f4f8f5;border-radius:9px;padding:7px 10px}
+summary{cursor:pointer;font-weight:650}
+.job summary small{display:block;font-weight:400;margin-left:15px}
+.draft h2{color:#2c528f}
+.letters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0;flex:1;min-height:0}
+.letters>div{min-width:0;display:flex;flex-direction:column;min-height:0}
+.letters label{display:inline-flex;align-items:center;gap:6px;margin:0 0 5px;font-size:12px;color:#3d554c;flex-shrink:0}
+.letters label::before{content:'EN';font-size:10px;font-weight:700;padding:1.5px 5.5px;border-radius:5px;background:#e3ecfc;color:#2d5697}
+.letters>div+div label::before{content:'VI';background:#e2f2e7;color:#1f6848}
+.letters textarea{flex:1 1 0;min-height:180px;height:0;font-size:12.5px;line-height:1.54;background:#ffffff;border-color:#d4e1f7;overflow-y:auto}
+.letters #vi{background:#f8fcf9;border-color:#d2e7da}
+.letters textarea:focus{background:#fff}
+.actions{justify-content:flex-start;margin-top:2px;flex-wrap:nowrap}
+.actions #notice{margin-left:auto;text-align:right;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions button{flex-shrink:0;white-space:nowrap}
+.review-grid{display:grid;grid-template-columns:202px minmax(220px,1fr) minmax(280px,1.15fr);gap:11px;align-items:stretch}
+.review-col-head{display:flex;flex-direction:column;position:relative}
+.review-col-reqs{display:flex;flex-direction:column;gap:5px;background:#f2faf5;border:1px solid #c3dfd0;border-top:2.5px solid #2b835b;border-radius:10px;padding:9px 10px;min-width:0}
+.review-reqs-list{display:grid;gap:5px;align-content:start;max-height:122px;overflow-y:auto;scrollbar-width:thin;padding-right:2px}
+.review-col-checks{display:grid;align-content:stretch;min-width:0}
+.review-head{padding:10px 12px;border-radius:10px;background:linear-gradient(135deg,#165840 0%,#247858 100%);border:1px solid #185b42;color:#fff;height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:6px;box-shadow:0 3px 10px rgba(22,88,64,.16)}
+.review-head.is-mid{background:linear-gradient(135deg,#985c10 0%,#bf7a1e 100%);border-color:#8c540d;box-shadow:0 3px 10px rgba(152,92,16,.16)}
+.review-head.is-low{background:linear-gradient(135deg,#9a3730 0%,#c04a40 100%);border-color:#8a3029;box-shadow:0 3px 10px rgba(154,55,48,.16)}
+.review-head-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.review-head h2{color:#fff;font-size:13.5px;margin:0}
+.review-state-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;border:1px solid rgba(255,255,255,.32);white-space:nowrap}
+.review-state-pill.warn,.review-state-pill.low{background:rgba(255,255,255,.22);color:#fff}
+.review-head .score{margin:0;align-items:center}
+.score-num{display:flex;align-items:baseline;gap:2px}
+.score strong{font-size:29px;font-weight:750;letter-spacing:-.04em;line-height:1;color:#fff}
+.score small{font-size:11px;font-weight:600;color:rgba(255,255,255,.85)}
+.review-head button{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.36);font-size:11.5px;padding:4.5px 9px;border-radius:7px}
+.review-head button:hover:not(:disabled){background:rgba(255,255,255,.28);border-color:rgba(255,255,255,.6)}
+.review-head p{border-top:1px solid rgba(255,255,255,.24);padding-top:6px;font-size:11.5px;line-height:1.35;color:rgba(255,255,255,.94)}
+#review-status{margin:0;padding:2.5px 7px;border-radius:6px;background:#fff3d9;color:#8a530c;border:1px solid #eed29f;font-weight:600;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.review-sec-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:2px}
+.review-sec-head h3{margin:0;font-size:12.5px;color:#1a3f33}
+.review-count-pill{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#dcf0e4;color:#1b6140;white-space:nowrap}
+.review-count-pill.warn{background:#ffebc7;color:#8e530c}
+.review-count-pill.blue{background:#dce8fc;color:#274e92}
+.review-card{margin-top:0;padding:6px 8px;border:1px solid #d5e5dc;border-radius:8px;background:#fff;font-size:11.5px}
+.review-card.covered{background:#e7f6ed;border-color:#b8dfc8}
+.review-card.missing{background:#fff8e8;border-color:#ecd19c}
+.review-card-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.review-req-title{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;font-weight:600;color:#1f3d33}
+.review-req-title span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.req-dot{width:17px;height:17px;border-radius:999px;display:grid;place-items:center;font-size:10px;font-weight:800;flex-shrink:0}
+.req-dot.ok{background:#cdecd8;color:#165d3b}
+.req-dot.warn{background:#fde4b2;color:#8c530c}
+.review-req-actions{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.review-card details{margin-top:3px;padding:0;border:0;background:transparent}
+.review-card details summary{font-size:10.5px;font-weight:600;color:#4f695e}
+.review-card dt{font-size:10.5px;font-weight:700;color:#4f665d;margin-top:4px}
+.review-card dd{margin:1px 0 0;overflow-wrap:anywhere;color:#273e36;font-size:11px}
+.review-card dl{margin:0}
+.review-card blockquote{margin:4px 0 0;padding:4px 7px;border-radius:0 6px 6px 0;border-left:2.5px solid #267d54;background:#f7fbf8;font-size:11px;color:#2c4a3d}
+.review-card button{font-size:11px;padding:2.5px 8px;border-radius:6px;background:#1f6b4e;border-color:#1f6b4e;color:#fff;flex-shrink:0}
+.review-card button:hover:not(:disabled){background:#17553d;border-color:#17553d}
+.review-card ul{margin:4px 0 0;padding-left:15px;color:#51665e;font-size:11px}
+.review-card li+li{margin-top:2px}
+#insights-card{background:#f3f7fe;border:1px solid #c7d6f1;border-top:2.5px solid #3c69b5;border-radius:10px;padding:9px 11px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+#insights-card .review-sec-head h3{color:#264985}
+.insight-list{list-style:none;margin:0;padding:0;display:grid;gap:4.5px}
+.insight-list li{display:flex;align-items:flex-start;gap:6px;font-size:11px;line-height:1.35;color:#1f3557;background:#fff;border:1px solid #d8e3f6;border-radius:7px;padding:4.5px 8px;min-width:0}
+.insight-list li.is-warn{background:#fff8eb;border-color:#edd3a2;color:#573c10}
+.insight-list li span:last-child{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.insight-tag{flex-shrink:0;width:15px;height:15px;margin-top:1px;border-radius:999px;display:grid;place-items:center;font-size:9.5px;font-weight:800}
+.insight-tag.ok{background:#daf1e2;color:#1b6541}
+.insight-tag.warn{background:#fde4b2;color:#8c530c}
+.review-checks-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px dashed #c8d6ee;padding-top:5px;font-size:11px;color:#3d557a}
+.review-checks-foot #next-summary{margin:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.review-checks-foot details{margin:0;flex-shrink:0}
+.review-checks-foot details summary{font-size:11px;font-weight:650;color:#2c528f;white-space:nowrap}
+.review-checks-foot details[open]{position:relative}
+.review-checks-popover{position:absolute;right:0;top:22px;z-index:20;width:min(330px,82vw);background:#fff;border:1px solid #c3d3ee;border-radius:10px;padding:9px 11px;box-shadow:0 10px 26px rgba(24,45,82,.16)}
+.review-sub{font-size:11px;color:#455d80;margin-top:0;line-height:1.35}
+dialog{position:fixed;inset:0;margin:auto;width:min(460px,92vw);border:1px solid var(--line);border-radius:14px;color:inherit;padding:18px;box-shadow:0 16px 40px rgba(15,43,34,.18)}
+dialog.tools-dialog{position:fixed;inset:0;margin:auto;width:min(920px,calc(100vw - 32px));height:min(680px,calc(100vh - 32px));max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);padding:0;overflow:hidden;border-radius:16px;background:#fff;box-shadow:0 20px 50px rgba(12,35,28,.24)}
 dialog.tools-dialog[open]{display:flex;flex-direction:column}
-dialog.tools-dialog .tools-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);background:#f6faf7;margin:0}
+dialog.tools-dialog .tools-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);background:#f7faf8;margin:0}
 dialog.tools-dialog .tools-bar strong{font-size:14px;color:#154b3b}
 dialog.tools-dialog iframe{display:block;width:100%;flex:1;min-height:0;height:100%;border:0;margin:0}
-.template-control{margin-top:10px;padding:8px 11px;background:#f2f7f3;border-radius:10px}
-.template-control button{margin-bottom:5px}
-.template-control .ref-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
-.template-control .clear-ref{padding:3px 9px;font-size:11px;margin:0}
-dialog::backdrop{background:#102c2655}
-dialog input, dialog select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px}dialog .actions{margin-top:12px}[hidden]{display:none!important}
-@media(max-width:1100px){main{grid-template-columns:minmax(200px,.75fr) minmax(0,1.8fr)}.review{grid-column:1/-1}}
-@media(max-width:660px){main,.letters{grid-template-columns:minmax(0,1fr)}.letters>div+div{border:0;padding:0}.letters textarea{min-height:300px}h1{font-size:28px}}
-.embedded { max-width: none; padding: 0 0 10px; }
-.embedded > header { justify-content: flex-end; }
+.template-control{margin-top:7px;padding:7px 9px;background:#ffffff;border:1px solid #d5e4db;border-radius:9px}
+.template-control button{margin-bottom:3px;width:100%;background:#f4f9f6;padding:5.5px 10px}
+.tier-control{margin-top:7px;padding:7px 9px;background:#ffffff;border:1px solid #d5e4db;border-radius:9px}
+.tone-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.tier-control label{margin:0;font-size:11.5px;color:#2e4a40}
+.framework-link-btn{padding:2px 7px;font-size:10.5px;border-radius:6px;background:#eef6f1;border-color:#c6dfd1;color:#1f6b4e;font-weight:650;white-space:nowrap}
+.framework-link-btn:hover:not(:disabled){background:#dff0e6;border-color:#9dc6b0}
+dialog.framework-dialog{width:min(540px,92vw);max-height:86vh;overflow-y:auto;padding:18px 20px}
+dialog.framework-dialog h2{color:#154b3b;margin-bottom:4px}
+.framework-parts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 12px}
+.framework-part{padding:7px 9px;border-radius:8px;background:#f5f9f6;border:1px solid #d8e6dd;font-size:11.5px;line-height:1.35}
+.framework-part strong{display:block;color:#184f3a;font-size:11.5px;margin-bottom:2px}
+.framework-rules{display:grid;gap:6px;margin:8px 0 12px}
+.framework-rule{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;border-radius:8px;border:1px solid #dfe8e2;background:#fff;font-size:12px;margin:0;font-weight:500;cursor:pointer}
+.framework-rule input{width:15px;height:15px;margin-top:2px;flex-shrink:0;accent-color:#1f6b4e}
+.framework-rule small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:1px}
+.tier-control select{width:100%;padding:5.5px 8px;border:1px solid #c9dcd1;border-radius:7px;background:#f9fcfa;font-size:12px;color:var(--ink)}
+.draft-bar-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.undo-trigger{background:#fff8eb;border-color:#e4cd9e;color:#8a5812;font-size:11px;padding:3px 8px;white-space:nowrap}
+.undo-trigger:hover:not(:disabled){background:#feefd4}
+.rewrite-panel{margin-top:8px;padding:9px 10px;background:#fcfaff;border:1px solid #d8cef0;border-top:2.5px solid #6b48a8;border-radius:10px;flex:0 0 auto;display:flex;flex-direction:column;gap:6px;box-shadow:0 1px 4px rgba(84,51,137,.05)}
+.rewrite-head{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:nowrap;min-width:0}
+.rewrite-head h3{font-size:12px;color:#4f3185;margin:0;white-space:nowrap;flex-shrink:0}
+.rewrite-head-right{display:flex;align-items:center;gap:4px;min-width:0;flex-shrink:1}
+.rewrite-lang-pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:#e3ecfc;color:#2d5697;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:118px}
+.rewrite-lang-pill.vi{background:#e2f2e7;color:#1f6848}
+.rewrite-lang-pill.idle{background:#efeaf8;color:#68548c}
+.undo-trigger{background:#fff8eb;border-color:#e4cd9e;color:#8a5812;font-size:10.5px;padding:2px 6px;white-space:nowrap;flex-shrink:0}
+.rewrite-preview{padding:6px 8px;border-radius:8px;background:#ffffff;border:1px solid #e3dcf2;font-size:11.5px;line-height:1.4;height:62px;min-height:62px;max-height:62px;overflow-y:auto;overflow-wrap:anywhere;white-space:pre-wrap;color:var(--ink);scrollbar-width:thin}
+.rewrite-preview.is-empty{color:#786d8f;font-style:italic;background:#f8f5fd}
+.rewrite-chips{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.rewrite-chips button{font-size:11px;padding:5px 7px;background:#f3edfc;border-color:#d5c4f0;color:#523188;text-align:center;white-space:nowrap;border-radius:7px}
+.rewrite-chips button:hover:not(:disabled){background:#e7dcf9;border-color:#b99fe5}
+.rewrite-form{display:flex;gap:6px;align-items:stretch}
+.rewrite-form textarea{flex:1;min-width:0;height:44px;min-height:44px;max-height:44px;padding:6px 8px;border:1px solid #d6cce9;border-radius:8px;font-size:11.5px;line-height:1.38;background:#fff;resize:none;overflow-y:auto}
+.rewrite-form textarea:focus{outline:none;border-color:#6b48a8;box-shadow:0 0 0 2.5px rgba(107,72,168,.12)}
+.rewrite-form button{padding:6px 12px;font-size:11.5px;flex-shrink:0;background:#5e3e98;border-color:#5e3e98;color:#fff;border-radius:7px}
+.rewrite-form button:hover:not(:disabled){background:#4d3180;border-color:#4d3180}
+dialog::backdrop{background:rgba(16,44,38,.36);backdrop-filter:blur(2px)}
+dialog input, dialog select{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+dialog .actions{margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:740px){.review-grid{grid-template-columns:minmax(0,1fr)}.review-col-reqs{max-height:none}.principle-list{grid-template-columns:1fr}main{grid-template-columns:minmax(0,1fr)}.review,.job,.draft{grid-column:1;grid-row:auto}}
+@media(max-width:660px){.letters{grid-template-columns:minmax(0,1fr)}.letters textarea{min-height:240px;height:auto}h1{font-size:24px}}
+html:has(body.embedded){height:100%;overflow-x:hidden}
+.embedded { max-width: none; min-height: 100%; padding: 10px 12px; background: #edf4f0; border: 1px solid #d5e4db; border-radius: 15px; display: flex; flex-direction: column; }
+.embedded > main { flex: 1; min-height: 0; grid-template-rows: auto minmax(0, 1fr); }
+.embedded .job, .embedded .draft { height: 100%; }
+@media(max-width:740px){ html:has(body.embedded){height:auto} .embedded{min-height:0} .embedded > main{grid-template-rows:auto} .embedded .job, .embedded .draft{height:auto} #job{min-height:110px} .letters textarea{min-height:240px} }
+.embedded > header { display: none; }
 .embedded > header h1, .embedded .back-to-demo { display: none; }
 </style>
 </head>
@@ -61,46 +206,104 @@ dialog input, dialog select{width:100%;padding:8px;border:1px solid var(--line);
   <nav class="preview-nav" aria-label="Bản mô phỏng">
     <a class="back-to-demo" href="./">Về web mô phỏng</a>
     <a href="../mo-phong-studio-khung-thu-mau.html" target="_blank" rel="noopener">Mở bản cũ</a>
+    <button id="library">Kho mẫu thư</button>
     <button id="sent">Thư đã gửi</button>
   </nav>
 </header>
 <main>
+<section class="panel review" aria-labelledby="review-heading">
+  <div class="review-grid">
+    <div class="review-col-head">
+      <div class="review-head" id="review-head-card">
+        <div class="review-head-top"><h2 id="review-heading">AI đánh giá</h2><span id="review-verdict" class="review-state-pill">Đang chấm</span></div>
+        <div class="score"><div class="score-num"><strong id="score">86</strong><small>/100</small></div><button id="rescore">Đánh giá lại</button></div>
+        <div id="review-status" role="status" hidden>Nội dung đã đổi · bấm Đánh giá lại</div>
+        <p id="coverage"></p>
+      </div>
+    </div>
+    <section class="review-col-reqs" aria-label="Đối chiếu yêu cầu job">
+      <div class="review-sec-head"><h3>Yêu cầu từ job</h3><span id="reqs-badge" class="review-count-pill">0/0 đã nêu</span></div>
+      <div id="requirements" class="review-reqs-list"></div>
+    </section>
+    <div class="review-col-checks">
+      <section class="review-card" id="insights-card">
+        <div class="review-sec-head"><h3>Cần rà trước khi gửi</h3><span id="tier-length" class="review-count-pill blue"></span></div>
+        <ul id="review-insights" class="insight-list"></ul>
+        <div class="review-checks-foot">
+          <p id="next-summary" class="review-sub"></p>
+          <details id="next-detail"><summary>Xem CTA &amp; gợi ý</summary><div class="review-checks-popover"><p id="next-question" class="review-sub"></p><ul id="confirm-list"></ul></div></details>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
 <section class="panel job" aria-labelledby="job-heading">
   <h2 id="job-heading">Mô tả job</h2>
-  <label for="job" id="job-name">Dựng video YouTube nhiều camera</label>
-  <textarea id="job">Edit long-form YouTube videos. Sync multicam footage, clean up audio, and produce a first cut for feedback.</textarea>
-  <div class="template-control"><div class="ref-row"><button id="library">Kho mẫu thư</button><button type="button" id="clear-reference" class="clear-ref" hidden>Về tự động</button></div><p id="reference" class="muted">Tự chọn theo mô tả job</p></div>
+  <textarea id="job" aria-label="Nội dung mô tả job" placeholder="Dán mô tả công việc vào đây…">Edit long-form YouTube videos. Sync multicam footage, clean up audio, and produce a first cut for feedback.</textarea>
+  <div class="tier-control">
+    <div class="tone-head">
+      <label for="proposal-tone">Giọng văn</label>
+      <button type="button" id="open-framework" class="framework-link-btn">⚙ Khung &amp; nguyên tắc</button>
+    </div>
+    <select id="proposal-tone">
+      <option value="direct">Chuyên nghiệp, đi thẳng (Mặc định)</option>
+      <option value="friendly">Thân thiện, tự nhiên</option>
+      <option value="concise">Ngắn gọn, súc tích</option>
+    </select>
+  </div>
   <button id="generate" class="primary">Viết thư báo giá</button>
-  <p class="muted">ChatGPT qua Toolkit · chế độ xem thử</p>
+  <p id="reference" class="muted" style="margin-bottom:2px">Mẫu: Tự chọn theo mô tả job</p>
+  <section class="rewrite-panel" id="rewrite-panel" aria-label="Sửa đoạn bôi đen">
+    <div class="rewrite-head"><h3>✦ Sửa đoạn</h3><div class="rewrite-head-right"><button type="button" id="undo-rewrite" class="undo-trigger" hidden>↺ Hoàn tác</button><span id="rewrite-lang-pill" class="rewrite-lang-pill idle">Chưa chọn</span></div></div>
+    <div id="rewrite-preview" class="rewrite-preview is-empty">Bôi đen một đoạn bên Tiếng Anh hoặc Tiếng Việt để tự hiện vào đây.</div>
+    <div class="rewrite-chips">
+      <button type="button" data-rewrite-preset="short" disabled>Ngắn gọn</button>
+      <button type="button" data-rewrite-preset="natural" disabled>Tự nhiên</button>
+      <button type="button" data-rewrite-preset="specific" disabled>Sát job hơn</button>
+      <button type="button" data-rewrite-preset="concrete" disabled>Cụ thể hơn</button>
+    </div>
+    <form id="rewrite-form" class="rewrite-form">
+      <textarea id="rewrite-instruction" rows="2" placeholder="Hoặc nhập yêu cầu sửa riêng…" maxlength="200" disabled></textarea>
+      <button type="submit" id="rewrite-apply" disabled>Sửa</button>
+    </form>
+  </section>
 </section>
 <section class="panel draft" aria-labelledby="draft-heading">
-  <div class="bar"><h2 id="draft-heading">Bản soạn</h2><button id="save">Lưu bản nháp</button></div>
+  <div class="bar"><h2 id="draft-heading">Bản soạn</h2><button type="button" id="customize" class="draft-sig-btn">✎ Ký tên: <span id="sig-preview">Trang Tran</span></button></div>
   <div class="letters">
     <div><label for="en">Tiếng Anh</label><textarea id="en" lang="en" spellcheck="false"></textarea></div>
     <div><label for="vi">Tiếng Việt</label><textarea id="vi"></textarea></div>
   </div>
-  <div class="actions"><p id="notice" role="status" class="muted"></p><button type="button" id="mark-sent">Lưu vào Thư đã gửi</button><button id="copy" class="primary">Sao chép thư</button></div>
+  <div class="actions"><button type="button" id="mark-sent">Lưu vào Thư đã gửi</button><button id="copy" class="primary">Sao chép thư</button><p id="notice" role="status" class="muted"></p></div>
 </section>
-<aside class="panel review" aria-labelledby="review-heading">
-  <div class="review-head">
-    <div class="bar"><h2 id="review-heading">AI đánh giá</h2><button id="customize">Tùy chỉnh thư</button></div>
-    <div class="score"><div><strong id="score">86</strong>/100 <small>· Minh họa</small></div><button id="rescore">Đánh giá lại</button></div>
-    <p id="coverage"></p>
-  </div>
-  <p id="review-status" class="muted" role="status" hidden>Nội dung đã đổi. Cần đánh giá lại.</p>
-  <div id="requirements"></div>
-  <section class="review-card">
-    <h3>Bước tiếp theo</h3><p id="next-summary"></p>
-    <dl id="next-detail"><dt>Câu hỏi cuối thư</dt><dd id="next-question"></dd></dl>
-  </section>
-  <details class="review-card"><summary>Thông tin bạn cần xác nhận</summary><ul><li>Lịch bàn giao sau khi xem footage.</li><li>Độ dài video và nội dung mẫu từ khách.</li></ul></details>
-</aside>
 </main>
 <dialog id="custom-dialog">
   <form id="custom-form" method="dialog">
     <h2>Tùy chỉnh thư</h2>
     <label for="signature">Tên ký thư</label><input id="signature" value="Trang Tran" maxlength="80" required>
     <div class="actions"><button value="cancel" formnovalidate>Hủy</button><button class="primary" value="apply">Áp dụng</button></div>
+  </form>
+</dialog>
+<dialog id="framework-dialog" class="framework-dialog" aria-label="Khung thư và nguyên tắc viết">
+  <form id="framework-form" method="dialog">
+    <h2>Khung thư &amp; nguyên tắc viết</h2>
+    <p class="muted">AI luôn bám theo bộ khung &amp; nguyên tắc này mỗi lần viết thư báo giá.</p>
+    <div class="framework-parts">
+      <div class="framework-part"><strong>1. Opening</strong>Mở đầu đi thẳng, cá nhân hóa theo job.</div>
+      <div class="framework-part"><strong>2. Hiểu yêu cầu</strong>Nhắc 1–2 đầu việc cốt lõi khách cần.</div>
+      <div class="framework-part"><strong>3. Năng lực</strong>Kinh nghiệm &amp; quy trình xử lý sát job.</div>
+      <div class="framework-part"><strong>4. Portfolio</strong>1–2 sản phẩm cùng thể loại.</div>
+      <div class="framework-part"><strong>5. Đề nghị cụ thể</strong>Rate, thời gian bàn giao, phần mềm.</div>
+      <div class="framework-part"><strong>6. CTA kết</strong>1 câu hỏi ngắn mời khách trao đổi.</div>
+    </div>
+    <h3 style="font-size:12.5px;color:#184f3a;margin:4px 0">Nguyên tắc kiểm soát khi viết &amp; rà soát</h3>
+    <div class="framework-rules">
+      <label class="framework-rule"><input type="checkbox" id="rule-direct" checked><div>Mở đầu đi thẳng, không viết kiểu thư xin việc<small>Tránh các câu rào đón chung chung như “I saw your job posting / To whom it may concern”.</small></div></label>
+      <label class="framework-rule"><input type="checkbox" id="rule-length" checked><div>Ngắn gọn trong khoảng 60–180 từ<small>Đủ ý để khách đọc lướt trong 10–15 giây mà vẫn nắm được giá trị.</small></div></label>
+      <label class="framework-rule"><input type="checkbox" id="rule-nohype" checked><div>Không phóng đại số liệu hay hứa chắc kết quả<small>Tránh các cụm 100+, 1000+, guarantee…</small></div></label>
+      <label class="framework-rule"><input type="checkbox" id="rule-cta" checked><div>Kết thúc bằng câu hỏi mở hoặc CTA tự nhiên<small>Giúp khách dễ trả lời tiếp thay vì thúc ép chốt đơn.</small></div></label>
+    </div>
+    <div class="actions"><button class="primary" value="close">Xong &amp; áp dụng</button></div>
   </form>
 </dialog>
 <dialog id="studio-tools" class="tools-dialog" aria-label="Kho mẫu thư và thư đã gửi">
@@ -110,6 +313,13 @@ dialog input, dialog select{width:100%;padding:8px;border:1px solid var(--line);
 const byId = id => document.getElementById(id);
 const job = byId('job');
 const en = byId('en');
+let currentJobName = '';
+function deriveJobTitle() {
+  if (currentJobName) return currentJobName;
+  const firstLine = (job.value.trim().split(/\r?\n/)[0] || '').trim();
+  if (!firstLine) return 'Job nhập thủ công';
+  return firstLine.length > 56 ? firstLine.slice(0, 55) + '…' : firstLine;
+}
 const vi = byId('vi');
 const notice = message => { byId('notice').textContent = message; };
 const sample = {
@@ -118,16 +328,59 @@ const sample = {
 };
 const rules = [
   {
-    title: 'đồng bộ nhiều camera', input: /multicam|multi.camera|nhiều camera/i, match: /sync (?:the |your )?(?:multicam |multi.camera )?footage|sync (?:camera )?angles/i,
+    title: 'đồng bộ nhiều camera', input: /multicam|multi.camera|nhiều camera/i, match: /sync (?:the |your )?(?:multicam |multi.camera )?footage|sync (?:the |your )?(?:camera )?angles|multicam/i,
     en: 'I’ll sync the camera angles before assembling the first cut.',
     vi: 'Tôi sẽ đồng bộ các góc máy trước khi dựng bản đầu tiên.'
   },
   {
-    title: 'làm sạch âm thanh', input: /clean up audio|audio clean|làm sạch âm thanh/i, match: /clean up (?:the )?(?:dialogue )?audio|audio cleanup/i,
+    title: 'làm sạch âm thanh', input: /clean up audio|audio clean|noise|dialogue|âm thanh/i, match: /clean up (?:the )?(?:dialogue )?audio|audio cleanup|clean audio/i,
     en: 'I’ll clean up the dialogue audio before sharing the first cut.',
     vi: 'Tôi sẽ làm sạch âm thanh lời thoại trước khi gửi bản dựng đầu tiên.'
+  },
+  {
+    title: 'phụ đề & text (captions)', input: /caption|subtitle|subtitles|phụ đề/i, match: /caption|subtitle/i,
+    en: 'I’ll add clean, engaging captions synced closely to the pacing.',
+    vi: 'Tôi sẽ thêm phụ đề rõ ràng, bắt mắt và khớp nhịp nói.'
+  },
+  {
+    title: 'video ngắn (Reels/Shorts/TikTok)', input: /short[- ]?form|reels|tiktok|shorts/i, match: /short[- ]?form|reels|tiktok|shorts/i,
+    en: 'I focus on short-form pacing with strong hooks and smooth transitions.',
+    vi: 'Tôi tập trung vào nhịp dựng video ngắn có mở đầu thu hút và chuyển cảnh mượt.'
+  },
+  {
+    title: 'chỉnh màu / hiệu ứng (color/motion)', input: /color grad|motion graphic|after effects|premiere|davinci/i, match: /color|grading|motion|premiere|after effects|davinci/i,
+    en: 'I edit in Premiere Pro and After Effects, including clean color balancing.',
+    vi: 'Tôi dựng bằng Premiere Pro và After Effects, kèm cân chỉnh màu sắc đồng đều.'
+  },
+  {
+    title: 'luồng UX / wireframe / Figma', input: /wireframe|user flow|figma|dashboard|landing page|saas/i, match: /wireframe|user flow|figma|dashboard|landing page/i,
+    en: 'I’ll map the key user flows and wireframes before finalizing the screens in Figma.',
+    vi: 'Tôi sẽ dựng luồng người dùng và wireframe trước khi hoàn thiện giao diện trên Figma.'
   }
 ];
+const toneConfigs = {
+  direct: { label: 'Chuyên nghiệp, đi thẳng' },
+  friendly: { label: 'Thân thiện, tự nhiên' },
+  concise: { label: 'Ngắn gọn, súc tích' }
+};
+const standardTarget = { minWords: 60, maxWords: 180 };
+function getSelectedTone() {
+  return byId('proposal-tone')?.value || 'direct';
+}
+const toneDrafts = {
+  direct: {
+    en: 'Hi [Client\'s Name],\n\nI see you\'re looking for help with this project—I can handle the core deliverables cleanly while keeping the workflow clear from the first draft.\n\nIn similar projects, I focus on practical execution, clean structure, and reliable turnaround so each milestone is easy for you to review.\n\nHere are two relevant examples:\n- [Portfolio 1]\n- [Portfolio 2]\n\nTurnaround: [Time] · Rate: $[Price]\n\nCould you share any reference examples and your target timeline so we can confirm the scope?\n\nBest,\nTrang Tran',
+    vi: 'Chào [Tên khách],\n\nTôi hiểu bạn đang cần hoàn thiện dự án này — tôi có thể xử lý trọn các đầu việc chính gọn gàng và dễ duyệt ngay từ bản nháp đầu tiên.\n\nVới những dự án tương tự, tôi tập trung vào cách làm thực tế, bố cục rõ ràng và đúng tiến độ để bạn theo dõi từng mốc thuận tiện.\n\nDưới đây là 2 sản phẩm mẫu liên quan:\n- [Portfolio 1]\n- [Portfolio 2]\n\nThời gian: [Time] · Giá đề xuất: $[Price]\n\nBạn có thể gửi giúp vài mẫu tham khảo và thời hạn mong muốn để mình chốt phạm vi nhé?\n\nTrân trọng,\nTrang Tran'
+  },
+  friendly: {
+    en: 'Hi [Client\'s Name]!\n\nI really like what you\'re building here—I\'d be glad to step in and help bring this project together smoothly without making the process complicated.\n\nI\'ve worked on similar briefs before and like to share an early first draft for feedback so we lock in the exact direction you want.\n\nA couple of quick examples from my portfolio:\n- [Portfolio 1]\n- [Portfolio 2]\n\nTurnaround: [Time] · Rate: $[Price]\n\nHappy to jump on a quick sample or review your reference files—what timeline works best for you?\n\nBest,\nTrang Tran',
+    vi: 'Chào [Tên khách]!\n\nMình rất thích hướng triển khai dự án này — rất sẵn lòng đồng hành để giúp bạn hoàn thiện sản phẩm mượt mà và nhẹ nhàng nhất.\n\nỞ các job tương tự, mình thường gửi sớm bản nháp đầu để hai bên góp ý, thống nhất đúng phong cách bạn mong muốn trước khi hoàn thiện.\n\nGửi bạn xem qua 2 mẫu tương tự mình từng làm:\n- [Portfolio 1]\n- [Portfolio 2]\n\nThời gian: [Time] · Giá đề xuất: $[Price]\n\nNếu cần mình có thể làm thử đoạn mẫu hoặc xem trước file tham khảo — bạn dự kiến khi nào cần bàn giao nhỉ?\n\nTrân trọng,\nTrang Tran'
+  },
+  concise: {
+    en: 'Hi [Client\'s Name],\n\nI can handle this project cleanly and deliver a polished result matching your brief.\n\nMy process: review your requirements, send a clear first cut early for feedback, and refine until ready.\n\nRelevant samples: [Portfolio 1] · [Portfolio 2]\nTurnaround: [Time] · Rate: $[Price]\n\nFeel free to share your files and preferred deadline so we can get started.\n\nBest,\nTrang Tran',
+    vi: 'Chào [Tên khách],\n\nTôi có thể đảm nhận dự án này gọn gàng và bàn giao đúng yêu cầu bạn nêu.\n\nQuy trình làm: xem kỹ mô tả, gửi sớm bản đầu để bạn duyệt, rồi chỉnh hoàn thiện.\n\nMẫu liên quan: [Portfolio 1] · [Portfolio 2]\nThời gian: [Time] · Giá đề xuất: $[Price]\n\nBạn gửi giúp file và thời hạn mong muốn để mình bắt đầu nhé.\n\nTrân trọng,\nTrang Tran'
+  }
+};
 const textNode = (tag, text) => {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -144,55 +397,178 @@ function addBeforeClosing(field, addition, closing) {
 }
 function assess() {
   const jobSentences = sentences(job.value);
+  const draftText = en.value.trim();
   const draftSentences = sentences(en.value);
+  const words = draftText ? draftText.split(/\s+/).filter(Boolean).length : 0;
+  const toneKey = getSelectedTone();
+  const tone = toneConfigs[toneKey];
   const matched = rules.map(rule => ({
     rule,
     excerpt: jobSentences.find(line => rule.input.test(line)),
     reply: draftSentences.find(line => rule.match.test(line))
   })).filter(item => item.excerpt);
   const covered = matched.filter(item => item.reply).length;
-  byId('score').textContent = matched.length && en.value.trim() ? String(72 + Math.round(28 * covered / matched.length)) : '—';
+
+  const hasCliche = /dear hiring manager|to whom it may concern|i am writing to apply|i saw your job posting/i.test(draftText);
+  const hasHype = /\b(100\+|1000\+|guarantee(?:d)?|best in the world|always viral|100% success)\b/i.test(draftText);
+  const placeholders = draftText.match(/\[[^\]]+\]/g) || [];
+  const lengthOk = words >= standardTarget.minWords && words <= standardTarget.maxWords;
+  const ctaLine = draftSentences.filter(line => line.endsWith('?') || /discuss|get started|sample|send me|timeline|hear more/i.test(line)).at(-1);
+
+  const ruleDirect = byId('rule-direct')?.checked ?? true;
+  const ruleLength = byId('rule-length')?.checked ?? true;
+  const ruleNoHype = byId('rule-nohype')?.checked ?? true;
+  const ruleCta = byId('rule-cta')?.checked ?? true;
+  const uniquePlaceholders = [...new Set(placeholders)];
+  const hasPortfolio = /http|youtu\.be|vimeo|behance|drive\.google/i.test(draftText);
+
+  const checks = [
+    { ok: !ruleDirect || (Boolean(draftText) && !hasCliche && (matched.length === 0 || covered > 0)) },
+    { ok: !ruleLength || lengthOk },
+    { ok: !ruleNoHype || !hasHype },
+    { ok: placeholders.length === 0 },
+    { ok: !ruleCta || Boolean(ctaLine) }
+  ];
+
+  const reqRatio = matched.length ? covered / matched.length : 1;
+  const checkRatio = checks.filter(c => c.ok).length / checks.length;
+  const totalScore = draftText ? Math.round(40 + 35 * reqRatio + 25 * checkRatio) : 0;
+  const scoreEl = byId('score');
+  scoreEl.textContent = draftText ? String(totalScore) : '—';
+  const headCard = byId('review-head-card');
+  headCard.className = 'review-head' + (!draftText ? ' is-mid' : totalScore >= 80 ? '' : totalScore >= 60 ? ' is-mid' : ' is-low');
+  const verdictEl = byId('review-verdict');
+  if (!draftText) {
+    verdictEl.textContent = 'Chưa có thư';
+    verdictEl.className = 'review-state-pill warn';
+  } else if (totalScore >= 80) {
+    verdictEl.textContent = 'Đạt chuẩn gửi';
+    verdictEl.className = 'review-state-pill';
+  } else if (totalScore >= 60) {
+    verdictEl.textContent = 'Khá ổn';
+    verdictEl.className = 'review-state-pill warn';
+  } else {
+    verdictEl.textContent = 'Cần bổ sung';
+    verdictEl.className = 'review-state-pill low';
+  }
   byId('coverage').textContent = matched.length
-    ? 'Đã trả lời ' + covered + '/' + matched.length + ' yêu cầu nhận diện được trong job.'
-    : 'Chưa nhận diện yêu cầu để đối chiếu trong bản mô phỏng.';
-  byId('requirements').replaceChildren(...matched.map(({rule,excerpt,reply}) => {
-    const card = document.createElement('section');
-    card.className = 'review-card ' + (reply ? 'covered' : 'missing');
-    card.append(textNode('h3', (reply ? 'Đã có' : 'Cần bổ sung') + ' · ' + rule.title));
-    if (!reply) card.append(textNode('p','Job có yêu cầu này nhưng thư chưa trả lời.'));
-    const quotes = document.createElement('dl');
-    quotes.append(textNode('dt','Trong mô tả job'),textNode('dd',excerpt));
-    const context = reply || draftSentences.find(line => /first cut|rough cut|footage/i.test(line));
-    if (context) quotes.append(textNode('dt',reply ? 'Câu hiện tại trong thư' : 'Chỗ cần bổ sung'),textNode('dd',context));
-    card.append(quotes);
-    if (!reply) {
-      const add = textNode('button','Thêm vào hai bản thư');
-      add.onclick = () => {
-        if (byId('review-status').hidden === false) return notice('Đánh giá lại trước khi dùng đề xuất.');
-        addBeforeClosing(en, rule.en, 'Best,');
-        addBeforeClosing(vi, rule.vi, 'Trân trọng,');
-        assess();
-        byId('rescore').focus();
-        notice('Đã thêm vào hai bản thư.');
-      };
-      card.append(textNode('blockquote',rule.en),add);
-    }
-    return card;
+    ? (covered === matched.length ? 'Đã phủ hết yêu cầu từ mô tả job.' : `Còn thiếu ${matched.length - covered}/${matched.length} ý từ mô tả job.`)
+    : 'Chưa phát hiện từ khóa kỹ năng đặc thù trong job.';
+  const reqsBadge = byId('reqs-badge');
+  reqsBadge.textContent = matched.length ? `${covered}/${matched.length} đã nêu` : 'Không có ý khóa';
+  reqsBadge.className = 'review-count-pill' + (matched.length && covered < matched.length ? ' warn' : '');
+  const lenBadge = byId('tier-length');
+  lenBadge.textContent = `${words} từ · ${draftSentences.length} câu`;
+  lenBadge.className = 'review-count-pill ' + (lengthOk ? '' : 'warn');
+
+  const insights = [];
+  if (uniquePlaceholders.length) {
+    insights.push({
+      warn: true,
+      text: 'Chưa điền: ' + uniquePlaceholders.slice(0, 4).join(', ') + (uniquePlaceholders.length > 4 ? ` (+${uniquePlaceholders.length - 4})` : '')
+    });
+  } else if (draftText) {
+    insights.push({ warn: false, text: 'Đã điền sạch chỗ trống (không còn ngoặc [...]).' });
+  }
+  if (hasCliche && ruleDirect) {
+    insights.push({ warn: true, text: 'Mở đầu kiểu thư xin việc — nên cắt rào đón, nói thẳng vào đầu việc.' });
+  } else if (matched.length > 0 && covered === 0) {
+    insights.push({ warn: true, text: 'Thư chưa chạm kỹ năng chính trong job — bấm + Thêm ở cột giữa để bổ sung.' });
+  } else if (draftText) {
+    insights.push({ warn: false, text: 'Mở đầu đi thẳng, giữ giọng văn ' + tone.label.toLowerCase() + '.' });
+  }
+  if (!hasPortfolio && draftText) {
+    insights.push({ warn: true, text: 'Chưa có link portfolio thật — nhớ gắn 1–2 link cùng thể loại trước khi gửi.' });
+  } else if (hasPortfolio) {
+    insights.push({ warn: false, text: 'Đã kèm link portfolio minh chứng năng lực.' });
+  }
+  if (ruleLength && !lengthOk && draftText) {
+    insights.push({
+      warn: true,
+      text: words < standardTarget.minWords
+        ? `Thư hơi ngắn (${words} từ) — nên bổ sung chi tiết để đạt 60–180 từ.`
+        : `Thư hơi dài (${words} từ) — nên rút gọn dưới 180 từ cho khách đọc nhanh.`
+    });
+  }
+  if (ruleNoHype && hasHype) {
+    insights.push({ warn: true, text: 'Có từ phóng đại (100+, guarantee…) — nên bỏ để giữ độ tin cậy.' });
+  }
+  byId('review-insights').replaceChildren(...insights.slice(0, 3).map(item => {
+    const li = document.createElement('li');
+    if (item.warn) li.className = 'is-warn';
+    const tag = textNode('span', item.warn ? '!' : '✓');
+    tag.className = 'insight-tag ' + (item.warn ? 'warn' : 'ok');
+    li.append(tag, textNode('span', item.text));
+    return li;
   }));
-  const question = draftSentences.filter(line => line.endsWith('?')).at(-1);
-  byId('next-summary').textContent = question ? 'Khách đã có câu hỏi cụ thể để trả lời.' : 'Bản thư chưa có câu hỏi cụ thể cho khách.';
-  byId('next-question').textContent = question || '';
-  byId('next-detail').hidden = !question;
+
+  const confirmItems = [];
+  if (uniquePlaceholders.length) confirmItems.push('Điền vào các ngoặc: ' + uniquePlaceholders.join(', '));
+  confirmItems.push('Kiểm tra lại Rate / thời gian bàn giao theo khối lượng file thật.');
+  if (!hasPortfolio) confirmItems.push('Gắn 1–2 link portfolio cùng thể loại nếu job cần xem mẫu.');
+  byId('confirm-list').replaceChildren(...confirmItems.map(t => textNode('li', t)));
+
+  if (matched.length) {
+    byId('requirements').replaceChildren(...matched.map(({rule,excerpt,reply}) => {
+      const card = document.createElement('section');
+      card.className = 'review-card ' + (reply ? 'covered' : 'missing');
+      const top = document.createElement('div');
+      top.className = 'review-card-top';
+      const titleWrap = document.createElement('div');
+      titleWrap.className = 'review-req-title';
+      const dot = textNode('span', reply ? '✓' : '!');
+      dot.className = 'req-dot ' + (reply ? 'ok' : 'warn');
+      titleWrap.append(dot, textNode('span', rule.title));
+      top.append(titleWrap);
+      const actionsWrap = document.createElement('div');
+      actionsWrap.className = 'review-req-actions';
+      if (!reply) {
+        const add = textNode('button', '+ Thêm');
+        add.title = 'Chèn câu gợi ý vào thư EN & VI';
+        add.onclick = () => {
+          if (byId('review-status').hidden === false) return notice('Đánh giá lại trước khi dùng đề xuất.');
+          const closingEn = en.value.includes('\nBest regards,\n') ? 'Best regards,' : 'Best,';
+          addBeforeClosing(en, rule.en, closingEn);
+          addBeforeClosing(vi, rule.vi, 'Trân trọng,');
+          assess();
+          byId('rescore').focus();
+          notice('Đã thêm vào hai bản thư.');
+        };
+        actionsWrap.append(add);
+      }
+      top.append(actionsWrap);
+      card.append(top);
+      const det = document.createElement('details');
+      det.append(textNode('summary', reply ? 'Xem câu đối chiếu' : 'Xem trích dẫn & câu gợi ý'));
+      const quotes = document.createElement('dl');
+      quotes.append(textNode('dt','Trong mô tả job'),textNode('dd',excerpt));
+      const context = reply || draftSentences.find(line => /first cut|rough cut|footage|deliver|handle/i.test(line));
+      if (context) quotes.append(textNode('dt',reply ? 'Câu hiện tại trong thư' : 'Chỗ cần bổ sung'),textNode('dd',context));
+      det.append(quotes);
+      if (!reply) det.append(textNode('blockquote', rule.en));
+      card.append(det);
+      return card;
+    }));
+  } else {
+    const emptyCard = document.createElement('section');
+    emptyCard.className = 'review-card';
+    emptyCard.append(textNode('p', 'Chưa thấy từ khóa kỹ năng đặc thù — kiểm tra theo 4 nguyên tắc bên cạnh trước khi gửi.'));
+    byId('requirements').replaceChildren(emptyCard);
+  }
+  byId('next-summary').textContent = ctaLine ? '✓ CTA: ' + ctaLine : '! Chưa có câu hỏi kết thúc mời khách trao đổi.';
+  byId('next-question').textContent = ctaLine ? 'Câu kết đang dùng: ' + ctaLine : 'Chưa có câu hỏi / CTA cuối thư.';
   byId('review-status').hidden = true;
 }
 const SHARED_STUDIO_RECORDS_KEY = 'freelanceDesk.studioSharedRecords.v1';
 const knownTranslations = {
   10: 'Chào Sarah,\n\nTôi hiểu bạn muốn một website mang phong cách biên tập tinh tế, đặt các dự án kiến trúc làm trọng tâm. Tôi sẽ bắt đầu với thư viện dự án và mạch kể rõ ràng cho từng case study, sau đó triển khai thiết kế responsive trên Figma.\n\nMình cùng xác nhận số trang và phần nội dung bạn đã có trước khi thống nhất các mốc bàn giao nhé.\n\nTrân trọng,\nTrang',
   11: 'Chào bạn,\n\nTôi có thể hỗ trợ thiết kế landing page cho bạn. Bạn vui lòng gửi bộ nhận diện thương hiệu và nội dung để mình xác nhận phạm vi công việc nhé.\n\nTrân trọng,\nTrang',
-  12: sample.vi
+  12: sample.vi,
+  13: toneDrafts.direct.vi
 };
 let selectedRefs = [];
 let librarySelection = null;
+let manualReferenceMode = false;
 function applySignature(text, closing, name) {
   const marker = '\n' + closing + '\n';
   const alt = '\nBest regards,\n';
@@ -206,19 +582,35 @@ function applySignature(text, closing, name) {
   return value ? value + '\n\n' + closing + '\n' + name : '';
 }
 function renderReferenceState() {
-  const hasSelected = selectedRefs.length > 0;
-  byId('clear-reference').hidden = !hasSelected;
-  byId('reference').textContent = hasSelected
-    ? 'Đang tham khảo (' + selectedRefs.length + '): ' + selectedRefs.map(r => r.name).join(', ')
-    : 'Tự chọn theo mô tả job';
+  if (!manualReferenceMode || !selectedRefs.length) {
+    byId('reference').hidden = true;
+    byId('reference').textContent = '';
+    return;
+  }
+  byId('reference').hidden = false;
+  if (selectedRefs.length === 1) {
+    const name = selectedRefs[0].name || '';
+    byId('reference').textContent = 'Theo mẫu: ' + (name.length > 48 ? name.slice(0, 47) + '…' : name);
+  } else {
+    byId('reference').textContent = 'Đã chọn ' + selectedRefs.length + ' mẫu tham khảo';
+  }
 }
 function buildDraftFromSelection() {
   const sig = byId('signature').value.trim() || 'Trang Tran';
-  if (!selectedRefs.length) {
+  if (!selectedRefs.length || !manualReferenceMode) {
+    const toneKey = getSelectedTone();
+    if (toneKey === 'direct' && /multicam|multi.camera/i.test(job.value)) {
+      return {
+        en: applySignature(sample.en, 'Best,', sig),
+        vi: applySignature(sample.vi, 'Trân trọng,', sig),
+        sourceLabel: 'bản mẫu mặc định'
+      };
+    }
+    const t = toneDrafts[toneKey];
     return {
-      en: applySignature(sample.en, 'Best,', sig),
-      vi: applySignature(sample.vi, 'Trân trọng,', sig),
-      sourceLabel: 'bản mẫu mặc định'
+      en: applySignature(t.en, 'Best,', sig),
+      vi: applySignature(t.vi, 'Trân trọng,', sig),
+      sourceLabel: toneConfigs[toneKey].label
     };
   }
   const primary = selectedRefs[0];
@@ -237,36 +629,37 @@ try { saved = JSON.parse(localStorage.getItem('freelance-studio-bilingual-v1'));
 en.value = saved?.en ?? sample.en;
 vi.value = saved?.vi ?? sample.vi;
 if (typeof saved?.job === 'string') job.value = saved.job;
+if (typeof saved?.jobName === 'string') currentJobName = saved.jobName;
 if (Array.isArray(saved?.selectedRefs)) selectedRefs = saved.selectedRefs;
 if (saved?.librarySelection) librarySelection = saved.librarySelection;
+manualReferenceMode = Boolean(saved?.manualReferenceMode);
 renderReferenceState();
-for (const field of [job,en,vi]) field.oninput = () => { byId('review-status').hidden = false; };
-byId('rescore').onclick = assess;
-function generateDraft(skipConfirm = false) {
-  if (!job.value.trim()) { job.focus(); return notice('Nhập mô tả job trước khi viết thư.'); }
-  const next = buildDraftFromSelection();
-  const changedByUser = (en.value !== sample.en || vi.value !== sample.vi) && en.value !== next.en;
-  if (!skipConfirm && changedByUser && !confirm('Thay nội dung hai bản thư bằng bản soạn theo mẫu đã chọn?')) return;
-  en.value = next.en;
-  vi.value = next.vi;
-  assess();
-  notice(selectedRefs.length ? 'Đã viết thư tham khảo từ: ' + selectedRefs.map(r => r.name).join(', ') + '.' : 'Đã tạo thư mẫu.');
-}
-byId('generate').onclick = () => generateDraft(false);
-byId('clear-reference').onclick = () => {
-  selectedRefs = [];
-  librarySelection = null;
-  renderReferenceState();
-  notice('Đã chuyển về chế độ tự chọn mẫu theo mô tả job.');
-};
-byId('save').onclick = () => {
+function persistDraft() {
   try {
     localStorage.setItem('freelance-studio-bilingual-v1', JSON.stringify({
-      en: en.value, vi: vi.value, job: job.value, selectedRefs, librarySelection
+      en: en.value, vi: vi.value, job: job.value, jobName: currentJobName, selectedRefs, librarySelection, manualReferenceMode
     }));
-    notice('Đã lưu bản nháp trên trình duyệt.');
-  } catch { notice('Trình duyệt không lưu được bản nháp.'); }
-};
+  } catch {}
+}
+job.oninput = () => { currentJobName = ''; byId('review-status').hidden = false; persistDraft(); };
+byId('proposal-tone').onchange = () => { byId('review-status').hidden = false; };
+for (const field of [en,vi]) field.oninput = () => { byId('review-status').hidden = false; persistDraft(); };
+byId('rescore').onclick = assess;
+function generateDraft() {
+  if (!job.value.trim()) { job.focus(); return notice('Nhập mô tả job trước khi viết thư.'); }
+  const next = buildDraftFromSelection();
+  if (en.value !== next.en || vi.value !== next.vi) {
+    rewriteUndoStack.push({ en: en.value, vi: vi.value });
+    if (rewriteUndoStack.length > 10) rewriteUndoStack.shift();
+    undoRewriteBtn.hidden = false;
+  }
+  en.value = next.en;
+  vi.value = next.vi;
+  persistDraft();
+  assess();
+  notice(manualReferenceMode && selectedRefs.length ? 'Đã viết thư theo mẫu đã chọn.' : 'Đã tạo thư mới (bấm ↺ Hoàn tác nếu muốn quay lại).');
+}
+byId('generate').onclick = () => generateDraft();
 byId('mark-sent').onclick = () => {
   const body = en.value.trim();
   if (!body) { en.focus(); return notice('Bản thư tiếng Anh đang trống.'); }
@@ -278,7 +671,7 @@ byId('mark-sent').onclick = () => {
     if (duplicate) {
       return notice('Thư với nội dung này đã có trong kho Thư đã gửi.');
     }
-    const jobTitle = byId('job-name').textContent.trim() || 'Job nhập thủ công';
+    const jobTitle = deriveJobTitle();
     const scoreText = byId('score').textContent.trim();
     const record = {
       id: Date.now(),
@@ -313,16 +706,28 @@ function closeTools() {
   if (tools.open) tools.close();
 }
 function openTools(mode) {
+  if (window.parent !== window) {
+    window.parent.postMessage({
+      type: 'open-host-studio-tools',
+      mode,
+      job: {
+        name: deriveJobTitle(),
+        notes: job.value,
+        selection: librarySelection
+      }
+    }, location.origin === 'null' ? '*' : location.origin);
+    return;
+  }
   const frame = document.createElement('iframe');
   frame.title = mode === 'archive' ? 'Thư đã gửi' : 'Kho mẫu thư';
-  frame.src = '../mo-phong-studio-khung-thu-mau.html?v=8&embedded=' + mode;
+  frame.src = '../mo-phong-studio-khung-thu-mau.html?v=40&embedded=' + mode;
   byId('tools-bar').hidden = mode === 'library';
   byId('tools-title').textContent = mode === 'archive' ? 'Thư đã gửi' : 'Kho mẫu thư';
   frame.addEventListener('load', () => {
     if (mode === 'library') {
       frame.contentWindow.postMessage({
         type: 'proposal-job-context',
-        name: byId('job-name').textContent.trim(),
+        name: deriveJobTitle(),
         notes: job.value,
         selection: librarySelection
       }, location.origin === 'null' ? '*' : location.origin);
@@ -344,7 +749,7 @@ byId('back-to-draft').onclick = closeTools;
 byId('library').onclick = () => openTools('library');
 byId('sent').onclick = () => openTools('archive');
 window.addEventListener('message', event => {
-  if (event.source !== toolsFrame?.contentWindow) return;
+  if (event.source !== toolsFrame?.contentWindow && event.source !== window.parent) return;
   if (event.origin !== location.origin && event.origin !== 'null') return;
   if (event.data?.type === 'studio-tools-resize') {
     return;
@@ -358,15 +763,212 @@ window.addEventListener('message', event => {
     selectedRefs = names.map(name => ({name, body: ''}));
   }
   if (event.data.selection) librarySelection = event.data.selection;
+  manualReferenceMode = Boolean(event.data.fromArchive || event.data.mode === 'manual');
   renderReferenceState();
+  persistDraft();
   closeTools();
   if (event.data.write || event.data.fromArchive) {
     generateDraft(true);
-  } else if (selectedRefs.length) {
-    notice('Đã chọn mẫu tham khảo: ' + selectedRefs.map(r => r.name).join(', ') + '.');
+  } else if (manualReferenceMode && selectedRefs.length) {
+    notice('Đã chọn mẫu: ' + selectedRefs.map(r => r.name).join(', ') + '.');
   }
 });
+const undoRewriteBtn = byId('undo-rewrite');
+const rewritePanel = byId('rewrite-panel');
+const rewritePreview = byId('rewrite-preview');
+const rewriteInstruction = byId('rewrite-instruction');
+const rewriteApplyBtn = byId('rewrite-apply');
+const rewriteLangPill = byId('rewrite-lang-pill');
+const rewritePresetBtns = [...rewritePanel.querySelectorAll('[data-rewrite-preset]')];
+let activeSelection = null;
+const rewriteUndoStack = [];
+
+function setRewriteControlsEnabled(enabled) {
+  for (const btn of rewritePresetBtns) btn.disabled = !enabled;
+  rewriteInstruction.disabled = !enabled;
+  rewriteApplyBtn.disabled = !enabled;
+}
+
+function renderInlineRewrite() {
+  if (!activeSelection) {
+    rewritePreview.textContent = 'Bôi đen một đoạn bên Tiếng Anh hoặc Tiếng Việt để tự hiện vào đây.';
+    rewritePreview.title = '';
+    rewritePreview.classList.add('is-empty');
+    rewriteLangPill.textContent = 'Chưa chọn';
+    rewriteLangPill.className = 'rewrite-lang-pill idle';
+    setRewriteControlsEnabled(false);
+    return;
+  }
+  const cleanText = activeSelection.text.trim();
+  const words = cleanText.split(/\s+/).filter(Boolean).length;
+  rewritePreview.textContent = cleanText;
+  rewritePreview.title = cleanText;
+  rewritePreview.classList.remove('is-empty');
+  rewriteLangPill.textContent = (activeSelection.lang === 'en' ? 'EN' : 'VI') + ' · ' + words + ' từ';
+  rewriteLangPill.className = 'rewrite-lang-pill ' + activeSelection.lang;
+  setRewriteControlsEnabled(true);
+}
+
+function syncSelectionToolbar(event) {
+  const target = event?.currentTarget;
+  if (target !== en && target !== vi) return;
+  const start = target.selectionStart;
+  const end = target.selectionEnd;
+  const raw = target.value.slice(start, end);
+  if (end <= start || raw.trim().length < 3) {
+    if (activeSelection?.field === target) {
+      activeSelection = null;
+      renderInlineRewrite();
+    }
+    return;
+  }
+  activeSelection = { field: target, lang: target === en ? 'en' : 'vi', start, end, text: raw };
+  renderInlineRewrite();
+}
+
+for (const field of [en, vi]) {
+  for (const evt of ['mouseup', 'keyup', 'select', 'input']) {
+    field.addEventListener(evt, syncSelectionToolbar);
+  }
+}
+
+function simulateParagraphRewrite(rawText, lang, modeOrRequest) {
+  const lead = (rawText.match(/^\s*/) || [''])[0];
+  const trail = (rawText.match(/\s*$/) || [''])[0];
+  const core = rawText.trim();
+  const norm = String(modeOrRequest || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/đ/g, 'd');
+  const preset = ['short', 'natural', 'specific', 'concrete'].includes(modeOrRequest)
+    ? modeOrRequest
+    : /ngan|gon|rut|bot|suc tich|short/.test(norm) ? 'short'
+    : /tu nhien|gan gui|than thien|sao rong|natural/.test(norm) ? 'natural'
+    : /cu the|chi tiet|quy trinh|ro rang|concrete/.test(norm) ? 'concrete'
+    : /hoi|cau hoi|cta|ket|question/.test(norm) ? 'question'
+    : /sat|job|yeu cau|specific/.test(norm) ? 'specific'
+    : 'custom';
+
+  const jobFocusEn = /multicam/i.test(job.value) ? 'multicam syncing, audio cleanup, and clean pacing'
+    : /short|reel|tiktok/i.test(job.value) ? 'tight hooks, clean captions, and smooth pacing'
+    : /figma|dashboard|landing|ui/i.test(job.value) ? 'clear user flows, wireframes, and polished Figma screens'
+    : 'clean pacing, clear storytelling, and reliable delivery';
+  const jobFocusVi = /multicam|nhiều camera/i.test(job.value) ? 'đồng bộ nhiều góc máy, làm sạch âm thanh và giữ nhịp dựng mượt'
+    : /short|reel|tiktok/i.test(job.value) ? 'mở đầu thu hút, phụ đề rõ nét và nhịp dựng gọn'
+    : /figma|dashboard|landing|ui/i.test(job.value) ? 'luồng người dùng rõ ràng, wireframe và giao diện Figma hoàn chỉnh'
+    : 'nhịp dựng gọn gàng, mạch kể rõ ràng và đúng tiến độ';
+
+  let out = core;
+  if (lang === 'en') {
+    if (preset === 'short') {
+      const compact = core
+        .replace(/\b(really|very|quite|actually|just|in order to|that flows naturally between angles)\b/gi, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      const parts = compact.split(/(?<=[.!?])\s+/).filter(Boolean);
+      out = parts.length > 1 ? parts.slice(0, Math.ceil(parts.length / 2)).join(' ') : compact;
+      if (out.length >= core.length) out = 'I can handle this cleanly and deliver a tight first cut for your review.';
+    } else if (preset === 'natural') {
+      out = 'I’d be glad to help with this—we can align on the first cut early and refine from your feedback so the style feels right.';
+    } else if (preset === 'specific') {
+      out = 'Based on your brief, I’ll focus on ' + jobFocusEn + ' so the final result matches what you’re looking for.';
+    } else if (preset === 'concrete') {
+      out = 'I’ll handle this step-by-step—reviewing your raw files first, delivering a clean initial cut for feedback, and refining every detail.';
+    } else if (preset === 'question') {
+      out = 'Could you share a quick reference or your target timeline so I can confirm the best approach?';
+    } else {
+      const cleanReq = String(modeOrRequest || '').trim();
+      out = core.replace(/[.!?]+$/, '') + ' (' + cleanReq + ').';
+      if (/premiere|after effects|davinci|figma|48h|24h/i.test(cleanReq)) {
+        const mention = cleanReq.match(/premiere pro|premiere|after effects|davinci resolve|figma|48h|24h/i)?.[0] || cleanReq;
+        out = 'I’ll handle this directly using ' + mention + ' with clean pacing and quick turnaround.';
+      }
+    }
+  } else {
+    if (preset === 'short') {
+      const parts = core.split(/(?<=[.!?])\s+/).filter(Boolean);
+      out = parts.length > 1 ? parts.slice(0, Math.ceil(parts.length / 2)).join(' ') : 'Tôi có thể xử lý phần này gọn gàng và gửi sớm để bạn duyệt.';
+    } else if (preset === 'natural') {
+      out = 'Mình rất sẵn lòng hỗ trợ phần này — mình có thể gửi sớm bản đầu để hai bên thống nhất đúng phong cách bạn muốn.';
+    } else if (preset === 'specific') {
+      out = 'Bám theo mô tả job, mình sẽ tập trung vào ' + jobFocusVi + ' để bản giao đúng ý bạn nhất.';
+    } else if (preset === 'concrete') {
+      out = 'Mình sẽ xử lý từng bước rõ ràng: xem kỹ file gốc, dựng sớm bản đầu để bạn góp ý rồi tinh chỉnh hoàn thiện.';
+    } else if (preset === 'question') {
+      out = 'Bạn có thể gửi giúp mình một mẫu tham khảo và thời gian mong muốn để mình lên phương án phù hợp không?';
+    } else {
+      out = core.replace(/[.!?]+$/, '') + ' — nhấn mạnh: ' + String(modeOrRequest || '').trim() + '.';
+    }
+  }
+  return lead + out + trail;
+}
+
+function applyParagraphRewrite(modeOrRequest) {
+  if (!activeSelection) return;
+  const { field, lang, start, end, text } = activeSelection;
+  rewriteUndoStack.push({ en: en.value, vi: vi.value });
+  if (rewriteUndoStack.length > 10) rewriteUndoStack.shift();
+  const replacement = simulateParagraphRewrite(text, lang, modeOrRequest);
+  const before = field.value.slice(0, start);
+  const after = field.value.slice(end);
+  field.value = before + replacement + after;
+  undoRewriteBtn.hidden = false;
+  activeSelection = { field, lang, start, end: start + replacement.length, text: replacement };
+  renderInlineRewrite();
+  rewriteInstruction.value = '';
+  field.focus();
+  field.setSelectionRange(start, start + replacement.length);
+  persistDraft();
+  assess();
+  notice('Đã sửa đoạn bôi đen (bấm ↺ Hoàn tác nếu muốn quay lại).');
+}
+
+for (const btn of rewritePresetBtns) {
+  btn.addEventListener('mousedown', event => event.preventDefault());
+  btn.onclick = () => applyParagraphRewrite(btn.dataset.rewritePreset);
+}
+rewriteInstruction.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    setTimeout(() => byId('rewrite-form').requestSubmit(), 20);
+  }
+});
+byId('rewrite-form').onsubmit = event => {
+  event.preventDefault();
+  const req = rewriteInstruction.value.trim();
+  if (!req) { rewriteInstruction.focus(); return; }
+  applyParagraphRewrite(req);
+};
+undoRewriteBtn.onclick = () => {
+  const prev = rewriteUndoStack.pop();
+  if (!prev) return;
+  en.value = prev.en;
+  vi.value = prev.vi;
+  undoRewriteBtn.hidden = rewriteUndoStack.length === 0;
+  activeSelection = null;
+  renderInlineRewrite();
+  persistDraft();
+  assess();
+  notice('Đã hoàn tác đoạn vừa sửa.');
+};
+
 byId('customize').onclick = () => byId('custom-dialog').showModal();
+byId('custom-dialog').addEventListener('click', e => { if (e.target === byId('custom-dialog')) byId('custom-dialog').close(); });
+const frameworkRuleIds = ['rule-direct', 'rule-length', 'rule-nohype', 'rule-cta'];
+try {
+  const savedRules = JSON.parse(localStorage.getItem('freelance-studio-framework-rules.v1') || 'null');
+  if (savedRules && typeof savedRules === 'object') {
+    for (const id of frameworkRuleIds) {
+      if (typeof savedRules[id] === 'boolean' && byId(id)) byId(id).checked = savedRules[id];
+    }
+  }
+} catch {}
+byId('open-framework').onclick = () => byId('framework-dialog').showModal();
+byId('framework-dialog').addEventListener('click', e => { if (e.target === byId('framework-dialog')) byId('framework-dialog').close(); });
+byId('framework-form').onsubmit = () => {
+  const map = {};
+  for (const id of frameworkRuleIds) map[id] = Boolean(byId(id)?.checked);
+  try { localStorage.setItem('freelance-studio-framework-rules.v1', JSON.stringify(map)); } catch {}
+  assess();
+  notice('Đã cập nhật khung & nguyên tắc viết thư.');
+};
 byId('custom-form').onsubmit = event => {
   if (event.submitter.value !== 'apply') return;
   const name = byId('signature').value.trim();
@@ -377,6 +979,7 @@ byId('custom-form').onsubmit = event => {
     if (index < 0) field.value += '\n\n' + closing + '\n' + name;
     else field.value = field.value.slice(0,index + marker.length) + name;
   }
+  if (byId('sig-preview')) byId('sig-preview').textContent = name;
   assess();
   notice('Đã cập nhật tên ký thư.');
 };
@@ -388,20 +991,36 @@ if (window.frameElement) {
   const fit = () => {
     cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(() => {
-      frame.style.height = Math.ceil(document.body.getBoundingClientRect().height) + 'px';
+      if (window.innerWidth <= 740) {
+        frame.style.height = Math.ceil(document.body.getBoundingClientRect().height) + 'px';
+      } else {
+        const parentH = window.parent?.innerHeight || 768;
+        const targetH = Math.max(580, parentH - 96);
+        frame.style.height = targetH + 'px';
+        const overflow = Math.ceil(document.documentElement.scrollHeight - targetH);
+        if (overflow > 4) frame.style.height = (targetH + overflow) + 'px';
+      }
     });
   };
   new ResizeObserver(fit).observe(document.body);
+  window.addEventListener('resize', fit);
   fit();
   window.addEventListener('message', event => {
-    if (event.source !== window.parent || event.origin !== location.origin ||
-        event.data?.type !== 'freelance-preview-job') return;
+    if (event.source !== window.parent) return;
+    if (event.origin !== location.origin && event.origin !== 'null') return;
+    if (event.data?.type === 'open-studio-library') {
+      openTools('library');
+      return;
+    }
+    if (event.data?.type === 'open-studio-archive') {
+      openTools('archive');
+      return;
+    }
+    if (event.data?.type !== 'freelance-preview-job') return;
     const incoming = event.data.job;
     if (typeof incoming?.notes !== 'string') return;
     job.value = incoming.notes;
-    if (typeof incoming.name === 'string' && incoming.name.trim()) {
-      byId('job-name').textContent = incoming.name;
-    }
+    currentJobName = (typeof incoming.name === 'string' && incoming.name.trim()) ? incoming.name.trim() : '';
     assess();
   });
 }
