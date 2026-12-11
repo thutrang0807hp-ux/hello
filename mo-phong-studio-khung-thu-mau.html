@@ -323,13 +323,36 @@ html[data-theme=dark] .client-summary:hover{background:#24312a}html[data-theme=d
 function demoRecordClientEvents(c,old,payload){const now=new Date().toISOString();if(!old.kind)c.clientCreatedAt=c.clientCreatedAt||now;const starts=c.clientGroup==='talk'&&c.clientStage==='discussing'&&(old.clientGroup!=='talk'||old.clientStage!=='discussing'),won=c.clientGroup==='active'&&!['active','archive'].includes(old.clientGroup);if(!c.clientTalkAt){if(payload.lastReplyDate&&c.clientGroup!=='archive')c.clientTalkAt=payload.lastReplyDate+'T00:00:00+07:00';else if(starts||won)c.clientTalkAt=now;}if(won&&!c.clientContractAt)c.clientContractAt=now;}
 window.CLIENT_DEMO=true;
 const SHARED_STUDIO_RECORDS_KEY='freelanceDesk.studioSharedRecords.v1';
+const SHARED_STUDIO_DELETED_KEY='freelanceDesk.studioSharedDeleted.v1';
+function getDeletedStudioIds(){
+  try{
+    const arr=JSON.parse(localStorage.getItem(SHARED_STUDIO_DELETED_KEY)||'[]');
+    return new Set(Array.isArray(arr)?arr.map(String):[]);
+  }catch{return new Set();}
+}
+function removeDeletedStudioIds(ids){
+  try{
+    const set=getDeletedStudioIds();
+    ids.forEach(id=>set.delete(String(id)));
+    localStorage.setItem(SHARED_STUDIO_DELETED_KEY,JSON.stringify([...set]));
+  }catch{}
+}
+function addDeletedStudioId(id){
+  try{
+    const set=getDeletedStudioIds();
+    set.add(String(id));
+    localStorage.setItem(SHARED_STUDIO_DELETED_KEY,JSON.stringify([...set]));
+  }catch{}
+}
 function loadSharedStudioRecords(base){
   try{
+    const deleted=getDeletedStudioIds();
     const saved=JSON.parse(localStorage.getItem(SHARED_STUDIO_RECORDS_KEY)||'null');
-    if(!Array.isArray(saved))return base;
-    const map=new Map(base.map(r=>[r.id,r]));
-    for(const item of saved){
-      if(item&&['template','sentproposal'].includes(item.kind)&&item.id!=null)map.set(item.id,item);
+    const map=new Map(base.filter(r=>!deleted.has(String(r.id))).map(r=>[r.id,r]));
+    if(Array.isArray(saved)){
+      for(const item of saved){
+        if(item&&['template','sentproposal'].includes(item.kind)&&item.id!=null&&!deleted.has(String(item.id)))map.set(item.id,item);
+      }
     }
     return [...map.values()].sort((a,b)=>{
       const ta=Date.parse(a.sentAt||'')||0, tb=Date.parse(b.sentAt||'')||0;
@@ -354,7 +377,8 @@ window.fetch = async (url, options = {}) => {
  else if(path==='/api/settings') {demoProfile=payload; result={ok:true};}
  else if(path==='/api/records' && method==='GET') {demoRecords=loadSharedStudioRecords(demoRecords);for(const c of demoRecords){if(c.kind!=='client'||c.clientGroup!=='talk'||c.clientStage!=='new'||!/^\d{4}-\d{2}-\d{2}$/.test(c.clientInquiryDate||''))continue;const now=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());if((Date.parse(now)-Date.parse(c.clientInquiryDate))/86400000>=14&&(!c.lastReplyDate||c.lastReplyDate<c.clientInquiryDate))Object.assign(c,{clientGroup:'archive',clientStage:'closed-no-contract',status:'Đã hoàn thành',clientHadContract:'no',clientArchivedDate:now,clientLostReason:'silent',clientArchiveReason:'Khách mới chưa phản hồi sau 14 ngày từ tin hỏi.'});}result=demoRecords;}
  else if(path==='/api/records') {const id=payload.id || Math.max(0,...demoRecords.map(r=>r.id))+1; const old=demoRecords.find(r=>r.id===id)||{}; const saved=old.kind==='sentproposal'?{...old,interaction:payload.interaction||old.interaction,interactionAt:payload.interaction?new Date().toISOString():old.interactionAt,outcome:payload.outcome||old.outcome,outcomeNotes:payload.outcomeNotes||'',contractValue:payload.contractValue||''}:{...old,...payload,id};if(saved.kind==='client')demoRecordClientEvents(saved,old,payload);demoRecords=demoRecords.filter(r=>r.id!==id);demoRecords.unshift(saved);if(['template','sentproposal'].includes(saved.kind))saveSharedStudioRecords(demoRecords);result=saved;}
- else if(path.startsWith('/api/records/')&&method==='DELETE') {demoRecords=demoRecords.filter(r=>r.id!==Number(path.split('/').pop()));saveSharedStudioRecords(demoRecords);result={ok:true};}
+ else if(path.startsWith('/api/records/')&&method==='DELETE') {const delId=Number(path.split('/').pop());addDeletedStudioId(delId);demoRecords=demoRecords.filter(r=>r.id!==delId);saveSharedStudioRecords(demoRecords);result={ok:true};}
+ else if(path==='/api/records/restore'&&method==='POST') {const items=Array.isArray(payload.items)?payload.items:[];removeDeletedStudioIds(items.map(i=>i.id));const existing=new Set(demoRecords.map(r=>r.id));for(const item of items){if(item&&!existing.has(item.id))demoRecords.unshift(item);}saveSharedStudioRecords(demoRecords);result={ok:true,restored:items.length};}
  else if(path==='/api/projects/contract'){const p=demoRecords.find(r=>r.id===payload.id);p.won=payload.won;p.wonAt=p.won?(p.wonAt||new Date().toISOString()):null;for(const r of demoRecords)if(r.kind==='sentproposal'&&r.jobId===p.jobId)r.outcome=p.won?'won':'pending';result={ok:true};}
  else if(path==='/api/jobs/proposal-sent'){const j=demoRecords.find(r=>r.id===payload.id);j.proposalSent=payload.sent;j.proposalSentAt=payload.sent?(j.proposalSentAt||new Date().toISOString()):null;if(payload.sent)demoTrack(j);result={ok:true,proposalSent:j.proposalSent,proposalSentAt:j.proposalSentAt};}
  else if(path==='/api/jobs/interest'){const j=demoRecords.find(r=>r.id===payload.id);j.interested=payload.interested;j.interestExpiresAt=j.interested?new Date(Date.now()+7*86400000).toISOString():null;result={ok:true};}
@@ -1253,7 +1277,7 @@ const Studio = (() => {
   const icons = {job:'▤',template:'▧',outline:'☰',draft:'✎',review:'✦',final:'↗'};
   const previewSuggestions = {feedback:'Làm rõ vòng gửi bản dựng và nhận góp ý', question:'Hỏi khách về độ dài video mong muốn'};
   const outcomes = {pending:'Đang chờ kết quả',won:'Có hợp đồng',lost:'Không có hợp đồng',no_reply:'Không phản hồi'};
-  let state = null, saveTask = null, archiveFilter = 'all', archiveSearch = '', connecting = null, inspectorOpen=false, undoGraph=null;
+  let state = null, saveTask = null, archiveFilter = 'all', archiveSearch = '', archiveLimit = 20, archiveCleanupOpen = false, archiveCleanupScope = 'lost_no_reply', archiveConfirmDeleteId = null, archiveStatusMsg = '', archiveUndoItems = [], connecting = null, inspectorOpen=false, undoGraph=null;
   const clone = value => structuredClone(value);
   const get = id => state.nodes.find(n => n.id === id);
   const outlineKey='freelanceDesk.studioPreview.outline';
@@ -1678,15 +1702,22 @@ const Studio = (() => {
       if (Array.isArray(sel.pinned)) node.libraryPinned = sel.pinned;
     }
     if(!node.libraryMode){node.libraryMode=true;dirty();draw();}
-    let dialog=$('#templateLibraryDialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='templateLibraryDialog';dialog.className='template-library-dialog';document.body.append(dialog);}dialog.setAttribute('aria-label','Kho mẫu tham khảo');let query='',source='all',limit=30;
-    function paint(){const refs=TemplateLibrary.entries(records),target=state.edges.filter(e=>e.from===node.id).map(e=>get(e.to)).find(n=>n?.type==='draft'||n?.type==='final'),up=target?ancestors(target.id).filter(n=>n.type==='job'):[],selection=TemplateLibrary.choose(records,[node],up.map(n=>n.title+' '+n.content).join(' ')),manual=node.librarySelectionMode==='manual',picked=new Set(node.librarySelected||[]),available=refs.filter(r=>manual?picked.has(r.id):!(node.libraryExcluded||[]).includes(r.id)),excluded=new Set(node.libraryExcluded||[]),pinned=new Set(node.libraryPinned||[]),filtered=refs.filter(r=>(source==='all'||source==='won'&&r.outcome==='won'||r.source===source)&&(r.name+' '+r.body).toLowerCase().includes(query.toLowerCase()));
-    dialog.innerHTML=`<div class=library-dialog-head><div><span class=eyebrow>MỘT KHO · NHIỀU THƯ THAM KHẢO</span><h2>Kho mẫu tham khảo <small>${refs.length}</small></h2><p>Lưu nhiều mẫu; mỗi lần viết chỉ lấy một nhóm liên quan với job.</p></div><button id=closeTemplateLibrary aria-label="Đóng kho mẫu">×</button></div><div class=library-mode-tabs role=group aria-label="Cách chọn mẫu"><button data-library-mode=auto aria-pressed="${!manual}">AI tự chắt lọc</button><button data-library-mode=manual aria-pressed="${manual}">Tôi chọn mẫu</button></div><div class=library-dialog-grid><section><div class=library-search><input id=librarySearch aria-label="Tìm mẫu thư" placeholder="Tìm tên hoặc nội dung mẫu…" value="${esc(query)}"><select id=librarySource aria-label="Nguồn mẫu">${[['all','Tất cả nguồn'],['sentproposal','Thư đã gửi'],['template','Mẫu lưu riêng'],['won','Từng có hợp đồng']].map(([id,label])=>`<option value=${id} ${id===source?'selected':''}>${label}</option>`).join('')}</select></div><div class=library-list>${filtered.slice(0,limit).map(r=>`<article class="library-letter ${(manual?!picked.has(r.id):excluded.has(r.id))?'excluded':''}"><div><h3>${esc(r.name)}</h3><span>${r.source==='sentproposal'?'Thư đã gửi':'Mẫu lưu riêng'}${r.outcome==='won'?' · Có hợp đồng':''}</span></div><div class=library-letter-actions><label><input type=checkbox data-library-use="${r.id}" ${(manual?picked.has(r.id):!excluded.has(r.id))?'checked':''}>${manual?'Chọn':'Cho đọc'}</label><button data-library-pin="${r.id}" aria-pressed="${pinned.has(r.id)}">${pinned.has(r.id)?'★ Đã ghim':'☆ Ghim'}</button></div><details><summary>Xem nội dung</summary><p>${esc(r.body)}</p></details></article>`).join('')||'<p class=library-empty>Chưa có mẫu phù hợp. Thêm mẫu ngoài hoặc lưu thư đã gửi vào kho.</p>'}</div>${filtered.length>limit?'<button id=moreLibraryLetters>Xem thêm mẫu</button>':''}<details class=library-add-form><summary>+ Thêm mẫu từ bên ngoài</summary><label>Tên mẫu<input id=externalTemplateName maxlength=1000></label><label>Nội dung thư<textarea id=externalTemplateBody></textarea></label><button id=saveExternalTemplate class=primary>Lưu vào kho</button><p id=externalTemplateError role=status></p></details></section><div class=library-selection role=complementary><span class=eyebrow>JOB → CHẮT LỌC → THƯ NHÁP</span><h3>${manual?'Bạn chọn '+available.length+' thư':'AI sẽ đọc '+available.length+' thư trong kho'}</h3><p>${manual?'AI chỉ đọc những thư bạn tích chọn, tổng hợp điểm phù hợp từ nhiều mẫu rồi viết.':'AI đọc các thư được cho phép theo từng nhóm, tổng hợp điểm phù hợp với job rồi viết thư mới.'}</p><strong class=library-mode-job>${esc(up[0]?.title||'Chưa nối thông tin job')}</strong>${manual?available.slice(0,20).map(r=>`<article><strong>${esc(r.name)}</strong></article>`).join(''): '<ol><li>Đối chiếu mô tả công việc.</li><li>Chắt lọc cách mở đầu, giải pháp và câu hỏi kết thúc.</li><li>Viết nháp bằng thông tin thật của bạn.</li></ol>'}<small>${manual?'Không bắt buộc chọn đúng 3–4 mẫu.':'Không chỉ chọn một thư và không dừng ở 8 mẫu. Kho lớn được xử lý theo nhiều nhóm.'}</small><button id=libraryWriteDraft class=primary>Chắt lọc & viết nháp</button><p id=libraryWriteError role=status></p></div></div>`;
-    dialog.querySelectorAll('[data-library-mode]').forEach(button=>button.onclick=()=>{node.librarySelectionMode=button.dataset.libraryMode;node.libraryMode=true;dirty();paint();draw();if(typeof window.__applyIncomingJobContext==='function')window.__applyIncomingJobContext();});
-    $('#libraryWriteDraft').onclick=()=>{if(manual&&!available.length){$('#libraryWriteError').textContent='Tích chọn ít nhất một mẫu.';return;}if(!target){$('#libraryWriteError').textContent='Nối kho mẫu vào node viết nháp trước.';return;}dialog.close();state.selected=target.id;setInspector(true);draw();inspect();runAI(target);};
-    $('#closeTemplateLibrary').onclick=()=>{dialog.close();draw();inspect();};$('#librarySearch').oninput=e=>{query=e.target.value;const cursor=e.target.selectionStart;paint();$('#librarySearch').focus();$('#librarySearch').setSelectionRange(cursor,cursor);};$('#librarySource').onchange=e=>{source=e.target.value;paint();};if($('#moreLibraryLetters'))$('#moreLibraryLetters').onclick=()=>{limit+=30;paint();};
-    dialog.querySelectorAll('[data-library-use]').forEach(input=>input.onchange=()=>{if(manual){const ids=new Set(node.librarySelected||[]);if(input.checked)ids.add(input.dataset.libraryUse);else ids.delete(input.dataset.libraryUse);node.librarySelected=[...ids];}else{const ids=new Set(node.libraryExcluded||[]);if(input.checked)ids.delete(input.dataset.libraryUse);else ids.add(input.dataset.libraryUse);node.libraryExcluded=[...ids];if(!input.checked)node.libraryPinned=(node.libraryPinned||[]).filter(id=>id!==input.dataset.libraryUse);}node.libraryMode=true;dirty();paint();draw();});
+    let dialog=$('#templateLibraryDialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='templateLibraryDialog';dialog.className='template-library-dialog';document.body.append(dialog);}dialog.setAttribute('aria-label','Kho mẫu tham khảo');let query='',source='curated',limit=30,addingNew=false;
+    function paint(){const refs=TemplateLibrary.entries(records),curatedCount=refs.filter(r=>r.source==='template'||r.outcome==='won').length,target=state.edges.filter(e=>e.from===node.id).map(e=>get(e.to)).find(n=>n?.type==='draft'||n?.type==='final'),up=target?ancestors(target.id).filter(n=>n.type==='job'):[],picked=new Set(node.librarySelected||[]),manual=picked.size>0,available=manual?refs.filter(r=>picked.has(r.id)):refs.filter(r=>(r.source==='template'||r.outcome==='won')&&!(node.libraryExcluded||[]).includes(r.id)),pinned=new Set(node.libraryPinned||[]),filtered=refs.filter(r=>(source==='curated'?(r.source==='template'||r.outcome==='won'):source==='all'||source==='won'&&r.outcome==='won'||r.source===source)&&(r.name+' '+r.body).toLowerCase().includes(query.toLowerCase()));
+    node.librarySelectionMode=manual?'manual':'auto';
+    dialog.innerHTML=`<div class=library-dialog-head><div><span class=eyebrow>KHO MẪU · TINH GỌN THEO MẪU TỦ</span><h2>Kho mẫu tham khảo <small>${filtered.length}</small></h2><p>Mặc định chỉ hiện <strong>Mẫu riêng & Thư có hợp đồng</strong> để kho luôn gọn · Không tích = AI tự chọn.</p></div><button id=closeTemplateLibrary aria-label="Đóng kho mẫu">×</button></div><div class=library-dialog-grid><section><div class=library-search><input id=librarySearch aria-label="Tìm mẫu thư" placeholder="Tìm tên hoặc nội dung mẫu…" value="${esc(query)}"><select id=librarySource aria-label="Nguồn mẫu">${[['curated','Mẫu chuẩn & Có hợp đồng'],['all','Tất cả nguồn ('+refs.length+')'],['template','Chỉ mẫu lưu riêng'],['won','Chỉ thư có hợp đồng'],['sentproposal','Tất cả thư đã gửi']].map(([id,label])=>`<option value=${id} ${id===source?'selected':''}>${label}</option>`).join('')}</select><button type=button id=toggleAddTemplate class=library-add-btn>${addingNew?'Đóng':'+ Thêm mẫu'}</button></div>${addingNew?`<div class=library-add-card><label>Tên mẫu<input id=externalTemplateName maxlength=1000 placeholder="Ví dụ: Mẫu mở đầu Video YouTube"></label><label>Nội dung thư<textarea id=externalTemplateBody placeholder="Dán nội dung mẫu tiếng Anh vào đây…"></textarea></label><div class=library-add-actions><p id=externalTemplateError role=status></p><button type=button id=cancelExternalTemplate>Hủy</button><button id=saveExternalTemplate class=primary>Lưu vào kho</button></div></div>`:''}<div class=library-list>${filtered.slice(0,limit).map(r=>`<article class="library-letter ${picked.has(r.id)?'is-picked':''}"><div class=library-letter-top><div class=library-letter-info><h3>${esc(r.name)}</h3><div class=library-tags><span class="lib-tag ${r.source==='sentproposal'?'sent':'custom'}">${r.source==='sentproposal'?'Thư đã gửi':'Mẫu lưu riêng'}</span>${r.outcome==='won'?'<span class="lib-tag won">✓ Có hợp đồng</span>':''}</div></div><div class=library-letter-actions><label class=lib-check-pill><input type=checkbox data-library-use="${r.id}" ${picked.has(r.id)?'checked':''}>Chọn</label><button type=button data-library-pin="${r.id}" aria-pressed="${pinned.has(r.id)}" title="Ghim ưu tiên">${pinned.has(r.id)?'★ Ghim':'☆ Ghim'}</button><button type=button class=lib-delete-btn data-library-delete="${r.sourceId}" data-library-source="${r.source}" title="Xóa mẫu này">Xóa</button></div></div><details><summary>Xem nội dung</summary><p>${esc(r.body)}</p></details></article>`).join('')||'<p class=library-empty>Chưa có mẫu phù hợp. Bấm "+ Thêm mẫu" ở trên hoặc đổi bộ lọc sang "Tất cả nguồn".</p>'}</div>${filtered.length>limit?'<button id=moreLibraryLetters>Xem thêm mẫu</button>':''}</section><div class=library-selection role=complementary><span class=eyebrow>ÁP DỤNG CHO JOB HIỆN TẠI</span><h3>${manual?'Đang chọn '+available.length+' mẫu':'AI tự chọn từ '+curatedCount+' mẫu chuẩn'}</h3><p>${manual?'Bản nháp sẽ bám sát các mẫu bạn vừa tích chọn.':(curatedCount?'Tự lọc từ mẫu lưu riêng & thư có hợp đồng, không bị loãng bởi thư cũ.':'Hãy thêm ít nhất một mẫu ở bên trái.')}</p><div class=library-job-box><span>Job đang soạn</span><strong class=library-mode-job>${esc(up[0]?.title||'Chưa có mô tả job')}</strong></div>${manual?`<div class=library-picked-list>${available.slice(0,8).map(r=>`<div class=library-picked-item>✓ ${esc(r.name)}</div>`).join('')}${available.length>8?`<small>+ ${available.length-8} mẫu khác</small>`:''}</div>`: '<ol class=library-steps><li>Đối chiếu kỹ năng & yêu cầu trong mô tả job.</li><li>Chắt lọc cách mở đầu, dẫn chứng và CTA tự nhiên.</li><li>Đưa thẳng vào khung soạn Song ngữ.</li></ol>'}<div class=library-selection-foot>${manual?'<button type=button id=clearPickedTemplates class=library-clear-btn>Bỏ chọn hết (về tự động)</button>':''}<button id=libraryWriteDraft class=primary>Áp dụng & viết thư</button><p id=libraryWriteError role=status></p></div></div></div>`;
+    if($('#clearPickedTemplates'))$('#clearPickedTemplates').onclick=()=>{node.librarySelected=[];node.librarySelectionMode='auto';dirty();paint();draw();};
+    if($('#toggleAddTemplate'))$('#toggleAddTemplate').onclick=()=>{addingNew=!addingNew;paint();};
+    if($('#cancelExternalTemplate'))$('#cancelExternalTemplate').onclick=()=>{addingNew=false;paint();};
+    $('#libraryWriteDraft').onclick=()=>{if(!target){$('#libraryWriteError').textContent='Nối kho mẫu vào node viết nháp trước.';return;}dialog.close();state.selected=target.id;setInspector(true);draw();inspect();runAI(target);};
+    $('#closeTemplateLibrary').onclick=()=>{dialog.close();if(legacyStudioMode!=='library'){draw();inspect();}};
+    $('#librarySearch').oninput=e=>{query=e.target.value;const cursor=e.target.selectionStart;paint();$('#librarySearch').focus();$('#librarySearch').setSelectionRange(cursor,cursor);};
+    $('#librarySource').onchange=e=>{source=e.target.value;paint();};
+    if($('#moreLibraryLetters'))$('#moreLibraryLetters').onclick=()=>{limit+=30;paint();};
+    dialog.querySelectorAll('[data-library-use]').forEach(input=>input.onchange=()=>{const ids=new Set(node.librarySelected||[]);if(input.checked)ids.add(input.dataset.libraryUse);else ids.delete(input.dataset.libraryUse);node.librarySelected=[...ids];node.librarySelectionMode=ids.size?'manual':'auto';node.libraryMode=true;dirty();paint();draw();});
     dialog.querySelectorAll('[data-library-pin]').forEach(button=>button.onclick=()=>{const values=new Set(node.libraryPinned||[]),id=button.dataset.libraryPin;if(values.has(id))values.delete(id);else values.add(id);node.libraryPinned=[...values];node.libraryExcluded=(node.libraryExcluded||[]).filter(v=>v!==id);node.libraryMode=true;dirty();paint();draw();});
-    $('#saveExternalTemplate').onclick=async()=>{const name=$('#externalTemplateName').value.trim(),body=$('#externalTemplateBody').value.trim();if(!name||!body){$('#externalTemplateError').textContent='Nhập tên mẫu và nội dung thư.';return;}const button=$('#saveExternalTemplate');button.disabled=true;try{await post('/api/records',{kind:'template',name,body});await refresh();node.libraryMode=true;dirty();paint();draw();}catch(error){$('#externalTemplateError').textContent=error.message;button.disabled=false;}};
+    dialog.querySelectorAll('[data-library-delete]').forEach(button=>button.onclick=async()=>{const recId=Number(button.dataset.libraryDelete),srcType=button.dataset.librarySource;const msg=srcType==='sentproposal'?'Xóa thư đã gửi này khỏi kho mẫu (và khỏi mục Thư đã gửi)?':'Xóa mẫu lưu riêng này khỏi kho?';if(!confirm(msg))return;button.disabled=true;try{await api('/api/records/'+recId,{method:'DELETE'});const fullId=(srcType==='template'?'t-':'s-')+recId;node.librarySelected=(node.librarySelected||[]).filter(id=>id!==fullId);node.libraryPinned=(node.libraryPinned||[]).filter(id=>id!==fullId);await refresh();dirty();paint();if(legacyStudioMode!=='library')draw();}catch(error){$('#libraryWriteError').textContent=error.message;button.disabled=false;}});
+    if($('#saveExternalTemplate'))$('#saveExternalTemplate').onclick=async()=>{const name=$('#externalTemplateName').value.trim(),body=$('#externalTemplateBody').value.trim();if(!name||!body){$('#externalTemplateError').textContent='Nhập tên mẫu và nội dung thư.';return;}const button=$('#saveExternalTemplate');button.disabled=true;try{await post('/api/records',{kind:'template',name,body});addingNew=false;await refresh();node.libraryMode=true;dirty();paint();if(legacyStudioMode!=='library')draw();}catch(error){$('#externalTemplateError').textContent=error.message;button.disabled=false;}};
     }paint();if(legacyStudioMode==='library')dialog.show();else dialog.showModal();
     if (legacyStudioMode === 'library') {
       let submitted = false;
@@ -1702,11 +1733,13 @@ const Studio = (() => {
             .sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)) || a.name.localeCompare(b.name))
             .map(r => ({...r, reason: pinned.has(r.id) ? 'Bạn ghim ưu tiên' : 'Bạn đã chọn'}));
         }
+        const curatedRecords = records.filter(r => r.kind !== 'sentproposal' || r.outcome === 'won');
         const jobText = state.nodes.filter(n => n.type === 'job').map(n => (n.title || '') + ' ' + (n.content || '')).join(' ');
-        const chosen = TemplateLibrary.choose(records, [node], jobText).selected;
+        const chosen = TemplateLibrary.choose(curatedRecords.length ? curatedRecords : records, [node], jobText).selected;
         if (chosen.length) return chosen;
         const excluded = new Set(node.libraryExcluded || []);
-        return refs.filter(r => !excluded.has(r.id)).slice(0, 3).map(r => ({...r, reason: 'Mẫu gợi ý trong kho'}));
+        const curatedRefs = refs.filter(r => r.source === 'template' || r.outcome === 'won');
+        return (curatedRefs.length ? curatedRefs : refs).filter(r => !excluded.has(r.id)).slice(0, 3).map(r => ({...r, reason: 'Mẫu gợi ý trong kho'}));
       };
       const submit = write => {
         if (submitted) return;
@@ -1886,11 +1919,80 @@ const Studio = (() => {
   }
   function renderArchive() {
     const sent=records.filter(r=>r.kind==='sentproposal'),won=sent.filter(r=>r.outcome==='won').length,closed=sent.filter(r=>['won','lost'].includes(r.outcome)).length;
+    const nowMs=Date.now(), oldPendingMs=14*86400000;
+    const scopeTargets = scope => {
+      if(scope==='lost_no_reply')return sent.filter(r=>['lost','no_reply'].includes(r.outcome));
+      if(scope==='old_pending')return sent.filter(r=>(!r.outcome||r.outcome==='pending')&&(nowMs-(Date.parse(r.sentAt||'')||nowMs))>=oldPendingMs);
+      if(scope==='keep_won')return sent.filter(r=>r.outcome!=='won');
+      return [];
+    };
+    const lostTargets=scopeTargets('lost_no_reply'), oldPendingTargets=scopeTargets('old_pending'), keepWonTargets=scopeTargets('keep_won');
+    const selectedTargets=scopeTargets(archiveCleanupScope);
+    const estimateKb=items=>Math.max(items.length?1:0,Math.ceil(items.reduce((sum,r)=>sum+new Blob([JSON.stringify(r)]).size,0)/1024));
+    const totalKb=estimateKb(sent), selectedKb=estimateKb(selectedTargets);
+    const recommendedCount=lostTargets.length+oldPendingTargets.length;
     const filtered=sent.filter(r=>(archiveFilter==='all'||r.outcome===archiveFilter)&&JSON.stringify(r).toLowerCase().includes(archiveSearch.toLowerCase()));
-    $('#content').innerHTML=`<div class="sent-archive-heading"><div><span class="studio-kicker">PROPOSAL STUDIO / KHO THƯ</span><h2>Thư đã gửi</h2></div></div><div class="archive-stats"><div><span>Thư đã gửi</span><strong>${sent.length}</strong></div><div><span>Có hợp đồng</span><strong>${won}</strong></div><div><span>Đang chờ</span><strong>${sent.filter(r=>r.outcome==='pending').length}</strong></div><div><span>Thắng / kết quả đã chốt</span><strong>${closed?Math.round(won/closed*100)+'%':'—'}</strong><small>Chỉ tính có / không có hợp đồng</small></div></div><div class="archive-toolbar"><div>${[['all','Tất cả'],...Object.entries(outcomes)].map(([k,v])=>`<button data-outcome-filter="${k}" class="${archiveFilter===k?'active':''}">${v}</button>`).join('')}</div><input id="archiveSearch" placeholder="Tìm thư, job hoặc ghi chú…" value="${esc(archiveSearch)}"></div><div class="archive-list">${filtered.length?filtered.map(r=>`<article class="archive-card archive-result-${esc(r.outcome||'pending')}"><div class="archive-card-head"><div><span class="archive-date">${esc(new Date(r.sentAt).toLocaleDateString('vi-VN'))}</span><h3>${esc(r.name)}</h3><span class="badge outcome-${r.outcome}">${outcomes[r.outcome]||outcomes.pending}</span>${r.reviewAtSend?`<span class="badge">Điểm lúc gửi: ${r.reviewAtSend.score}/100</span>`:''}</div><button data-open-sent="${r.id}">Xem thư & kết quả</button></div><p>${esc(r.body.slice(0,230))}${r.body.length>230?'…':''}</p><div class="archive-card-bottom"><span>${esc(r.jobName||'Job nhập thủ công')}</span><button data-template-from-sent="${r.id}">+ Dùng làm node mẫu</button></div></article>`).join(''):'<div class="empty"><h2>Kho lưu từng lời chào hàng của bạn.</h2><p>Ở node Thư cuối, chọn “Tôi đã gửi” để lưu một bản nguyên văn và theo dõi kết quả.</p></div>'}</div>`;
-    document.querySelectorAll('[data-outcome-filter]').forEach(b=>b.onclick=()=>{archiveFilter=b.dataset.outcomeFilter;renderArchive();});
-    $('#archiveSearch').oninput=e=>{const pos=e.target.selectionStart;archiveSearch=e.target.value;renderArchive();$('#archiveSearch').focus();$('#archiveSearch').setSelectionRange(pos,pos);};
+    const visible=filtered.slice(0,archiveLimit);
+    const cleanupBarHtml=archiveCleanupOpen?`<section class="archive-cleanup-panel" aria-label="Dọn nhẹ kho thư đã gửi">
+      <div class="archive-cleanup-head">
+        <div><strong>Dọn nhẹ kho thư đã gửi</strong><span>Chọn nhóm thư cũ muốn xóa để giữ kho gọn (tổng hiện tại: ${sent.length} thư · ~${totalKb} KB).</span></div>
+        <button type="button" id="closeArchiveCleanup">Đóng</button>
+      </div>
+      <div class="archive-cleanup-scopes" role="radiogroup" aria-label="Phạm vi dọn thư">
+        <button type="button" data-cleanup-scope="lost_no_reply" class="${archiveCleanupScope==='lost_no_reply'?'active':''}">Không có hợp đồng & Không phản hồi <b>${lostTargets.length}</b></button>
+        <button type="button" data-cleanup-scope="old_pending" class="${archiveCleanupScope==='old_pending'?'active':''}">Đang chờ quá 14 ngày <b>${oldPendingTargets.length}</b></button>
+        <button type="button" data-cleanup-scope="keep_won" class="${archiveCleanupScope==='keep_won'?'active':''}">Chỉ giữ lại thư Có hợp đồng <b>${keepWonTargets.length}</b></button>
+      </div>
+      <div class="archive-cleanup-foot">
+        <span>${selectedTargets.length?`Sẽ dọn <strong>${selectedTargets.length}</strong> thư (~${selectedKb} KB) · Giữ lại <strong>${sent.length-selectedTargets.length}</strong> thư.`:'Không có thư nào thuộc nhóm đang chọn.'}</span>
+        <div>
+          <button type="button" id="cancelArchiveCleanup">Hủy</button>
+          <button type="button" id="confirmArchiveCleanup" class="cleanup-danger-btn" ${selectedTargets.length?'':'disabled'}>Xác nhận dọn ${selectedTargets.length} thư</button>
+        </div>
+      </div>
+    </section>`:'';
+    const statusBannerHtml=archiveStatusMsg?`<div class="archive-cleanup-banner" role="status"><span>${esc(archiveStatusMsg)}</span>${archiveUndoItems.length?`<button type="button" id="undoArchiveCleanup">↺ Hoàn tác (${archiveUndoItems.length})</button>`:''}</div>`:'';
+    $('#content').innerHTML=`<div class="sent-archive-heading"><div class="sent-archive-title"><span class="studio-kicker">PROPOSAL STUDIO / KHO THƯ</span><h2>Thư đã gửi</h2></div><div class="sent-archive-actions"><span class="archive-size-pill">Lưu trữ: ${sent.length} thư · ~${totalKb} KB</span><button type="button" id="toggleArchiveCleanup" class="cleanup-toggle-btn ${archiveCleanupOpen?'active':''}">🧹 Dọn thư${recommendedCount?` (${recommendedCount})`:''}</button></div></div>${cleanupBarHtml}${statusBannerHtml}<div class="archive-stats"><div><span>Thư đã gửi</span><strong>${sent.length}</strong></div><div><span>Có hợp đồng</span><strong>${won}</strong></div><div><span>Đang chờ</span><strong>${sent.filter(r=>r.outcome==='pending').length}</strong></div><div><span>Thắng / kết quả đã chốt</span><strong>${closed?Math.round(won/closed*100)+'%':'—'}</strong><small>Chỉ tính có / không có hợp đồng</small></div></div><div class="archive-toolbar"><div>${[['all','Tất cả'],...Object.entries(outcomes)].map(([k,v])=>`<button data-outcome-filter="${k}" class="${archiveFilter===k?'active':''}">${v}</button>`).join('')}</div><input id="archiveSearch" placeholder="Tìm thư, job hoặc ghi chú…" value="${esc(archiveSearch)}"></div><div class="archive-list">${visible.length?visible.map(r=>{const confirming=archiveConfirmDeleteId===r.id;return `<article class="archive-card archive-result-${esc(r.outcome||'pending')}"><div class="archive-card-head"><div><span class="archive-date">${esc(new Date(r.sentAt).toLocaleDateString('vi-VN'))}</span><h3>${esc(r.name)}</h3><span class="badge outcome-${r.outcome}">${outcomes[r.outcome]||outcomes.pending}</span>${r.reviewAtSend?`<span class="badge">Điểm lúc gửi: ${r.reviewAtSend.score}/100</span>`:''}</div><div style="display:flex;gap:6px;flex-shrink:0"><button data-open-sent="${r.id}">Xem thư & kết quả</button>${confirming?`<button type="button" data-delete-sent-confirm="${r.id}" class="sent-delete-confirm">Xác nhận xóa</button><button type="button" data-delete-sent-cancel="${r.id}">Hủy</button>`:`<button type="button" data-delete-sent="${r.id}" class="sent-delete-btn">Xóa</button>`}</div></div><p>${esc(r.body.slice(0,230))}${r.body.length>230?'…':''}</p><div class="archive-card-bottom"><span>${esc(r.jobName||'Job nhập thủ công')}</span><button data-template-from-sent="${r.id}">+ Dùng làm node mẫu</button></div></article>`;}).join('')+(filtered.length>archiveLimit?`<button type="button" id="moreArchiveSent" style="width:100%;margin-top:6px">Xem thêm (còn ${filtered.length-archiveLimit} thư)</button>`:''):'<div class="empty"><h2>Kho lưu từng lời chào hàng của bạn.</h2><p>Ở node Thư cuối, chọn “Tôi đã gửi” để lưu một bản nguyên văn và theo dõi kết quả.</p></div>'}</div>`;
+    document.querySelectorAll('[data-outcome-filter]').forEach(b=>b.onclick=()=>{archiveFilter=b.dataset.outcomeFilter;archiveLimit=20;archiveConfirmDeleteId=null;renderArchive();});
+    $('#archiveSearch').oninput=e=>{const pos=e.target.selectionStart;archiveSearch=e.target.value;archiveLimit=20;renderArchive();$('#archiveSearch').focus();$('#archiveSearch').setSelectionRange(pos,pos);};
+    if($('#moreArchiveSent'))$('#moreArchiveSent').onclick=()=>{archiveLimit+=20;renderArchive();};
+    if($('#toggleArchiveCleanup'))$('#toggleArchiveCleanup').onclick=()=>{archiveCleanupOpen=!archiveCleanupOpen;archiveConfirmDeleteId=null;renderArchive();};
+    if($('#closeArchiveCleanup'))$('#closeArchiveCleanup').onclick=()=>{archiveCleanupOpen=false;renderArchive();};
+    if($('#cancelArchiveCleanup'))$('#cancelArchiveCleanup').onclick=()=>{archiveCleanupOpen=false;renderArchive();};
+    document.querySelectorAll('[data-cleanup-scope]').forEach(b=>b.onclick=()=>{archiveCleanupScope=b.dataset.cleanupScope;renderArchive();});
+    if($('#confirmArchiveCleanup'))$('#confirmArchiveCleanup').onclick=async()=>{
+      const targets=scopeTargets(archiveCleanupScope);
+      if(!targets.length)return;
+      $('#confirmArchiveCleanup').disabled=true;
+      const snapshot=structuredClone(targets);
+      for(const item of targets){await api('/api/records/'+item.id,{method:'DELETE'});}
+      archiveUndoItems=snapshot;
+      archiveCleanupOpen=false;
+      archiveConfirmDeleteId=null;
+      archiveStatusMsg=`Đã dọn ${snapshot.length} thư khỏi kho.`;
+      await refresh();renderArchive();notice(archiveStatusMsg);
+    };
+    if($('#undoArchiveCleanup'))$('#undoArchiveCleanup').onclick=async()=>{
+      const items=structuredClone(archiveUndoItems);
+      if(!items.length)return;
+      $('#undoArchiveCleanup').disabled=true;
+      await post('/api/records/restore',{items});
+      archiveUndoItems=[];
+      archiveStatusMsg=`Đã khôi phục ${items.length} thư vừa dọn.`;
+      await refresh();renderArchive();notice(archiveStatusMsg);
+    };
     document.querySelectorAll('[data-open-sent]').forEach(b=>b.onclick=()=>openSent(records.find(r=>r.id===Number(b.dataset.openSent))));
+    document.querySelectorAll('[data-delete-sent]').forEach(b=>b.onclick=()=>{archiveConfirmDeleteId=Number(b.dataset.deleteSent);renderArchive();});
+    document.querySelectorAll('[data-delete-sent-cancel]').forEach(b=>b.onclick=()=>{archiveConfirmDeleteId=null;renderArchive();});
+    document.querySelectorAll('[data-delete-sent-confirm]').forEach(b=>b.onclick=async()=>{
+      const id=Number(b.dataset.deleteSentConfirm), item=records.find(r=>r.id===id);
+      b.disabled=true;
+      archiveUndoItems=item?[structuredClone(item)]:[];
+      archiveConfirmDeleteId=null;
+      await api('/api/records/'+id,{method:'DELETE'});
+      archiveStatusMsg=`Đã xóa “${item?.name||'thư đã gửi'}”.`;
+      await refresh();renderArchive();notice(archiveStatusMsg);
+    });
     document.querySelectorAll('[data-template-from-sent]').forEach(b=>b.onclick=()=>useSent(records.find(r=>r.id===Number(b.dataset.templateFromSent))));
   }
   function useSent(record) {
@@ -1990,6 +2092,7 @@ const demoToday=Clients.day(),demoNow=new Date().toISOString();
 demoRecords=loadSharedStudioRecords([
   ...structuredClone(DEMO.records).filter(r=>['template','sentproposal'].includes(r.kind)),
   {id:12,kind:'template',name:'Dựng video YouTube · Mẫu mở đầu gọn',body:studioPreviewExamples.initial.en,sourceOutcome:'won'},
+  {id:13,kind:'template',name:'Khung thư chuẩn · Mọi job (Đủ ý & gọn)',body:'Hi [Client\'s Name],\n\nI see you\'re looking for help with this project—I can handle the core deliverables cleanly while keeping the workflow clear from the first draft.\n\nIn similar projects, I focus on practical execution, clean structure, and reliable turnaround so each milestone is easy for you to review.\n\nHere are two relevant examples:\n- [Portfolio 1]\n- [Portfolio 2]\n\nTurnaround: [Time] · Rate: $[Price]\n\nCould you share any reference examples and your target timeline so we can confirm the scope?\n\nBest,\nTrang Tran',sourceOutcome:'won'},
   {id:1,kind:'client',name:'John L.',clientGroup:'active',clientStage:'working',lastReplyDate:demoToday,nextAction:'Dựng hai video theo footage khách vừa gửi.',upworkMailUnread:true,mailNextAction:'Dựng hai video từ footage khách gửi; chuẩn bị bản nháp để gửi khách vào thứ Sáu.',nextActionSource:'mail-ai',mailTaskSignature:'john-task',mailActionMessageId:'john-new',mailActionStatus:{state:'completed',decision:'update',signature:'john-task'}},
   {id:2,kind:'client',name:'Maya R.',clientGroup:'talk',clientStage:'discussing',lastReplyDate:demoToday,nextAction:'Xác nhận phạm vi và ngân sách.'}
 ]);
@@ -2145,22 +2248,105 @@ if (legacyStudioMode === 'archive' || legacyStudioMode === 'library') {
   }
   openEmbeddedTools();
 } else openStudioPreview();</script><style>
-body.embedded-studio-tools { scrollbar-width:thin; scrollbar-color:#b8ccc0 transparent; }
+html:has(body.embedded-studio-tools), body.embedded-studio-tools { height:100%!important; margin:0!important; overflow:hidden!important; }
 body.embedded-studio-tools > :is(aside, #mobileMenu, #sidebarBackdrop) { display:none!important }
-body.embedded-studio-tools > main { margin:0; width:100%; max-width:none; padding:12px 14px }
+body.embedded-studio-tools > main { margin:0; width:100%; height:100%!important; max-width:none; padding:12px 14px; display:flex!important; flex-direction:column!important; overflow:hidden!important; }
 body.embedded-studio-tools main > :not(#content) { display:none!important }
-body.embedded-library { background:#fff!important; overflow-y:auto!important; }
+body.embedded-archive #content { flex:1 1 auto!important; min-height:0!important; display:flex!important; flex-direction:column!important; overflow:hidden!important; gap:10px!important; }
+body.embedded-archive .sent-archive-heading, body.embedded-archive .archive-stats, body.embedded-archive .archive-toolbar { flex-shrink:0!important; }
+.sent-archive-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+.sent-archive-actions { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-left:auto; }
+.archive-size-pill { font-size:11.5px; color:#526b60; background:#eef4f0; border:1px solid #d2e0d7; padding:5px 10px; border-radius:999px; font-weight:600; }
+.cleanup-toggle-btn { font-size:12px!important; padding:6px 12px!important; border-radius:8px!important; background:#fff6f5!important; border-color:#ebc4c0!important; color:#9c3535!important; font-weight:650!important; }
+.cleanup-toggle-btn.active, .cleanup-toggle-btn:hover { background:#ffe8e5!important; border-color:#d88a83!important; }
+.archive-cleanup-panel { background:#fffaf9; border:1px solid #ecc6c1; border-top:3px solid #c24b3f; border-radius:11px; padding:12px 14px; display:grid; gap:10px; flex-shrink:0; }
+.archive-cleanup-head { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+.archive-cleanup-head strong { display:block; font-size:13px; color:#8c2a21; margin-bottom:2px; }
+.archive-cleanup-head span { font-size:11.5px; color:#6b5856; }
+.archive-cleanup-head button { padding:4px 9px; font-size:11px; border-radius:7px; }
+.archive-cleanup-scopes { display:flex; flex-wrap:wrap; gap:6px; }
+.archive-cleanup-scopes button { font-size:11.5px; padding:6px 10px; border-radius:8px; background:#fff; border:1px solid #e2ccc9; color:#5c3f3d; display:inline-flex; align-items:center; gap:6px; }
+.archive-cleanup-scopes button b { font-size:10.5px; background:#f3e6e4; color:#8e3028; padding:1px 6px; border-radius:999px; }
+.archive-cleanup-scopes button.active { background:#9c3535; border-color:#9c3535; color:#fff; }
+.archive-cleanup-scopes button.active b { background:#ffffff30; color:#fff; }
+.archive-cleanup-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; border-top:1px dashed #eed2ce; padding-top:9px; font-size:12px; color:#5e4947; }
+.archive-cleanup-foot > div { display:flex; gap:6px; }
+.archive-cleanup-foot button { font-size:11.5px; padding:6px 11px; border-radius:8px; }
+.cleanup-danger-btn { background:#b93c32!important; border-color:#b93c32!important; color:#fff!important; font-weight:650!important; }
+.cleanup-danger-btn:disabled { opacity:.45; cursor:not-allowed; }
+.archive-cleanup-banner { display:flex; align-items:center; justify-content:space-between; gap:10px; background:#eaf6ef; border:1px solid #b9dec6; border-radius:9px; padding:8px 12px; font-size:12px; color:#1c5f3f; flex-shrink:0; }
+.archive-cleanup-banner button { font-size:11.5px; padding:4px 10px; border-radius:7px; background:#fff; border-color:#9ecfb0; color:#185538; font-weight:650; }
+.sent-delete-btn { color:#a43434!important; border-color:#efc6c2!important; background:#fff3f2!important; }
+.sent-delete-confirm { color:#fff!important; border-color:#b93c32!important; background:#b93c32!important; font-weight:650!important; }
+body.embedded-archive .sent-archive-title { display:none!important; }
+body.embedded-archive .sent-archive-actions { width:100%; justify-content:space-between; margin-left:0; }
+body.embedded-archive .archive-stats { margin-bottom:0!important; gap:8px!important; }
+body.embedded-archive .archive-stats>div { padding:10px 13px!important; border-radius:10px!important; }
+body.embedded-archive .archive-stats strong { font-size:21px!important; margin-top:4px!important; }
+body.embedded-archive .archive-stats small { display:none!important; }
+body.embedded-archive .archive-toolbar { margin-bottom:0!important; gap:8px!important; }
+body.embedded-archive .archive-list { flex:1 1 auto!important; min-height:0!important; overflow-y:auto!important; scrollbar-width:thin!important; padding-right:6px!important; align-content:start!important; }
+body.embedded-archive .archive-card { padding:14px 16px!important; }
+body.embedded-archive .archive-card>p { margin:10px 0!important; }
+body.embedded-library { background:#fff!important; }
 body.embedded-library > main { display:none!important }
-body.embedded-library #templateLibraryDialog[open] { position:static!important; display:block!important; width:100%!important; max-width:none!important; max-height:none!important; margin:0!important; overflow:visible!important; border:0!important; border-radius:0!important; box-shadow:none!important; background:#fff!important; }
-body.embedded-library #templateLibraryDialog .library-dialog-head { padding:12px 18px!important; }
-body.embedded-library #templateLibraryDialog .library-mode-tabs { padding:8px 18px 0!important; }
-body.embedded-library #templateLibraryDialog .library-dialog-grid { grid-template-columns:minmax(0,1.25fr) minmax(240px,.85fr)!important; gap:14px!important; padding:12px 18px 16px!important; max-height:none!important; overflow:visible!important; align-items:start!important; }
-body.embedded-library #templateLibraryDialog .library-list { max-height:none!important; overflow:visible!important; }
-body.embedded-library #templateLibraryDialog .library-selection { position:sticky; top:12px; }
+body.embedded-library #templateLibraryDialog[open] { position:static!important; display:flex!important; flex-direction:column!important; width:100%!important; height:100vh!important; max-width:none!important; max-height:100vh!important; margin:0!important; padding:0!important; overflow:hidden!important; border:0!important; border-radius:0!important; box-shadow:none!important; background:#fff!important; font-family:Inter,"Segoe UI",system-ui,sans-serif!important; }
+body.embedded-library #templateLibraryDialog .library-dialog-head { flex-shrink:0!important; padding:14px 18px 12px!important; background:#eef6f1!important; border-bottom:1px solid #d5e4db!important; }
+body.embedded-library #templateLibraryDialog .library-dialog-head .eyebrow { color:#2c6b50!important; font-size:10px!important; letter-spacing:1.3px!important; }
+body.embedded-library #templateLibraryDialog .library-dialog-head h2 { color:#154b3b!important; font-size:20px!important; margin:4px 0!important; display:flex!important; align-items:center!important; gap:8px!important; }
+body.embedded-library #templateLibraryDialog .library-dialog-head h2 small { background:#1f6b4e!important; color:#fff!important; border-radius:999px!important; padding:2px 8px!important; font-size:12px!important; }
+body.embedded-library #templateLibraryDialog .library-dialog-head p { color:#4d695d!important; font-size:12px!important; }
+body.embedded-library #templateLibraryDialog #closeTemplateLibrary { background:#fff!important; border:1px solid #c7dad0!important; color:#184e39!important; border-radius:9px!important; width:34px!important; height:34px!important; display:grid!important; place-items:center!important; padding:0!important; font-size:18px!important; }
+body.embedded-library #templateLibraryDialog #closeTemplateLibrary:hover { background:#e2efe7!important; }
+body.embedded-library #templateLibraryDialog .library-dialog-grid { flex:1 1 auto!important; min-height:0!important; display:grid!important; grid-template-columns:minmax(0,1.38fr) minmax(245px,.82fr)!important; gap:14px!important; margin-top:0!important; padding:14px 18px 16px!important; overflow:hidden!important; align-items:stretch!important; background:#f8fbf9!important; }
+body.embedded-library #templateLibraryDialog .library-dialog-grid > section { display:flex!important; flex-direction:column!important; min-height:0!important; overflow:hidden!important; }
+body.embedded-library #templateLibraryDialog .library-search { flex-shrink:0!important; margin-bottom:10px!important; gap:8px!important; align-items:center!important; }
+body.embedded-library #templateLibraryDialog .library-search input { border-radius:9px!important; border-color:#cddcd3!important; padding:8px 11px!important; font-size:12.5px!important; }
+body.embedded-library #templateLibraryDialog .library-search select { border-radius:9px!important; border-color:#cddcd3!important; padding:8px 10px!important; font-size:12px!important; width:145px!important; }
+body.embedded-library #templateLibraryDialog .library-add-btn { flex-shrink:0!important; padding:8px 12px!important; border-radius:9px!important; background:#1f6b4e!important; border-color:#1f6b4e!important; color:#fff!important; font-size:12px!important; font-weight:600!important; white-space:nowrap!important; }
+body.embedded-library #templateLibraryDialog .library-add-btn:hover { background:#17553d!important; }
+body.embedded-library #templateLibraryDialog .library-add-card { flex-shrink:0!important; background:#fff!important; border:1px solid #c9dfd2!important; border-top:3px solid #247452!important; border-radius:11px!important; padding:11px 13px!important; margin-bottom:10px!important; display:grid!important; gap:8px!important; }
+body.embedded-library #templateLibraryDialog .library-add-card label { margin:0!important; font-size:11.5px!important; color:#2b4a3e!important; }
+body.embedded-library #templateLibraryDialog .library-add-card input, body.embedded-library #templateLibraryDialog .library-add-card textarea { margin-top:4px!important; padding:7px 9px!important; font-size:12px!important; border-radius:8px!important; }
+body.embedded-library #templateLibraryDialog .library-add-card textarea { min-height:76px!important; max-height:110px!important; }
+body.embedded-library #templateLibraryDialog .library-add-actions { display:flex!important; align-items:center!important; justify-content:flex-end!important; gap:7px!important; }
+body.embedded-library #templateLibraryDialog .library-add-actions p { margin:0 auto 0 0!important; font-size:11.5px!important; color:#a33434!important; }
+body.embedded-library #templateLibraryDialog .library-list { flex:1 1 auto!important; min-height:0!important; max-height:none!important; overflow-y:auto!important; scrollbar-width:thin!important; scrollbar-color:#b8ccc0 transparent!important; padding-right:6px!important; align-content:start!important; gap:8px!important; }
+body.embedded-library #templateLibraryDialog .library-letter { display:flex!important; flex-direction:column!important; gap:7px!important; padding:11px 13px!important; border-radius:11px!important; border:1px solid #d9e5de!important; background:#fff!important; transition:border-color .15s,background .15s!important; }
+body.embedded-library #templateLibraryDialog .library-letter.is-picked { background:#f1f9f4!important; border-color:#8ac2a5!important; }
+body.embedded-library #templateLibraryDialog .library-letter-top { display:flex!important; align-items:flex-start!important; justify-content:space-between!important; gap:10px!important; }
+body.embedded-library #templateLibraryDialog .library-letter-info { min-width:0!important; flex:1!important; }
+body.embedded-library #templateLibraryDialog .library-letter h3 { margin:0 0 4px!important; font-size:13px!important; color:#183d30!important; line-height:1.35!important; }
+body.embedded-library #templateLibraryDialog .library-tags { display:flex!important; flex-wrap:wrap!important; gap:5px!important; }
+body.embedded-library #templateLibraryDialog .lib-tag { font-size:10.5px!important; font-weight:600!important; padding:2px 7px!important; border-radius:999px!important; }
+body.embedded-library #templateLibraryDialog .lib-tag.sent { background:#e7effc!important; color:#2b5596!important; }
+body.embedded-library #templateLibraryDialog .lib-tag.custom { background:#ebf3ee!important; color:#255f45!important; }
+body.embedded-library #templateLibraryDialog .lib-tag.won { background:#dff3e6!important; color:#1a673f!important; }
+body.embedded-library #templateLibraryDialog .library-letter-actions { display:flex!important; align-items:center!important; gap:5px!important; flex-shrink:0!important; }
+body.embedded-library #templateLibraryDialog .lib-check-pill { margin:0!important; padding:4px 8px!important; border:1px solid #cfe0d6!important; border-radius:7px!important; background:#f7fbf8!important; font-size:11px!important; font-weight:600!important; color:#1d4e3b!important; cursor:pointer!important; display:inline-flex!important; align-items:center!important; gap:4px!important; }
+body.embedded-library #templateLibraryDialog .library-letter-actions button { padding:4px 8px!important; border-radius:7px!important; font-size:11px!important; font-weight:600!important; margin:0!important; }
+body.embedded-library #templateLibraryDialog .lib-delete-btn { background:#fff3f2!important; border-color:#efc6c2!important; color:#a43434!important; }
+body.embedded-library #templateLibraryDialog .lib-delete-btn:hover:not(:disabled) { background:#ffe2df!important; border-color:#d88a83!important; }
+body.embedded-library #templateLibraryDialog .library-letter details { border-top:1px dashed #e6eee9!important; padding-top:6px!important; font-size:11.5px!important; color:#4f685d!important; }
+body.embedded-library #templateLibraryDialog .library-letter details p { margin:6px 0 0!important; color:#2d453b!important; line-height:1.5!important; }
+body.embedded-library #templateLibraryDialog .library-selection { align-self:stretch!important; position:static!important; max-height:100%!important; overflow-y:auto!important; scrollbar-width:thin!important; background:#ffffff!important; border:1px solid #d2e3d8!important; border-top:3.5px solid #247452!important; border-radius:12px!important; padding:14px!important; display:flex!important; flex-direction:column!important; gap:8px!important; }
+body.embedded-library #templateLibraryDialog .library-selection .eyebrow { color:#2b6b50!important; font-size:9.5px!important; letter-spacing:1.1px!important; }
+body.embedded-library #templateLibraryDialog .library-selection h3 { color:#154b3b!important; font-size:16px!important; margin:0!important; }
+body.embedded-library #templateLibraryDialog .library-selection > p { color:#526b60!important; font-size:12px!important; line-height:1.45!important; margin:0!important; }
+body.embedded-library #templateLibraryDialog .library-job-box { padding:8px 10px!important; border-radius:9px!important; background:#f2f8f4!important; border:1px solid #d7e7dd!important; }
+body.embedded-library #templateLibraryDialog .library-job-box span { display:block!important; font-size:10px!important; font-weight:700!important; color:#4b6a5d!important; text-transform:uppercase!important; margin-bottom:2px!important; }
+body.embedded-library #templateLibraryDialog .library-job-box strong { font-size:12.5px!important; color:#183e31!important; line-height:1.35!important; }
+body.embedded-library #templateLibraryDialog .library-picked-list { display:grid!important; gap:5px!important; }
+body.embedded-library #templateLibraryDialog .library-picked-item { padding:6px 8px!important; border-radius:7px!important; background:#eef7f1!important; border:1px solid #cce3d5!important; font-size:11.5px!important; font-weight:600!important; color:#1a523c!important; }
+body.embedded-library #templateLibraryDialog .library-steps { margin:2px 0!important; padding-left:18px!important; color:#455e53!important; font-size:11.5px!important; line-height:1.55!important; }
+body.embedded-library #templateLibraryDialog .library-selection-foot { margin-top:auto!important; display:grid!important; gap:7px!important; padding-top:8px!important; }
+body.embedded-library #templateLibraryDialog .library-clear-btn { background:#f5f9f6!important; border-color:#c9dcd1!important; color:#2b5744!important; font-size:11.5px!important; padding:7px 10px!important; border-radius:8px!important; }
+body.embedded-library #templateLibraryDialog #libraryWriteDraft { width:100%!important; background:#1f6b4e!important; border-color:#1f6b4e!important; color:#fff!important; padding:10px 14px!important; border-radius:9px!important; font-size:13px!important; font-weight:650!important; }
+body.embedded-library #templateLibraryDialog #libraryWriteDraft:hover { background:#17553d!important; }
 body.embedded-library #templateLibraryDialog::backdrop { display:none!important }
 body.embedded-archive #editor[open] { max-height:calc(100vh - 24px); overflow:auto; }
 body.embedded-archive #editor .sent-body { height:150px!important; min-height:90px!important; }
-@media(max-width:680px){ body.embedded-library #templateLibraryDialog .library-dialog-grid { grid-template-columns:1fr!important; } body.embedded-library #templateLibraryDialog .library-selection { position:static; } }
+@media(max-width:680px){ body.embedded-library #templateLibraryDialog .library-dialog-grid { grid-template-columns:1fr!important; overflow-y:auto!important; } body.embedded-library #templateLibraryDialog .library-dialog-grid > section { overflow:visible!important; } body.embedded-library #templateLibraryDialog .library-list { overflow-y:visible!important; } }
 </style><style>.canvas-viewport{background-color:#dceee5!important;background-image:radial-gradient(#a2bfb0 1px,transparent 1px)!important}.studio-minimap{background:#cce2d5!important;border-color:#91b7a1!important;color:#315e49}.studio-minimap span{color:#315e49!important}#connections .flow-edge{stroke:#648f79}.flow-node{box-shadow:0 3px 10px #315c4612}</style><style>
 #nodeInspector .studio-quick-chat{display:grid;gap:9px;margin:12px 0;padding:11px;border:1px solid var(--line,#cbded2);border-radius:9px}
 #nodeInspector .studio-quick-chat h3,#nodeInspector .studio-chat-request{margin:0}
