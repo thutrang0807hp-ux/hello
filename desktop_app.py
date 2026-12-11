@@ -9,6 +9,7 @@ import webbrowser
 from pathlib import Path
 
 TITLE = 'Freelance Desk'
+ICON_PATH = Path(__file__).resolve().parent / 'public' / 'desktop.ico'
 
 
 class DesktopController:
@@ -105,7 +106,11 @@ def main():
         stage = 'Nạp thư viện desktop'
         import webview
         import pystray
-        from PIL import Image, ImageDraw
+        from PIL import Image
+        set_app_id = ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID
+        set_app_id.argtypes = [ctypes.c_wchar_p]
+        set_app_id.restype = ctypes.c_long
+        set_app_id('FreelanceDesk.Desktop')
         stage = 'Khởi động dịch vụ local'
         item = start(open_browser=False)
         window = webview.create_window(TITLE, f"http://127.0.0.1:{item['port']}/?desktop=1",
@@ -113,13 +118,15 @@ def main():
                                        min_size=(760, 560), text_select=True)
         controller = DesktopController(window, stop, ready=False)
         def shown():controller.ready=True
+        def apply_window_icon():
+            # WinForms supplies the native window before this event and runs it on the UI thread.
+            from System.Drawing import Icon
+            window.native.Icon = Icon(str(ICON_PATH))
+        window.events.before_show += apply_window_icon
         window.events.shown += shown
         window.events.closing += controller.closing
-        image = Image.new('RGBA', (64, 64), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(image)
-        draw.rounded_rectangle((5, 5, 59, 59), radius=14, fill='#246b51')
-        draw.line((22, 46, 22, 19, 43, 19), fill='white', width=6)
-        draw.line((22, 31, 39, 31), fill='white', width=6)
+        with Image.open(ICON_PATH) as source:
+            image = source.ico.getimage((64, 64)).convert('RGBA')
         tray = pystray.Icon('freelance-desk', image, TITLE,
                             menu=pystray.Menu(pystray.MenuItem('Mở ứng dụng', controller.show, default=True),
                                               pystray.MenuItem('Thoát hoàn toàn', controller.quit)))
