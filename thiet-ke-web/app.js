@@ -587,7 +587,7 @@ const Sidebar=(()=>{
  const rail=$('#appSidebar'),mobile=$('#mobileMenu'),backdrop=$('#sidebarBackdrop');
  const narrow=()=>matchMedia('(max-width:600px)').matches;
  let held=false,hovered=false,keyboardNav=false;
- function paint(){const open=held||hovered||(!narrow()&&keyboardNav&&rail.contains(document.activeElement));rail.classList.toggle('is-expanded',open);rail.inert=narrow()&&!open;document.body.classList.toggle('mobile-nav-open',narrow()&&open);mobile.setAttribute('aria-expanded',String(open));backdrop.hidden=!(narrow()&&open);}
+ function paint(){const studioPinned=['proposal','archive'].includes(view)&&matchMedia('(min-width:1200px)').matches;const open=studioPinned||held||hovered||(!narrow()&&keyboardNav&&rail.contains(document.activeElement));rail.classList.toggle('is-expanded',open);rail.inert=narrow()&&!open;document.body.classList.toggle('mobile-nav-open',narrow()&&open);mobile.setAttribute('aria-expanded',String(open));backdrop.hidden=!(narrow()&&open);}
  rail.addEventListener('pointerenter',e=>{if(!narrow()&&e.pointerType!=='touch'){hovered=true;paint();}});
  rail.addEventListener('pointerleave',()=>{hovered=false;paint();});
  document.addEventListener('keydown',e=>{if(e.key==='Tab'){keyboardNav=true;setTimeout(paint,0);}});
@@ -597,7 +597,8 @@ const Sidebar=(()=>{
  function close(){held=false;hovered=false;if(rail.contains(document.activeElement))document.activeElement.blur();paint();}
  backdrop.onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&rail.classList.contains('is-expanded')){close();mobile.focus({preventScroll:true});}});
  matchMedia('(max-width:600px)').addEventListener('change',()=>{held=false;hovered=false;paint();});
- function sync(){rail.querySelector('.nav-studio-group').classList.toggle('is-current',['proposal','archive'].includes(view));rail.querySelectorAll('[data-view]').forEach(b=>{if(b.dataset.view===view||(b.dataset.view==='job'&&view==='project')||(b.dataset.view==='overview'&&view==='analytics') || (b.dataset.view==='proposal'&&view==='archive'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+ matchMedia('(min-width:1200px)').addEventListener('change',paint);
+ function sync(){paint();rail.querySelector('.nav-studio-group').classList.toggle('is-current',['proposal','archive'].includes(view));rail.querySelectorAll('[data-view]').forEach(b=>{if(b.dataset.view===view||(b.dataset.view==='job'&&view==='project')||(b.dataset.view==='overview'&&view==='analytics') || (b.dataset.view==='proposal'&&view==='archive'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
  paint();return {sync,afterNavigate:()=>{if(narrow())close();else paint();}};
 })();
 

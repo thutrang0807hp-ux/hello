@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proposal Studio</title>
+<script>
+if (window === window.top && location.protocol !== 'file:') {
+  location.replace(new URL('./?view=proposal', location.href));
+}
+</script>
 <style>
 :root{font:14px/1.55 system-ui,sans-serif;color:#162e29;background:#edf3ef;--green:#247452;--line:#c8ddd0}
 *{box-sizing:border-box}body{margin:0;padding:14px clamp(8px,1.1vw,20px) 28px}

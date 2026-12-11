@@ -10,7 +10,7 @@ const Studio = (() => {
     const frame = document.createElement('iframe');
     frame.dataset.studio = which;
     frame.title = 'Proposal Studio';
-    frame.src = './proposal-studio.html?v=2' + (archive ? '&archive=1' : '');
+    frame.src = './proposal-studio.html?v=3' + (archive ? '&archive=1' : '');
     Object.assign(frame.style, {display:'block', width:'100%', minHeight:'560px', border:'0'});
     const job = pendingJob;
     pendingJob = null;
