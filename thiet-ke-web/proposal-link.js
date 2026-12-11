@@ -1,4 +1,4 @@
 const Studio = {
-  render() { location.href = '../mo-phong-studio-khung-thu-mau.html'; },
+  render() { location.href = './proposal-studio.html'; },
   open() { this.render(); }
 };
