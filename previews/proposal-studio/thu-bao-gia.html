@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thư báo giá · Freelance Desk</title>
+<style>
+:root {
+  font: 15px/1.5 system-ui, sans-serif;
+  color: #152923;
+  background: #e5eeeb;
+  --ink: #152923;
+  --muted: #4c6058;
+  --accent: #145a48;
+  --line: #dbe5e0;
+  --surface: #fff;
+}
+* { box-sizing: border-box; }
+body { max-width: 1600px; margin: 0 auto; padding: clamp(12px, 2vw, 30px); }
+button, textarea, input { font: inherit; color: inherit; }
+button, summary { cursor: pointer; }
+button {
+  min-height: 40px; padding: 7px 13px; border: 1px solid #a5c3b6;
+  border-radius: 8px; background: #f2f8f5; color: var(--accent); font-weight: 650;
+}
+button:hover { background: #e5f1eb; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #438772; outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: white; }
+button.primary:hover { background: #104838; }
+.top, .toolbar, .score, .footer, .actions { display: flex; align-items: center; gap: 10px; }
+.top {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 13px;
+  padding: 7px 16px; gap: clamp(12px, 3vw, 45px);
+}
+.brand { font-size: 20px; font-weight: 780; color: var(--accent); white-space: nowrap; letter-spacing: -.035em; }
+.brand span { margin-right: 8px; }
+.top nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+.top nav span { display: inline-block; padding: 7px 12px; border-radius: 8px; }
+.top [aria-current] { background: var(--accent); color: white; font-weight: 650; }
+.heading { margin: 15px 0; padding: 0 1px 12px; border-bottom: 1px solid #c6d7d0; }
+h1 { margin: 0; color: #174b3b; font-size: clamp(25px, 2.5vw, 34px); letter-spacing: -.04em; line-height: 1.2; }
+.workspace { display: grid; grid-template-columns: minmax(220px, .68fr) minmax(330px, 1.15fr) minmax(315px, 1fr); gap: 12px; }
+.context, .editor, .review {
+  min-width: 0; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 14px; padding: clamp(12px, 1.3vw, 19px);
+  box-shadow: 0 2px 4px #163d2310;
+}
+h2 { margin: 0 0 5px; font-size: 20px; line-height: 1.25; letter-spacing: -.025em; }
+.review h2 { font-size: 23px; }
+h3 { margin: 0 0 2px; font-size: 15px; }
+p { margin: 0 0 10px; }
+.muted, .context p, summary small { color: var(--muted); font-size: 13px; }
+.hint, .toolbar > .muted { font-style: italic; }
+textarea {
+  display: block; width: 100%; resize: vertical; border: 1px solid var(--line);
+  border-radius: 9px; padding: 10px 12px; background: #f9fbfa;
+}
+.context textarea { min-height: 145px; }
+.context details { margin-top: 10px; }
+.context summary { position: relative; list-style: none; padding: 9px 29px 9px 11px; border-radius: 9px; }
+.context summary::-webkit-details-marker { display: none; }
+.context summary::after { content: '›'; position: absolute; right: 12px; top: 9px; color: var(--accent); }
+.context details[open] summary::after { content: '⌄'; }
+.context .tool summary { background: #f5f8f6; border: 1px solid var(--line); font-weight: 700; }
+.context summary small { display: block; font-weight: 400; }
+.context details > label, .context details > p { display: block; margin: 8px 10px; }
+.context .primary { width: 100%; min-height: 44px; margin: 24px 0 15px; }
+.context .optional { border-top: 1px solid var(--line); padding-top: 7px; }
+.editor { display: flex; flex-direction: column; }
+.toolbar, .score { justify-content: space-between; flex-wrap: wrap; }
+.editor .toolbar { margin-bottom: 11px; }
+.tabs { display: inline-flex; padding: 2px; gap: 2px; border-radius: 9px; background: #eef4f1; }
+.tabs button { min-height: 36px; border: 0; color: var(--ink); background: transparent; font-weight: 500; }
+.tabs [aria-selected=true] { color: #124f3e; background: #d5eae1; font-weight: 750; }
+#edit-panel { min-height: 0; }
+#letter { min-height: 420px; padding: 15px; background: #fcfdfc; }
+.footer { justify-content: flex-end; padding-top: 12px; }
+.review-heading h2 { margin: 0; }
+.score { margin: 11px 0; }
+.score > div { padding: 3px 10px; border-radius: 9px; background: #eee8fb; line-height: 1.15; }
+.score strong { color: #5735a0; font-size: 34px; letter-spacing: -.06em; }
+.score small { font-size: 20px; }
+#review-summary { padding-top: 9px; border-top: 1px solid var(--line); }
+.strength h3, .issues-heading { padding: 4px 9px; border-radius: 6px; color: #164938; background: #e1f3e7; }
+.issues-heading { background: #e3ece7; }
+.strength ul { margin: 4px 0 12px; padding-left: 22px; }
+.suggestion { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--line); padding: 9px 0; }
+.suggestion:last-child { border: 0; }
+.suggestion p { margin: 0; }
+.suggestion button { font-size: 13px; flex: 0 0 auto; max-width: 145px; }
+.notice { margin: 7px 0 0; color: var(--accent); }
+.notice:empty { display: none; }
+dialog { width: min(520px, 92vw); padding: 22px; border: 1px solid var(--line); border-radius: 12px; }
+dialog::backdrop { background: #15292366; }
+dialog label, dialog input { display: block; width: 100%; }
+dialog input { padding: 9px; margin: 8px 0 16px; border: 1px solid var(--line); border-radius: 8px; }
+dialog .actions { justify-content: flex-end; }
+@media(max-width: 1020px) {
+  .workspace { grid-template-columns: minmax(210px, .7fr) minmax(0, 1.3fr); }
+  .review { grid-column: 1/-1; }
+}
+@media(max-width: 620px) {
+  .top { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .top nav span { padding: 5px 7px; font-size: 13px; }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  #letter { min-height: 360px; }
+  .suggestion { align-items: flex-start; flex-direction: column; }
+}
+
+/* Freelance Desk palette from public/style.css in the Windows build. */
+:root {
+  --ink: #233a35;
+  --muted: #4c6259;
+  --line: #dfe7e1;
+  --accent: #247452;
+  --draft: #385f9f;
+  --draft-surface: #dfe9fc;
+  --review: #247452;
+  --review-surface: #e9f5ef;
+  --final-surface: #d1efdf;
+  color: var(--ink);
+  background: #edf2ef;
+}
+body { max-width: 1500px; }
+.top {
+  background: white;
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.top [aria-current] { background: var(--accent); color: white; }
+.brand, .brand span, h1 { color: #154b3b; }
+.heading { border: 0; margin: 16px 0 12px; padding: 0; }
+h1 { font: 760 clamp(26px, 2.45vw, 35px)/1.2 system-ui, sans-serif; }
+.workspace { gap: 12px; }
+.context, .editor, .review {
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: none;
+  padding: 14px;
+}
+.context { background: #e3eee7; }
+.context textarea, #letter, #letter-vi { border: 0; border-radius: 12px; }
+.context textarea { background: #fcfefd; }
+#letter { background: #eef2fb; }
+#letter-vi { background: #f1f6f2; min-height: 315px; padding: 17px; }
+.letter-field { display: flex; flex: 1; }
+.translation { grid-column: 2; }
+.editor .toolbar h2 { margin: 0; }
+#draft-heading { color: var(--draft); }
+#letter { min-height: 440px; padding: 17px; font: 15px/1.62 system-ui, sans-serif; }
+.context .tool summary { border: 0; border-radius: 9px; background: #f1f6f2; }
+.context .tool:nth-of-type(2) summary { background: #fcf5e8; }
+.context .primary { margin-top: 18px; }
+.tabs { background: #eef2fb; border-radius: 11px; padding: 3px; }
+.tabs button { border-radius: 8px; }
+.tabs [aria-selected=true] { background: var(--draft); color: white; }
+button { border-radius: 999px; }
+.context button.primary, .footer button { padding-inline: 19px; }
+button.primary:hover { background: #1c6245; }
+.review-intro { border-radius: 13px; background: var(--review); color: white; padding: 12px 14px; }
+.review-intro .muted, .review-intro .score small { color: #f3fcf7; }
+.review-intro .score > div { background: transparent; padding: 0; }
+.review-intro .score strong { color: white; font-size: 39px; }
+.review-intro .score button { background: transparent; border-color: #c1decf; color: white; }
+.review-intro .score button:hover { background: #ffffff22; }
+#review-summary { border-color: #ffffff59; margin-bottom: 0; }
+.strength { margin: 8px 0; padding: 7px 9px; border-radius: 9px; background: #e9f5ef; }
+.strength h3 { padding: 0; background: transparent; }
+.strength ul { margin: 3px 0 0; }
+.issues-heading { padding: 0 2px; margin: 8px 0 4px; background: transparent; color: var(--ink); }
+.suggestion { padding: 7px 8px; margin: 5px 0; border: 0; border-radius: 9px; background: var(--review-surface); }
+.suggestion button { background: white; color: #1c6245; border-color: #c4dcd0; font-size: 12px; }
+.suggestion p { font-size: 12px; }
+@media(max-width: 1020px) and (min-width: 621px) {
+  .translation { grid-column: 2; grid-row: 2; }
+  .review { grid-row: 3; }
+}
+@media(max-width: 620px) {
+  #letter { min-height: 360px; }
+  .translation { grid-column: 1; grid-row: 3; }
+  .review { grid-row: 4; }
+}
+
+.review-criteria { display: grid; gap: 9px; margin: 7px 0 10px; }
+.criterion { padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; }
+.criterion header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.criterion output { color: var(--accent); font-weight: 650; white-space: nowrap; }
+.criterion meter { display: block; width: 100%; height: 9px; margin: 5px 0; accent-color: var(--accent); }
+.criterion meter::-webkit-meter-optimum-value { background: var(--accent); }
+.criterion p { margin: 0; }
+.review-fixes { margin-top: 11px; }
+.review-fixes button { margin: 3px 3px 3px 0; font-size: 13px; text-align: left; }
+.review-stale { margin: 8px 0; padding: 7px 10px; border-radius: 7px; background: #fff3d8; color: #604112; }
+@media (min-width: 1021px) { .review { grid-column: 3; grid-row: 1 / span 2; align-self: start; } }
+</style>
+</head>
+<body>
+<header class="top"><span class="brand"><span aria-hidden="true">◈</span>Freelance Desk</span><nav aria-label="Điều hướng chính"><span>Trang chủ</span><span>Thông báo job</span><span aria-current="page">Thư báo giá</span><span>Portfolio</span><span>Mẫu &amp; tài nguyên</span></nav></header>
+<main>
+<header class="heading">
+  <h1>Soạn thư báo giá</h1>
+</header>
+<div class="workspace">
+  <section class="context" aria-labelledby="job-heading">
+    <h2 id="job-heading"><label for="job">Mô tả job</label></h2>
+    <p class="hint">Điền sẵn khi mở từ Thông báo job.</p>
+    <textarea id="job" placeholder="Dán mô tả job..."></textarea>
+    <details class="tool">
+      <summary>Mẫu tham khảo<small>AI chọn mẫu phù hợp</small></summary>
+      <label><input type="checkbox" name="reference" value="workflow" checked> AI chọn mẫu phù hợp</label>
+    </details>
+    <details class="tool">
+      <summary>Khung thư<small>Mở đầu · Cách làm · Bước tiếp theo</small></summary>
+      <ol><li>Mở đầu</li><li>Cách làm</li><li>Bước tiếp theo</li></ol>
+    </details>
+    <button id="generate" class="primary">Chắt lọc &amp; viết nháp</button>
+    <details class="optional"><summary>Yêu cầu thêm (tùy chọn)</summary><textarea id="extra" aria-label="Yêu cầu thêm (tùy chọn)"></textarea></details>
+  </section>
+  <section class="editor" aria-label="Soạn thư">
+    <div class="toolbar">
+      <h2 id="draft-heading">Bản soạn</h2>
+      <span class="muted">Bản minh họa</span>
+    </div>
+    <div class="letter-field">
+      <textarea id="letter" aria-label="Nội dung thư" spellcheck="false"></textarea>
+    </div>
+    <div class="footer"><button id="copy" class="primary">Sao chép thư</button></div>
+    <p class="notice" id="notice" role="status"></p>
+  </section>
+  <aside class="review" aria-labelledby="review-heading">
+    <div class="review-intro">
+    <div class="toolbar review-heading"><h2 id="review-heading">AI đánh giá</h2><span class="muted">Ví dụ đánh giá</span></div>
+    <div class="score"><div><strong id="score">85</strong><small>/100</small></div><button id="rescore">Đánh giá lại</button></div>
+    <p id="review-summary" class="muted">Thư đi đúng trọng tâm: nêu được cách xử lý footage nhiều camera, từ đồng bộ góc quay đến dựng và hoàn thiện. Trước khi gửi, nên bổ sung ví dụ video dài, mức giá giờ, múi giờ và điều kiện bài thử mà bạn đã xác nhận.</p>
+    </div>
+    <p class="review-stale muted" id="review-stale" role="status" hidden>Nội dung đầu vào đã đổi. Cần chấm lại trước khi dùng kết quả này.</p>
+    <h3 class="issues-heading">Điểm theo tiêu chí</h3>
+    <div class="review-criteria" id="review-criteria"></div>
+    <div class="strength"><h3>Điểm mạnh</h3><ul class="muted"><li>Nêu rõ vai trò ứng tuyển và cách dựng nhiều camera.</li><li>Thư mạch lạc, có câu hỏi để khách phản hồi.</li></ul></div>
+    <h3 class="issues-heading">Điểm yếu &amp; đề xuất sửa</h3>
+    <div id="suggestions">
+      <div class="suggestion"><div><h3>Thiếu 2–3 video dài đã dựng</h3><p class="muted">Thêm link video và ghi rõ vai trò của bạn.</p></div><button data-field="portfolio">Thêm portfolio</button></div>
+      <div class="suggestion"><div><h3>Thiếu giá giờ và múi giờ</h3><p class="muted">Điền mức giá và giờ làm việc thực tế.</p></div><button data-field="rate">Bổ sung thông tin</button></div>
+      <div class="suggestion"><div><h3>Chưa xác nhận bài thử và NDA</h3><p class="muted">Chỉ thêm vào thư sau khi bạn xác nhận đồng ý.</p></div><button data-field="terms">Xác nhận điều kiện</button></div>
+    </div>
+    <div class="review-fixes">
+      <h3>Áp dụng đề xuất vào thư</h3>
+      <button type="button" data-review-fix="feedback">Làm rõ vòng gửi bản dựng và nhận góp ý</button>
+      <button type="button" data-review-fix="question">Hỏi khách về độ dài video mong muốn</button>
+    </div>
+  </aside>
+  <section class="editor translation" aria-labelledby="translation-heading">
+    <div class="toolbar"><h2 id="translation-heading">Tiếng Việt</h2></div>
+    <textarea id="letter-vi" aria-labelledby="translation-heading" spellcheck="false"></textarea>
+    <div class="footer"><button id="copy-vi" class="primary" aria-label="Sao chép thư tiếng Việt">Sao chép thư</button></div>
+    <p class="notice" id="notice-vi" role="status"></p>
+  </section>
+</div>
+</main>
+<dialog id="detail-dialog"><form id="detail-form" method="dialog">
+  <h2 id="detail-title"></h2>
+  <label for="detail-value" id="detail-label"></label><input id="detail-value" required maxlength="300">
+  <div class="actions"><button type="button" id="cancel-detail">Hủy</button><button class="primary">Thêm vào bản soạn</button></div>
+</form></dialog>
+<script>
+const element = id => document.getElementById(id);
+const letter = element('letter');
+const translatedLetter = element('letter-vi');
+const initialDraft = `Hi there,
+
+I’m interested in the long-form video editor position. I can edit long-form content and work with multi-camera footage, including syncing angles, selecting the best takes, and creating a clean edit that fits your format and audience.
+
+My approach is to first align on the video goals, style, and references, then organize and sync the footage, build a story flow, and refine the edit with pacing, audio cleanup, and simple graphics.
+
+Could you share a bit more about the content and timeline? I’d be happy to take a look and discuss the next steps.
+
+Best regards,
+[Your Name]`;
+const documents = {
+  draft: initialDraft,
+  vi: 'Chào bạn,\n\nTôi có thể giúp bạn dựng video nhiều camera thành một series YouTube nhất quán. Tôi sẽ thống nhất phong cách và nhịp dựng, đồng bộ footage, rồi gửi bản cắt đầu tiên để bạn góp ý.\n\nBạn có thể chia sẻ một video mẫu, độ dài tập và thời gian bàn giao mong muốn không?\n\nTrân trọng,\n[Tên của bạn]'
+};
+const completed = new Set();
+const fields = {
+  portfolio: ['Thêm portfolio', 'Link video hoặc mô tả ngắn', 'Portfolio'],
+  rate: ['Bổ sung giá giờ và múi giờ', 'Mức giá và múi giờ của bạn', 'Rate and availability'],
+  terms: ['Xác nhận điều kiện', 'Điều kiện bài thử và NDA bạn đồng ý', 'Trial edit and NDA']
+};
+const appliedFixes = new Set();
+const fixes = {
+  feedback: {
+    en: 'I would share a first cut for review, collect your notes in one round, and confirm the final delivery after revisions.',
+    vi: 'Tôi sẽ gửi bản dựng đầu tiên để bạn xem, tổng hợp góp ý trong một lượt và xác nhận bản giao cuối sau khi chỉnh sửa.'
+  },
+  question: {
+    en: 'What target runtime would you like for each finished video?',
+    vi: 'Bạn muốn mỗi video sau khi hoàn thiện dài khoảng bao nhiêu phút?'
+  }
+};
+const criteria = [
+  {name:'Mức độ phù hợp với job', score:90, factor:'question', reason:'Nêu quy trình dựng nhiều camera, đồng bộ footage và xử lý âm thanh. Câu hỏi về thời lượng giúp làm rõ phạm vi.'},
+  {name:'Bằng chứng năng lực', score:78, factor:'portfolio', reason:'Bản mẫu nêu kinh nghiệm dựng, nhưng cần ví dụ video dài và vai trò cụ thể để khách đối chiếu.'},
+  {name:'Tính cụ thể của đề xuất', score:80, factor:'rate', reason:'Cách làm đã rõ. Giá giờ, múi giờ và thời gian bàn giao cần thông tin thực tế trước khi gửi.'},
+  {name:'Độ rõ của bước tiếp theo', score:92, factor:'feedback', reason:'Thư có câu hỏi mở để khách phản hồi. Nêu thêm cách gửi bản dựng và nhận góp ý sẽ giúp hai bên thống nhất quy trình.'}
+];
+function renderCriteria() {
+  element('review-criteria').replaceChildren(...criteria.map(item => {
+    const row = document.createElement('div');
+    row.className = 'criterion';
+    const adjusted = completed.has(item.factor) || appliedFixes.has(item.factor);
+    const score = Math.min(100, item.score + (adjusted ? 6 : 0));
+    const heading = document.createElement('header');
+    const name = document.createElement('strong');
+    name.textContent = item.name;
+    const value = document.createElement('output');
+    value.textContent = score + '/100';
+    heading.append(name, value);
+    const meter = document.createElement('meter');
+    meter.max = 100;
+    meter.value = score;
+    meter.setAttribute('aria-label', item.name);
+    const reason = document.createElement('p');
+    reason.className = 'muted';
+    reason.textContent = adjusted ? 'Bản mô phỏng đã ghi nhận mục bạn bổ sung.' : item.reason;
+    row.append(heading, meter, reason);
+    return row;
+  }));
+}
+function addBeforeSignoff(body, addition, signoff) {
+  const index = body.lastIndexOf(signoff);
+  if (index < 0) return body.trimEnd() + '\n\n' + addition;
+  return body.slice(0, index).trimEnd() + '\n\n' + addition + '\n\n' + body.slice(index);
+}
+
+let field;
+const notify = message => { element('notice').textContent = message; };
+
+function markStale() {
+  element('review-stale').hidden = false;
+}
+
+letter.value = documents.draft;
+translatedLetter.value = documents.vi;
+renderCriteria();
+letter.oninput = () => {
+  documents.draft = letter.value;
+  markStale();
+};
+element('job').oninput = markStale;
+element('generate').onclick = () => {
+  if (!element('job').value.trim()) {
+    element('job').focus();
+    notify('Nhập mô tả job trước khi tạo bản soạn.');
+    return;
+  }
+  const picked = new Set([...document.querySelectorAll('[name="reference"]:checked')].map(input => input.value));
+  const workflow = picked.has('workflow') ? 'I would sync camera angles, prepare a rough cut, and refine the edit after your feedback.' : 'I would agree on the visual direction and deliver a first cut for feedback.';
+  const extra = element('extra').value.trim();
+  const delivery = extra ? '\n\n' + extra : '';
+  documents.draft = 'Hi there,\n\nI can help with your long-form video editing project. ' + workflow + delivery + '\n\nBest regards,\n[Your Name]';
+  completed.clear();
+  appliedFixes.clear();
+  document.querySelectorAll('[data-review-fix]').forEach(button => {button.disabled = false;});
+  document.querySelectorAll('[data-field]').forEach(button => {button.disabled = false;});
+  letter.value = documents.draft;
+  markStale();
+  notify('Đã tạo bản nháp mẫu.');
+};
+element('rescore').onclick = () => {
+  if (!documents.draft.trim()) {
+    notify('Nhập nội dung bản soạn trước khi đánh giá.');
+    return;
+  }
+  const changes = completed.size + appliedFixes.size;
+  element('score').textContent = Math.min(100, 85 + 3 * changes);
+  element('review-stale').hidden = true;
+  element('review-summary').textContent = changes
+    ? 'Bản mô phỏng đã ghi nhận ' + changes + ' mục bổ sung. Đối chiếu giá giờ, múi giờ, portfolio và bài thử với thông tin thực tế trước khi gửi.'
+    : 'Thư nêu được quy trình dựng nhiều camera và có lời mời trao đổi. Nên thêm ví dụ video dài, thống nhất mốc duyệt bản dựng và xác nhận điều kiện bài thử.';
+  renderCriteria();
+};
+document.querySelectorAll('[data-review-fix]').forEach(button => {
+  button.onclick = () => {
+    if (!documents.draft.trim()) return notify('Nhập nội dung bản soạn trước khi áp dụng đề xuất.');
+    const key = button.dataset.reviewFix;
+    const fix = fixes[key];
+    documents.draft = addBeforeSignoff(documents.draft, fix.en, 'Best regards,');
+    letter.value = documents.draft;
+    translatedLetter.value = addBeforeSignoff(translatedLetter.value, fix.vi, 'Trân trọng,');
+    appliedFixes.add(key);
+    button.disabled = true;
+    markStale();
+    notify('Đã thêm đề xuất vào hai bản thư.');
+  };
+});
+document.querySelectorAll('[data-field]').forEach(button => {
+  button.onclick = () => {
+    field = button.dataset.field;
+    const [title,label] = fields[field];
+    element('detail-title').textContent = title;
+    element('detail-label').textContent = label;
+    element('detail-value').value = '';
+    element('detail-dialog').showModal();
+  };
+});
+element('cancel-detail').onclick = () => element('detail-dialog').close();
+element('detail-form').onsubmit = event => {
+  event.preventDefault();
+  const value = element('detail-value').value.trim();
+  if (!value) return;
+  documents.draft += '\n\n' + fields[field][2] + ': ' + value;
+  completed.add(field);
+  document.querySelector('[data-field="' + field + '"]').disabled = true;
+  element('detail-dialog').close();
+  letter.value = documents.draft;
+  markStale();
+  notify('Đã thêm nội dung vào bản soạn.');
+};
+function bindCopy(button, field, status) {
+  element(button).onclick = async () => {
+    const announce = message => { element(status).textContent = message; };
+    if (!field.value.trim()) return announce('Chưa có nội dung để sao chép.');
+    try {
+      await navigator.clipboard.writeText(field.value);
+      announce('Đã sao chép thư.');
+    } catch {
+      field.select();
+      announce('Đã chọn nội dung. Nhấn Ctrl+C hoặc ⌘C để sao chép.');
+    }
+  };
+}
+bindCopy('copy', letter, 'notice');
+bindCopy('copy-vi', translatedLetter, 'notice-vi');
+</script>
+</body>
+</html>
