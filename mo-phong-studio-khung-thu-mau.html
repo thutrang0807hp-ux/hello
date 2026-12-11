@@ -322,7 +322,29 @@ html[data-theme=dark] .client-summary:hover{background:#24312a}html[data-theme=d
 <body><aside id="appSidebar" class="app-sidebar" aria-label="Điều hướng chính"><div class="sidebar-brand"><a class="brand" href="/" aria-label="Freelance Desk"><span aria-hidden="true">◈</span><span class="nav-label">Freelance Desk</span></a></div><p class="sidebar-caption">KHÔNG GIAN LÀM VIỆC</p><nav id="sidebarNav"><button data-view="overview" aria-label="Tổng quan" title="Tổng quan"><span class="nav-icon" aria-hidden="true">◫</span><span class="nav-label">Tổng quan</span></button><button data-view="client" aria-label="Khách hàng" title="Khách hàng"><span class="nav-icon" aria-hidden="true">♙</span><span class="nav-label">Khách hàng</span></button><button data-view="job" aria-label="Công việc" title="Công việc"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Công việc</span></button><div class="nav-studio-group"><button data-view="proposal" aria-label="Proposal Studio" title="Proposal Studio"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">Proposal Studio</span></button></div><div class="sidebar-bottom"><button data-view="settings" aria-label="Hồ sơ & kết nối" title="Hồ sơ & kết nối"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Hồ sơ & kết nối</span></button><footer><span class="nav-label">Không gian làm việc riêng<br><small>Upwork · Khách hàng · Công việc</small></span></footer></div></nav></aside><button id="mobileMenu" aria-label="Mở điều hướng" aria-controls="sidebarNav" aria-expanded="false">☰ <span>Freelance Desk</span></button><button id="sidebarBackdrop" aria-label="Đóng điều hướng" hidden></button><main><header><div><span class="eyebrow">WORKSPACE / <span id="breadcrumb">TỔNG QUAN</span></span><h1 id="title">Một nơi cho mọi cơ hội.</h1><p id="subtitle">Giữ công việc rõ ràng, dành thời gian cho điều bạn làm tốt.</p></div><button id="add" class="primary">+ Thêm khách hàng</button></header><div id="notice" role="status"></div><div class="page-tools"><div id="overviewNavigation" hidden></div><div id="workNavigation" hidden></div><div id="studioNavigation" hidden></div><div class="notification-bar"><span id="feedStatus">Đang tải dữ liệu…</span><button id="notifications">Bật thông báo trình duyệt</button><button id="logout" hidden>Đăng xuất</button></div></div><section id="stats" class="stats"></section><div class="toolbar"><h2 id="listTitle">Việc cần theo dõi</h2><input id="search" placeholder="Tìm tên, nội dung, ghi chú…" aria-label="Tìm kiếm"></div><section id="content"></section><div class="bottom" id="bottom"><button id="export">↓ Xuất dữ liệu JSON</button><span>Dữ liệu được lưu trên máy chủ của bạn.</span></div></main><dialog id="editor"><form id="form"><div class="dialog-head"><h2 id="formTitle"></h2><button type="button" id="close" aria-label="Đóng">✕</button></div><div id="fields"></div><div class="dialog-actions"><button type="button" id="cancel">Hủy</button><button class="primary" type="submit">Lưu thay đổi</button></div></form></dialog><dialog id="login"><form id="loginForm"><span class="eyebrow">FREELANCE DESK · PRIVATE WORKSPACE</span><h2>Chào mừng trở lại.</h2><p class="hint">Đăng nhập để mở không gian làm việc của bạn.</p><label>Mật khẩu<input name="password" type="password" required autocomplete="current-password"></label><p id="loginError" role="alert"></p><button class="primary" type="submit">Mở workspace</button></form></dialog><script>const DEMO = {"records": [{"id": 1, "kind": "client", "name": "Sarah Mitchell · Studio North", "status": "Đang làm việc", "email": "sarah@example.com", "notes": "Dự án website đang ở giai đoạn duyệt thiết kế. Gửi bản cập nhật vào chiều nay.", "followup": "2026-10-11", "company": "Studio North", "clientGroup": "active", "situation": "Milestone 2 đang mở · Chờ duyệt thiết kế", "nextAction": "Nhắc khách duyệt bản thiết kế", "lastReplyDate": "2026-09-29", "lastReplySource": "manual"}, {"id": 2, "kind": "client", "name": "Daniel Kim · Bloom Commerce", "status": "Đang trao đổi", "notes": "Khách cần thiết kế landing page. Đã gửi portfolio, chờ xác nhận ngân sách.", "followup": "2026-10-12", "company": "Bloom Commerce", "clientGroup": "talk", "situation": "Đang làm test trước khi chốt hợp đồng", "nextAction": "Gửi bản test và xác nhận tiêu chí nghiệm thu", "lastReplyDate": "2026-10-09", "lastReplySource": "manual"}, {"id": 3, "kind": "client", "name": "Emma Wilson · Brightside", "status": "Tiềm năng", "notes": "Quan tâm đến dịch vụ thiết kế giao diện ứng dụng. Hẹn trao đổi yêu cầu.", "company": "Brightside", "clientGroup": "archive", "situation": "Hợp đồng đã đóng · Có thể làm tiếp", "nextAction": "Giữ liên hệ cho lần hợp tác sau", "lastReplyDate": "2026-09-21", "lastReplySource": "manual"}, {"id": 4, "kind": "job", "name": "UI/UX Designer for a SaaS Dashboard", "status": "Đã lưu", "budget": "$800 – $1,200", "notes": "Looking for a designer to create a clear, modern dashboard for a small SaaS product. Deliverables: user flows, wireframes and a polished Figma design.", "unread": true, "source": "upwork-toolkit", "skills": ["Figma", "UI Design", "SaaS"], "jobType": "Fixed", "url": "https://www.upwork.com/nx/find-work/", "clientInfo": {"country": "United States", "totalSpent": 4200, "paymentVerified": true, "rating": 4.9}, "postedAt": "2026-10-11T04:45:32.145918+00:00", "proposalsTier": "Less than 5", "clientActivity": {"lastViewedAt": "2026-10-11T05:17:32.146150+00:00", "observedAt": "2026-10-11T05:20:32.146153+00:00"}, "clientActivityHistory": [{"field": "lastViewedAt", "at": "2026-10-11T05:12:32.146137+00:00", "observedAt": "2026-10-11T05:20:32.146142+00:00", "source": "toolkit"}, {"field": "lastViewedAt", "at": "2026-10-11T05:17:32.146150+00:00", "observedAt": "2026-10-11T05:20:32.146153+00:00", "source": "toolkit"}], "jobAssessment": {"summary": "Thiết kế dashboard SaaS: xây dựng luồng người dùng, wireframe và giao diện Figma hoàn chỉnh.", "priceComment": "Ngân sách $800–$1.200 có thể phù hợp nếu số màn hình và vòng sửa được giới hạn. Cần hỏi số màn hình trước khi chốt giá.", "clarityComment": "Đã có đầu ra chính; cần xác nhận phạm vi và số vòng sửa.", "riskComment": "Chưa thấy yêu cầu thanh toán phí trước hoặc dấu hiệu đáng ngờ trong phần mô tả mẫu. Điều này không xác nhận job an toàn.", "warnings": [], "budgetScore": 23, "clarityScore": 18, "safetyScore": 14, "state": "completed", "score": 92, "color": "green", "criteria": [{"name": "Giá & phạm vi", "score": 23, "max": 25, "reason": "Ngân sách $800–$1.200 có thể phù hợp nếu số màn hình và vòng sửa được giới hạn. Cần hỏi số màn hình trước khi chốt giá."}, {"name": "Mô tả rõ ràng", "score": 18, "max": 20, "reason": "Đã có đầu ra chính; cần xác nhận phạm vi và số vòng sửa."}, {"name": "Dấu hiệu rủi ro", "score": 14, "max": 15, "reason": "Chưa thấy yêu cầu thanh toán phí trước hoặc dấu hiệu đáng ngờ trong phần mô tả mẫu. Điều này không xác nhận job an toàn."}, {"name": "Độ mới", "score": 15, "max": 15, "reason": "Mốc đăng/làm mới từ nguồn; không chắc là lần đăng đầu"}, {"name": "Cạnh tranh", "score": 10, "max": 10, "reason": "less than 5"}, {"name": "Lịch sử thuê", "score": 7, "max": 10, "reason": "Có chi tiêu trước đây; chưa biết số lần thuê"}, {"name": "Đánh giá khách", "score": 5, "max": 5, "reason": "4.9/5"}], "activity": {"state": "recent", "penalty": 0, "reason": "Có hoạt động của khách trong 1 giờ gần đây."}}}, {"id": 5, "kind": "job", "name": "Landing Page Design for a Wellness Brand", "status": "Đã lưu", "budget": "$450", "notes": "We need a warm, refined landing page with a strong booking call to action. Mobile-first layout and Figma source files required.", "unread": true, "source": "upwork-toolkit", "skills": ["Landing Page", "Figma"], "jobType": "Fixed", "url": "https://www.upwork.com/nx/find-work/", "clientInfo": {"country": "Australia", "totalSpent": 4200, "paymentVerified": true, "rating": 4.9}, "interested": true, "interestExpiresAt": "2026-10-18T05:20:32.146460+00:00", "postedAt": "2026-10-10T23:20:32.146347+00:00", "proposalsTier": "5 to 10", "clientActivity": {"lastViewedAt": "2026-10-10T23:20:32.146338+00:00", "observedAt": "2026-10-11T05:20:32.146342+00:00"}, "clientActivityHistory": [{"field": "lastViewedAt", "at": "2026-10-10T23:20:32.146338+00:00", "observedAt": "2026-10-11T05:20:32.146342+00:00", "source": "toolkit"}], "jobAssessment": {"summary": "Thiết kế landing page cho thương hiệu wellness, ưu tiên trải nghiệm di động và nút đặt lịch.", "priceComment": "$450 cần cân nhắc: một landing page đơn giản có thể phù hợp, nhưng chưa rõ khách đã có nội dung và bộ nhận diện hay chưa.", "clarityComment": "Đã có đầu ra chính; cần xác nhận phạm vi và số vòng sửa.", "riskComment": "Chưa thấy yêu cầu thanh toán phí trước hoặc dấu hiệu đáng ngờ trong phần mô tả mẫu. Điều này không xác nhận job an toàn.", "warnings": [], "budgetScore": 16, "clarityScore": 18, "safetyScore": 14, "state": "completed", "score": 68, "color": "yellow", "criteria": [{"name": "Giá & phạm vi", "score": 16, "max": 25, "reason": "$450 cần cân nhắc: một landing page đơn giản có thể phù hợp, nhưng chưa rõ khách đã có nội dung và bộ nhận diện hay chưa."}, {"name": "Mô tả rõ ràng", "score": 18, "max": 20, "reason": "Đã có đầu ra chính; cần xác nhận phạm vi và số vòng sửa."}, {"name": "Dấu hiệu rủi ro", "score": 14, "max": 15, "reason": "Chưa thấy yêu cầu thanh toán phí trước hoặc dấu hiệu đáng ngờ trong phần mô tả mẫu. Điều này không xác nhận job an toàn."}, {"name": "Độ mới", "score": 10, "max": 15, "reason": "Mốc đăng/làm mới từ nguồn; không chắc là lần đăng đầu"}, {"name": "Cạnh tranh", "score": 8, "max": 10, "reason": "5 to 10"}, {"name": "Lịch sử thuê", "score": 7, "max": 10, "reason": "Có chi tiêu trước đây; chưa biết số lần thuê"}, {"name": "Đánh giá khách", "score": 5, "max": 5, "reason": "4.9/5"}], "activity": {"state": "quiet", "penalty": 10, "reason": "Dữ liệu mới ghi nhận cho thấy khách chưa xem / hoạt động lại ít nhất 5 giờ. Giảm ưu tiên, không kết luận khách bỏ job."}}}, {"id": 6, "kind": "job", "name": "Redesign an Ecommerce Product Page", "status": "Đã gửi proposal", "budget": "$25 – $35/giờ", "notes": "Improve a product page: simplify the visual hierarchy, clarify shipping information and improve the shopping experience.", "unread": false, "source": "upwork-toolkit", "skills": ["Ecommerce", "UX"], "jobType": "Hourly", "url": "https://www.upwork.com/nx/find-work/", "clientId": "2", "followup": "2026-10-11", "postedAt": "2026-10-11T04:15:32.146383+00:00", "proposalsTier": "20 to 50", "clientInfo": {"rating": 4.9, "totalSpent": 4200}, "jobAssessment": {"summary": "Cải thiện trang sản phẩm thương mại điện tử, làm rõ thông tin vận chuyển và trải nghiệm mua hàng.", "priceComment": "Ví dụ nhóm đỏ: ngân sách không tương xứng nếu khách yêu cầu sửa toàn bộ cửa hàng thay vì một trang sản phẩm. Đây là tình huống giả lập để xem bố cục.", "clarityComment": "Đã có đầu ra chính; cần xác nhận phạm vi và số vòng sửa.", "riskComment": "Chưa thấy yêu cầu thanh toán phí trước hoặc dấu hiệu đáng ngờ trong phần mô tả mẫu. Điều này không xác nhận job an toàn.", "warnings": ["Đánh giá minh họa; không phải kết luận về một job Upwork thật."], "budgetScore": 4, "clarityScore": 18, "safetyScore": 14, "state": "completed", "score": 63, "color": "red", "criteria": [{"name": "Giá & phạm vi", "score": 4, "max": 25, "reason": "$25–$35/giờ có thể phù hợp tùy kinh nghiệm; chưa biết tổng số giờ và số trang cần sửa."}, {"name": "Mô tả rõ ràng", "score": 18, "max": 20, "reason": "Đã có đầu ra chính; cần xác nhận phạm vi và số vòng sửa."}, {"name": "Dấu hiệu rủi ro", "score": 14, "max": 15, "reason": "Chưa thấy yêu cầu thanh toán phí trước hoặc dấu hiệu đáng ngờ trong phần mô tả mẫu. Điều này không xác nhận job an toàn."}, {"name": "Độ mới", "score": 15, "max": 15, "reason": "Mốc đăng/làm mới từ nguồn; không chắc là lần đăng đầu"}, {"name": "Cạnh tranh", "score": 0, "max": 10, "reason": "20 to 50"}, {"name": "Lịch sử thuê", "score": 7, "max": 10, "reason": "Có chi tiêu trước đây; chưa biết số lần thuê"}, {"name": "Đánh giá khách", "score": 5, "max": 5, "reason": "4.9/5"}], "activity": {"state": "unknown", "penalty": 0, "reason": "Chưa có dữ liệu khách xem / hoạt động trên job."}}}, {"id": 7, "kind": "job", "name": "Brand Website for an Architecture Studio", "status": "Đã nhận việc", "budget": "$1,500", "notes": "A calm, editorial portfolio website. Scope and milestones agreed with the client.", "unread": false, "clientId": "1", "postedAt": "2026-10-11T04:00:32.146409+00:00", "proposalsTier": "Less than 5", "clientInfo": {"rating": 4.9, "totalSpent": 4200}, "clientActivity": {"lastViewedAt": "2026-10-11T05:00:32.146434+00:00", "observedAt": "2026-10-11T05:20:32.146438+00:00"}, "clientActivityHistory": [{"field": "lastViewedAt", "at": "2026-10-11T05:00:32.146434+00:00", "observedAt": "2026-10-11T05:20:32.146438+00:00", "source": "toolkit"}], "jobAssessment": {"summary": "Thiết kế website portfolio cho studio kiến trúc.", "priceComment": "Ngân sách $1.500 cần đối chiếu với số trang, nội dung và yêu cầu triển khai.", "clarityComment": "Đã có đầu ra chính; cần xác nhận phạm vi và số vòng sửa.", "riskComment": "Chưa thấy yêu cầu thanh toán phí trước hoặc dấu hiệu đáng ngờ trong phần mô tả mẫu. Điều này không xác nhận job an toàn.", "warnings": [], "budgetScore": 23, "clarityScore": 18, "safetyScore": 14, "state": "completed", "score": 92, "color": "green", "criteria": [{"name": "Giá & phạm vi", "score": 23, "max": 25, "reason": "Ngân sách $1.500 cần đối chiếu với số trang, nội dung và yêu cầu triển khai."}, {"name": "Mô tả rõ ràng", "score": 18, "max": 20, "reason": "Đã có đầu ra chính; cần xác nhận phạm vi và số vòng sửa."}, {"name": "Dấu hiệu rủi ro", "score": 14, "max": 15, "reason": "Chưa thấy yêu cầu thanh toán phí trước hoặc dấu hiệu đáng ngờ trong phần mô tả mẫu. Điều này không xác nhận job an toàn."}, {"name": "Độ mới", "score": 15, "max": 15, "reason": "Mốc đăng/làm mới từ nguồn; không chắc là lần đăng đầu"}, {"name": "Cạnh tranh", "score": 10, "max": 10, "reason": "less than 5"}, {"name": "Lịch sử thuê", "score": 7, "max": 10, "reason": "Có chi tiêu trước đây; chưa biết số lần thuê"}, {"name": "Đánh giá khách", "score": 5, "max": 5, "reason": "4.9/5"}], "activity": {"state": "recent", "penalty": 0, "reason": "Có hoạt động của khách trong 1 giờ gần đây."}}}, {"id": 8, "kind": "proposal", "name": "Proposal · SaaS Dashboard", "status": "Bản nháp", "jobId": "4", "clientId": "1", "requirements": "Looking for a designer to create a clear, modern dashboard for a small SaaS product. Deliverables: user flows, wireframes and a polished Figma design.", "approach": "Bắt đầu bằng user flow, sau đó wireframe và thiết kế Figma.", "budget": "$900", "timeline": "7–10 ngày sau khi chốt phạm vi", "signature": "Trang", "language": "English", "body": "Hi Sarah,\n\nYour dashboard needs to help users find their next action quickly. I would start by mapping the key user flows, then turn them into clear wireframes before refining the visual design in Figma.\n\nI can share the relevant examples from my portfolio and align the design direction with you before moving into the full screen set.\n\nMy proposed price is $900, subject to confirming the number of screens and revision rounds.\n\nCould you share your current product and the main workflows you want to improve?\n\nBest regards,\nTrang", "workspace": {"version": 1, "nodes": [{"id": "job", "type": "job", "x": 45, "y": 65, "title": "UI/UX Designer for a SaaS Dashboard", "content": "Looking for a designer to create a clear, modern dashboard for a small SaaS product. Deliverables: user flows, wireframes and a polished Figma design.", "jobId": 4, "budget": "$800 – $1,200"}, {"id": "template", "type": "template", "x": 45, "y": 355, "title": "Mẫu từng có hợp đồng", "content": "Hi Sarah,\n\nI understand you want a quiet, editorial website that puts your architecture work first. I would start with the project gallery and a clear narrative for each case study, then develop the responsive page designs in Figma.\n\nLet’s confirm the number of pages and the content you already have before agreeing on milestones.\n\nBest regards,\nTrang", "sourceId": 10, "sourceOutcome": "won"}, {"id": "draft", "type": "draft", "x": 385, "y": 170, "title": "Bản nháp theo job hiện tại", "content": "Hi Sarah,\n\nYour dashboard needs to help users find their next action quickly. I would start by mapping the key user flows, then turn them into clear wireframes before refining the visual design in Figma.\n\nI can share the relevant examples from my portfolio and align the design direction with you before moving into the full screen set.\n\nMy proposed price is $900, subject to confirming the number of screens and revision rounds.\n\nCould you share your current product and the main workflows you want to improve?\n\nBest regards,\nTrang", "approach": "Bắt đầu bằng user flow, wireframe và thiết kế Figma.", "budget": "$900", "timeline": "7–10 ngày sau khi chốt phạm vi", "signature": "Trang", "language": "English"}, {"id": "review", "type": "review", "x": 725, "y": 65, "title": "Chấm điểm & cải thiện", "content": "", "evaluation": {"score": 84, "summary": "Thư nêu đúng mục tiêu dashboard và có cách triển khai rõ. Cần làm rõ số màn hình và mốc duyệt để báo giá thuyết phục hơn.", "strengths": ["Mở đầu gắn với mục tiêu giúp người dùng tìm hành động tiếp theo.", "Có quy trình: user flow → wireframe → thiết kế Figma.", "Giá được nêu cùng điều kiện xác nhận phạm vi."], "weaknesses": ["Chưa có ví dụ portfolio cụ thể sát với loại dashboard này.", "Chưa chia thời gian thành các mốc bàn giao."], "suggestions": ["Thêm một liên kết portfolio phù hợp từ hồ sơ thật.", "Đề xuất mốc duyệt wireframe trước khi hoàn thiện giao diện."], "criteria": [{"name": "Phù hợp yêu cầu job", "score": 90, "reason": "Bám vào dashboard và workflow của khách."}, {"name": "Độ tin cậy", "score": 75, "reason": "Có cách làm nhưng còn thiếu minh chứng dự án cụ thể."}, {"name": "Phạm vi & báo giá", "score": 82, "reason": "Có giá $900; cần xác nhận số màn hình và số vòng sửa."}, {"name": "Bước trao đổi tiếp theo", "score": 89, "reason": "Câu hỏi cuối giúp khách cung cấp workflow hiện tại."}]}, "inputSignature": "{\"requirements\":\"Looking for a designer to create a clear, modern dashboard for a small SaaS product. Deliverables: user flows, wireframes and a polished Figma design.\",\"body\":\"Hi Sarah,\\n\\nYour dashboard needs to help users find their next action quickly. I would start by mapping the key user flows, then turn them into clear wireframes before refining the visual design in Figma.\\n\\nI can share the relevant examples from my portfolio and align the design direction with you before moving into the full screen set.\\n\\nMy proposed price is $900, subject to confirming the number of screens and revision rounds.\\n\\nCould you share your current product and the main workflows you want to improve?\\n\\nBest regards,\\nTrang\",\"budget\":\"$900\",\"profile\":{\"name\":\"Trang\",\"services\":\"Thiết kế UI/UX, landing page và website\",\"experience\":\"Dữ liệu mẫu để xem bố cục; thay bằng kinh nghiệm thực tế của bạn.\",\"portfolio\":\"Portfolio mẫu\",\"tone\":\"Ngắn gọn, tự nhiên, chuyên nghiệp\"}}"}, {"id": "final", "type": "final", "x": 725, "y": 355, "title": "Bản sẵn sàng gửi", "content": "Hi Sarah,\n\nYour dashboard needs to help users find their next action quickly. I would start by mapping the key user flows, then turn them into clear wireframes before refining the visual design in Figma.\n\nI can share the relevant examples from my portfolio and align the design direction with you before moving into the full screen set.\n\nMy proposed price is $900, subject to confirming the number of screens and revision rounds.\n\nCould you share your current product and the main workflows you want to improve?\n\nBest regards,\nTrang"}], "edges": [{"from": "job", "to": "draft"}, {"from": "template", "to": "draft"}, {"from": "draft", "to": "review"}, {"from": "review", "to": "final"}, {"from": "draft", "to": "final"}], "scale": 0.95}}, {"id": 9, "kind": "proposal", "name": "Proposal · Ecommerce Product Page", "status": "Đã gửi", "jobId": "6", "clientId": "2", "budget": "$30/giờ", "body": "Hi Daniel,\n\nI can help simplify your product page and make the buying decision clearer. Let’s review the current page and agree on the priorities first.\n\nBest regards,\nTrang"}, {"id": 10, "kind": "sentproposal", "name": "Website kiến trúc · Đã có hợp đồng", "body": "Hi Sarah,\n\nI understand you want a quiet, editorial website that puts your architecture work first. I would start with the project gallery and a clear narrative for each case study, then develop the responsive page designs in Figma.\n\nLet’s confirm the number of pages and the content you already have before agreeing on milestones.\n\nBest regards,\nTrang", "sentAt": "2026-10-05T03:00:00Z", "outcome": "won", "jobId": 7, "jobName": "Brand Website for an Architecture Studio", "contractValue": "$1,500", "outcomeNotes": "Khách chấp nhận cách triển khai theo milestone.", "sourceProposalId": 90}, {"id": 11, "kind": "sentproposal", "name": "Landing page · Không có hợp đồng", "body": "Hi,\n\nI can help create your landing page. Please share the brand guidelines and content so we can confirm the scope.\n\nBest regards,\nTrang", "sentAt": "2026-10-06T04:00:00Z", "outcome": "lost", "jobName": "Landing Page Design for a Wellness Brand", "outcomeNotes": "Khách chọn freelancer khác.", "sourceProposalId": 91}], "profile": {"name": "Trang", "services": "Thiết kế UI/UX, landing page và website", "experience": "Dữ liệu mẫu để xem bố cục; thay bằng kinh nghiệm thực tế của bạn.", "portfolio": "Portfolio mẫu", "tone": "Ngắn gọn, tự nhiên, chuyên nghiệp"}, "letter": "Hi Sarah,\n\nYour dashboard needs to help users find their next action quickly. I would start by mapping the key user flows, then turn them into clear wireframes before refining the visual design in Figma.\n\nI can share the relevant examples from my portfolio and align the design direction with you before moving into the full screen set.\n\nMy proposed price is $900, subject to confirming the number of screens and revision rounds.\n\nCould you share your current product and the main workflows you want to improve?\n\nBest regards,\nTrang", "review": {"score": 84, "summary": "Thư nêu đúng mục tiêu dashboard và có cách triển khai rõ. Cần làm rõ số màn hình và mốc duyệt để báo giá thuyết phục hơn.", "strengths": ["Mở đầu gắn với mục tiêu giúp người dùng tìm hành động tiếp theo.", "Có quy trình: user flow → wireframe → thiết kế Figma.", "Giá được nêu cùng điều kiện xác nhận phạm vi."], "weaknesses": ["Chưa có ví dụ portfolio cụ thể sát với loại dashboard này.", "Chưa chia thời gian thành các mốc bàn giao."], "suggestions": ["Thêm một liên kết portfolio phù hợp từ hồ sơ thật.", "Đề xuất mốc duyệt wireframe trước khi hoàn thiện giao diện."], "criteria": [{"name": "Phù hợp yêu cầu job", "score": 90, "reason": "Bám vào dashboard và workflow của khách."}, {"name": "Độ tin cậy", "score": 75, "reason": "Có cách làm nhưng còn thiếu minh chứng dự án cụ thể."}, {"name": "Phạm vi & báo giá", "score": 82, "reason": "Có giá $900; cần xác nhận số màn hình và số vòng sửa."}, {"name": "Bước trao đổi tiếp theo", "score": 89, "reason": "Câu hỏi cuối giúp khách cung cấp workflow hiện tại."}]}};
 function demoRecordClientEvents(c,old,payload){const now=new Date().toISOString();if(!old.kind)c.clientCreatedAt=c.clientCreatedAt||now;const starts=c.clientGroup==='talk'&&c.clientStage==='discussing'&&(old.clientGroup!=='talk'||old.clientStage!=='discussing'),won=c.clientGroup==='active'&&!['active','archive'].includes(old.clientGroup);if(!c.clientTalkAt){if(payload.lastReplyDate&&c.clientGroup!=='archive')c.clientTalkAt=payload.lastReplyDate+'T00:00:00+07:00';else if(starts||won)c.clientTalkAt=now;}if(won&&!c.clientContractAt)c.clientContractAt=now;}
 window.CLIENT_DEMO=true;
-let demoRecords = structuredClone(DEMO.records), demoProfile = structuredClone(DEMO.profile);
+const SHARED_STUDIO_RECORDS_KEY='freelanceDesk.studioSharedRecords.v1';
+function loadSharedStudioRecords(base){
+  try{
+    const saved=JSON.parse(localStorage.getItem(SHARED_STUDIO_RECORDS_KEY)||'null');
+    if(!Array.isArray(saved))return base;
+    const map=new Map(base.map(r=>[r.id,r]));
+    for(const item of saved){
+      if(item&&['template','sentproposal'].includes(item.kind)&&item.id!=null)map.set(item.id,item);
+    }
+    return [...map.values()].sort((a,b)=>{
+      const ta=Date.parse(a.sentAt||'')||0, tb=Date.parse(b.sentAt||'')||0;
+      if(ta!==tb)return tb-ta;
+      return Number(b.id||0)-Number(a.id||0);
+    });
+  }catch{return base;}
+}
+function saveSharedStudioRecords(list){
+  try{
+    const shared=list.filter(r=>['template','sentproposal'].includes(r.kind));
+    localStorage.setItem(SHARED_STUDIO_RECORDS_KEY,JSON.stringify(shared));
+  }catch{}
+}
+let demoRecords = loadSharedStudioRecords(structuredClone(DEMO.records)), demoProfile = structuredClone(DEMO.profile);
 function demoTrack(j){if(!demoRecords.some(r=>r.kind==='project'&&r.jobId===j.id))demoRecords.push({id:Math.max(...demoRecords.map(r=>r.id))+1,kind:'project',jobId:j.id,name:j.name,budget:j.budget,clientInfo:j.clientInfo,sentAt:j.proposalSentAt,won:false,wonAt:null});}
 for(const j of [...demoRecords])if(j.kind==='job'&&j.proposalSent)demoTrack(j);
 window.fetch = async (url, options = {}) => {
@@ -330,9 +352,9 @@ window.fetch = async (url, options = {}) => {
  if(path==='/api/auth') result={required:false,authenticated:true};
  else if(path==='/api/settings' && method==='GET') result={profile:demoProfile,aiConfigured:true,aiModel:'AI mô phỏng',passwordConfigured:false,webhookPath:'/demo-webhook-khong-hoat-dong',channels:{slack:false,telegram:false},deliveries:[]};
  else if(path==='/api/settings') {demoProfile=payload; result={ok:true};}
- else if(path==='/api/records' && method==='GET') {for(const c of demoRecords){if(c.kind!=='client'||c.clientGroup!=='talk'||c.clientStage!=='new'||!/^\d{4}-\d{2}-\d{2}$/.test(c.clientInquiryDate||''))continue;const now=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());if((Date.parse(now)-Date.parse(c.clientInquiryDate))/86400000>=14&&(!c.lastReplyDate||c.lastReplyDate<c.clientInquiryDate))Object.assign(c,{clientGroup:'archive',clientStage:'closed-no-contract',status:'Đã hoàn thành',clientHadContract:'no',clientArchivedDate:now,clientLostReason:'silent',clientArchiveReason:'Khách mới chưa phản hồi sau 14 ngày từ tin hỏi.'});}result=demoRecords;}
- else if(path==='/api/records') {const id=payload.id || Math.max(0,...demoRecords.map(r=>r.id))+1; const old=demoRecords.find(r=>r.id===id)||{}; const saved=old.kind==='sentproposal'?{...old,interaction:payload.interaction||old.interaction,interactionAt:payload.interaction?new Date().toISOString():old.interactionAt,outcome:payload.outcome||old.outcome,outcomeNotes:payload.outcomeNotes||'',contractValue:payload.contractValue||''}:{...old,...payload,id};if(saved.kind==='client')demoRecordClientEvents(saved,old,payload);demoRecords=demoRecords.filter(r=>r.id!==id);demoRecords.unshift(saved);result=saved;}
- else if(path.startsWith('/api/records/')&&method==='DELETE') {demoRecords=demoRecords.filter(r=>r.id!==Number(path.split('/').pop()));result={ok:true};}
+ else if(path==='/api/records' && method==='GET') {demoRecords=loadSharedStudioRecords(demoRecords);for(const c of demoRecords){if(c.kind!=='client'||c.clientGroup!=='talk'||c.clientStage!=='new'||!/^\d{4}-\d{2}-\d{2}$/.test(c.clientInquiryDate||''))continue;const now=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());if((Date.parse(now)-Date.parse(c.clientInquiryDate))/86400000>=14&&(!c.lastReplyDate||c.lastReplyDate<c.clientInquiryDate))Object.assign(c,{clientGroup:'archive',clientStage:'closed-no-contract',status:'Đã hoàn thành',clientHadContract:'no',clientArchivedDate:now,clientLostReason:'silent',clientArchiveReason:'Khách mới chưa phản hồi sau 14 ngày từ tin hỏi.'});}result=demoRecords;}
+ else if(path==='/api/records') {const id=payload.id || Math.max(0,...demoRecords.map(r=>r.id))+1; const old=demoRecords.find(r=>r.id===id)||{}; const saved=old.kind==='sentproposal'?{...old,interaction:payload.interaction||old.interaction,interactionAt:payload.interaction?new Date().toISOString():old.interactionAt,outcome:payload.outcome||old.outcome,outcomeNotes:payload.outcomeNotes||'',contractValue:payload.contractValue||''}:{...old,...payload,id};if(saved.kind==='client')demoRecordClientEvents(saved,old,payload);demoRecords=demoRecords.filter(r=>r.id!==id);demoRecords.unshift(saved);if(['template','sentproposal'].includes(saved.kind))saveSharedStudioRecords(demoRecords);result=saved;}
+ else if(path.startsWith('/api/records/')&&method==='DELETE') {demoRecords=demoRecords.filter(r=>r.id!==Number(path.split('/').pop()));saveSharedStudioRecords(demoRecords);result={ok:true};}
  else if(path==='/api/projects/contract'){const p=demoRecords.find(r=>r.id===payload.id);p.won=payload.won;p.wonAt=p.won?(p.wonAt||new Date().toISOString()):null;for(const r of demoRecords)if(r.kind==='sentproposal'&&r.jobId===p.jobId)r.outcome=p.won?'won':'pending';result={ok:true};}
  else if(path==='/api/jobs/proposal-sent'){const j=demoRecords.find(r=>r.id===payload.id);j.proposalSent=payload.sent;j.proposalSentAt=payload.sent?(j.proposalSentAt||new Date().toISOString()):null;if(payload.sent)demoTrack(j);result={ok:true,proposalSent:j.proposalSent,proposalSentAt:j.proposalSentAt};}
  else if(path==='/api/jobs/interest'){const j=demoRecords.find(r=>r.id===payload.id);j.interested=payload.interested;j.interestExpiresAt=j.interested?new Date(Date.now()+7*86400000).toISOString():null;result={ok:true};}
@@ -1254,7 +1276,7 @@ const Studio = (() => {
     const job = records.find(r => r.kind === 'job' && String(r.id) === String(item.jobId));
     const defaults=quoteDefaults();
     const nodes = [
-      {id:'job',type:'job',x:60,y:60,title:job?.name || 'Job đang ứng tuyển',content:item.requirements || job?.notes || '',jobId:job?.id || '',budget:item.budget || job?.budget || ''},
+      {id:'job',type:'job',x:60,y:60,title:job?.name || item.jobTitle || 'Job đang ứng tuyển',content:item.requirements || job?.notes || '',jobId:job?.id || '',budget:item.budget || job?.budget || ''},
       {id:'template',type:'template',x:60,y:325,title:'Kho mẫu tham khảo',libraryMode:true,libraryExcluded:[],libraryPinned:[],content:'1. Nêu đúng mục tiêu của khách\n2. Kinh nghiệm liên quan có thật\n3. Cách giải quyết và phạm vi\n4. Giá / thời gian nếu đã rõ\n5. Câu hỏi để bắt đầu trao đổi'},
       {id:'outline',type:'outline',x:60,y:590,title:'Khung thư mẫu',content:'',...sharedOutline()},
       {id:'draft',type:'draft',x:430,y:60,title:'Bản nháp đầu tiên',content:item.body || '',approach:item.approach || '',budget:item.budget || '',timeline:item.timeline || '',signature:item.signature || defaults.signature || config?.profile?.name || '',language:item.language || defaults.language || 'English',instructions:item.instructions || ''},
@@ -1647,29 +1669,81 @@ const Studio = (() => {
     if(state.busy)$('#nodeInspector').querySelectorAll('input,textarea,select,button').forEach(el=>el.disabled=true);
   }
   function library(node){
+    if (window.__pendingLibrarySelection) {
+      const sel = window.__pendingLibrarySelection;
+      delete window.__pendingLibrarySelection;
+      if (sel.mode) node.librarySelectionMode = sel.mode;
+      if (Array.isArray(sel.selected)) node.librarySelected = sel.selected;
+      if (Array.isArray(sel.excluded)) node.libraryExcluded = sel.excluded;
+      if (Array.isArray(sel.pinned)) node.libraryPinned = sel.pinned;
+    }
     if(!node.libraryMode){node.libraryMode=true;dirty();draw();}
     let dialog=$('#templateLibraryDialog');if(!dialog){dialog=document.createElement('dialog');dialog.id='templateLibraryDialog';dialog.className='template-library-dialog';document.body.append(dialog);}dialog.setAttribute('aria-label','Kho mẫu tham khảo');let query='',source='all',limit=30;
     function paint(){const refs=TemplateLibrary.entries(records),target=state.edges.filter(e=>e.from===node.id).map(e=>get(e.to)).find(n=>n?.type==='draft'||n?.type==='final'),up=target?ancestors(target.id).filter(n=>n.type==='job'):[],selection=TemplateLibrary.choose(records,[node],up.map(n=>n.title+' '+n.content).join(' ')),manual=node.librarySelectionMode==='manual',picked=new Set(node.librarySelected||[]),available=refs.filter(r=>manual?picked.has(r.id):!(node.libraryExcluded||[]).includes(r.id)),excluded=new Set(node.libraryExcluded||[]),pinned=new Set(node.libraryPinned||[]),filtered=refs.filter(r=>(source==='all'||source==='won'&&r.outcome==='won'||r.source===source)&&(r.name+' '+r.body).toLowerCase().includes(query.toLowerCase()));
     dialog.innerHTML=`<div class=library-dialog-head><div><span class=eyebrow>MỘT KHO · NHIỀU THƯ THAM KHẢO</span><h2>Kho mẫu tham khảo <small>${refs.length}</small></h2><p>Lưu nhiều mẫu; mỗi lần viết chỉ lấy một nhóm liên quan với job.</p></div><button id=closeTemplateLibrary aria-label="Đóng kho mẫu">×</button></div><div class=library-mode-tabs role=group aria-label="Cách chọn mẫu"><button data-library-mode=auto aria-pressed="${!manual}">AI tự chắt lọc</button><button data-library-mode=manual aria-pressed="${manual}">Tôi chọn mẫu</button></div><div class=library-dialog-grid><section><div class=library-search><input id=librarySearch aria-label="Tìm mẫu thư" placeholder="Tìm tên hoặc nội dung mẫu…" value="${esc(query)}"><select id=librarySource aria-label="Nguồn mẫu">${[['all','Tất cả nguồn'],['sentproposal','Thư đã gửi'],['template','Mẫu lưu riêng'],['won','Từng có hợp đồng']].map(([id,label])=>`<option value=${id} ${id===source?'selected':''}>${label}</option>`).join('')}</select></div><div class=library-list>${filtered.slice(0,limit).map(r=>`<article class="library-letter ${(manual?!picked.has(r.id):excluded.has(r.id))?'excluded':''}"><div><h3>${esc(r.name)}</h3><span>${r.source==='sentproposal'?'Thư đã gửi':'Mẫu lưu riêng'}${r.outcome==='won'?' · Có hợp đồng':''}</span></div><div class=library-letter-actions><label><input type=checkbox data-library-use="${r.id}" ${(manual?picked.has(r.id):!excluded.has(r.id))?'checked':''}>${manual?'Chọn':'Cho đọc'}</label><button data-library-pin="${r.id}" aria-pressed="${pinned.has(r.id)}">${pinned.has(r.id)?'★ Đã ghim':'☆ Ghim'}</button></div><details><summary>Xem nội dung</summary><p>${esc(r.body)}</p></details></article>`).join('')||'<p class=library-empty>Chưa có mẫu phù hợp. Thêm mẫu ngoài hoặc lưu thư đã gửi vào kho.</p>'}</div>${filtered.length>limit?'<button id=moreLibraryLetters>Xem thêm mẫu</button>':''}<details class=library-add-form><summary>+ Thêm mẫu từ bên ngoài</summary><label>Tên mẫu<input id=externalTemplateName maxlength=1000></label><label>Nội dung thư<textarea id=externalTemplateBody></textarea></label><button id=saveExternalTemplate class=primary>Lưu vào kho</button><p id=externalTemplateError role=status></p></details></section><div class=library-selection role=complementary><span class=eyebrow>JOB → CHẮT LỌC → THƯ NHÁP</span><h3>${manual?'Bạn chọn '+available.length+' thư':'AI sẽ đọc '+available.length+' thư trong kho'}</h3><p>${manual?'AI chỉ đọc những thư bạn tích chọn, tổng hợp điểm phù hợp từ nhiều mẫu rồi viết.':'AI đọc các thư được cho phép theo từng nhóm, tổng hợp điểm phù hợp với job rồi viết thư mới.'}</p><strong class=library-mode-job>${esc(up[0]?.title||'Chưa nối thông tin job')}</strong>${manual?available.slice(0,20).map(r=>`<article><strong>${esc(r.name)}</strong></article>`).join(''): '<ol><li>Đối chiếu mô tả công việc.</li><li>Chắt lọc cách mở đầu, giải pháp và câu hỏi kết thúc.</li><li>Viết nháp bằng thông tin thật của bạn.</li></ol>'}<small>${manual?'Không bắt buộc chọn đúng 3–4 mẫu.':'Không chỉ chọn một thư và không dừng ở 8 mẫu. Kho lớn được xử lý theo nhiều nhóm.'}</small><button id=libraryWriteDraft class=primary>Chắt lọc & viết nháp</button><p id=libraryWriteError role=status></p></div></div>`;
-    dialog.querySelectorAll('[data-library-mode]').forEach(button=>button.onclick=()=>{node.librarySelectionMode=button.dataset.libraryMode;node.libraryMode=true;dirty();paint();draw();});
+    dialog.querySelectorAll('[data-library-mode]').forEach(button=>button.onclick=()=>{node.librarySelectionMode=button.dataset.libraryMode;node.libraryMode=true;dirty();paint();draw();if(typeof window.__applyIncomingJobContext==='function')window.__applyIncomingJobContext();});
     $('#libraryWriteDraft').onclick=()=>{if(manual&&!available.length){$('#libraryWriteError').textContent='Tích chọn ít nhất một mẫu.';return;}if(!target){$('#libraryWriteError').textContent='Nối kho mẫu vào node viết nháp trước.';return;}dialog.close();state.selected=target.id;setInspector(true);draw();inspect();runAI(target);};
     $('#closeTemplateLibrary').onclick=()=>{dialog.close();draw();inspect();};$('#librarySearch').oninput=e=>{query=e.target.value;const cursor=e.target.selectionStart;paint();$('#librarySearch').focus();$('#librarySearch').setSelectionRange(cursor,cursor);};$('#librarySource').onchange=e=>{source=e.target.value;paint();};if($('#moreLibraryLetters'))$('#moreLibraryLetters').onclick=()=>{limit+=30;paint();};
     dialog.querySelectorAll('[data-library-use]').forEach(input=>input.onchange=()=>{if(manual){const ids=new Set(node.librarySelected||[]);if(input.checked)ids.add(input.dataset.libraryUse);else ids.delete(input.dataset.libraryUse);node.librarySelected=[...ids];}else{const ids=new Set(node.libraryExcluded||[]);if(input.checked)ids.delete(input.dataset.libraryUse);else ids.add(input.dataset.libraryUse);node.libraryExcluded=[...ids];if(!input.checked)node.libraryPinned=(node.libraryPinned||[]).filter(id=>id!==input.dataset.libraryUse);}node.libraryMode=true;dirty();paint();draw();});
     dialog.querySelectorAll('[data-library-pin]').forEach(button=>button.onclick=()=>{const values=new Set(node.libraryPinned||[]),id=button.dataset.libraryPin;if(values.has(id))values.delete(id);else values.add(id);node.libraryPinned=[...values];node.libraryExcluded=(node.libraryExcluded||[]).filter(v=>v!==id);node.libraryMode=true;dirty();paint();draw();});
     $('#saveExternalTemplate').onclick=async()=>{const name=$('#externalTemplateName').value.trim(),body=$('#externalTemplateBody').value.trim();if(!name||!body){$('#externalTemplateError').textContent='Nhập tên mẫu và nội dung thư.';return;}const button=$('#saveExternalTemplate');button.disabled=true;try{await post('/api/records',{kind:'template',name,body});await refresh();node.libraryMode=true;dirty();paint();draw();}catch(error){$('#externalTemplateError').textContent=error.message;button.disabled=false;}};
-    }paint();dialog.showModal();
+    }paint();if(legacyStudioMode==='library')dialog.show();else dialog.showModal();
     if (legacyStudioMode === 'library') {
-      const submit = write => {
-        const names = TemplateLibrary.choose(records,[node],state.nodes.filter(n=>n.type==='job').map(n=>n.content).join(' ')).selected.map(item=>item.name);
-        parent.postMessage({type:'proposal-reference',names,write},location.origin);
+      let submitted = false;
+      const postTargetOrigin = location.origin === 'null' ? '*' : location.origin;
+      const collectSelected = () => {
+        const refs = TemplateLibrary.entries(records);
+        const manual = node.librarySelectionMode === 'manual';
+        const pinned = new Set(node.libraryPinned || []);
+        if (manual) {
+          const picked = new Set(node.librarySelected || []);
+          return refs
+            .filter(r => picked.has(r.id))
+            .sort((a, b) => Number(pinned.has(b.id)) - Number(pinned.has(a.id)) || a.name.localeCompare(b.name))
+            .map(r => ({...r, reason: pinned.has(r.id) ? 'Bạn ghim ưu tiên' : 'Bạn đã chọn'}));
+        }
+        const jobText = state.nodes.filter(n => n.type === 'job').map(n => (n.title || '') + ' ' + (n.content || '')).join(' ');
+        const chosen = TemplateLibrary.choose(records, [node], jobText).selected;
+        if (chosen.length) return chosen;
+        const excluded = new Set(node.libraryExcluded || []);
+        return refs.filter(r => !excluded.has(r.id)).slice(0, 3).map(r => ({...r, reason: 'Mẫu gợi ý trong kho'}));
       };
-      dialog.addEventListener('close',()=>submit(false),{once:true});
-      dialog.addEventListener('click',event=>{
-        if(!event.target.closest('#libraryWriteDraft'))return;
-        if(node.librarySelectionMode==='manual'&&!node.librarySelected?.length)return;
+      const submit = write => {
+        if (submitted) return;
+        submitted = true;
+        const items = collectSelected();
+        parent.postMessage({
+          type: 'proposal-reference',
+          mode: node.librarySelectionMode || 'auto',
+          names: items.map(item => item.name),
+          items: items.map(item => ({
+            id: item.id,
+            sourceId: item.sourceId || null,
+            name: item.name,
+            body: item.body,
+            source: item.source,
+            outcome: item.outcome || '',
+            reason: item.reason || ''
+          })),
+          selection: {
+            mode: node.librarySelectionMode || 'auto',
+            selected: node.librarySelected || [],
+            excluded: node.libraryExcluded || [],
+            pinned: node.libraryPinned || []
+          },
+          write
+        }, postTargetOrigin);
+      };
+      dialog.addEventListener('close', () => {
+        if (dialog.dataset.reloading === '1') return;
+        submit(false);
+      }, {once: true});
+      dialog.addEventListener('click', event => {
+        if (!event.target.closest('#libraryWriteDraft')) return;
+        if (node.librarySelectionMode === 'manual' && !node.librarySelected?.length) return;
         event.stopPropagation();
         submit(true);
-      },true);
+      }, true);
     }
   }
   function remember(node,label){
@@ -1819,7 +1893,30 @@ const Studio = (() => {
     document.querySelectorAll('[data-open-sent]').forEach(b=>b.onclick=()=>openSent(records.find(r=>r.id===Number(b.dataset.openSent))));
     document.querySelectorAll('[data-template-from-sent]').forEach(b=>b.onclick=()=>useSent(records.find(r=>r.id===Number(b.dataset.templateFromSent))));
   }
-  function useSent(record) {if(legacyStudioMode==='archive'){parent.postMessage({type:'proposal-reference',names:[record.name]},location.origin);return;}if(state?.nodes.length>=30)return notice('Workspace hỗ trợ tối đa 30 node.');if(!state)state=fresh({name:'Proposal mới'});if(state.busy)return notice('Đợi AI hoàn thành trước khi thêm mẫu.');const node={id:unique(),type:'template',title:record.name,content:record.body,sourceId:record.id,sourceOutcome:record.outcome,...freePosition()};state.nodes.push(node);const draft=state.nodes.find(n=>n.type==='draft');if(draft)state.edges.push({from:node.id,to:draft.id});state.selected=node.id;dirty();view='proposal';render();fit();notice('Đã thêm thư đã gửi làm node mẫu, nối vào thư nháp.');}
+  function useSent(record) {
+    if (legacyStudioMode === 'archive') {
+      const postTargetOrigin = location.origin === 'null' ? '*' : location.origin;
+      parent.postMessage({
+        type: 'proposal-reference',
+        mode: 'sent',
+        fromArchive: true,
+        names: [record.name],
+        items: [{
+          id: 's-' + record.id,
+          sourceId: record.id,
+          name: record.name,
+          body: record.body,
+          bodyVi: record.bodyVi || '',
+          source: 'sentproposal',
+          outcome: record.outcome || 'pending',
+          jobName: record.jobName || '',
+          reason: 'Lấy từ Thư đã gửi'
+        }],
+        write: false
+      }, postTargetOrigin);
+      return;
+    }
+    if(state?.nodes.length>=30)return notice('Workspace hỗ trợ tối đa 30 node.');if(!state)state=fresh({name:'Proposal mới'});if(state.busy)return notice('Đợi AI hoàn thành trước khi thêm mẫu.');const node={id:unique(),type:'template',title:record.name,content:record.body,sourceId:record.id,sourceOutcome:record.outcome,...freePosition()};state.nodes.push(node);const draft=state.nodes.find(n=>n.type==='draft');if(draft)state.edges.push({from:node.id,to:draft.id});state.selected=node.id;dirty();view='proposal';render();fit();notice('Đã thêm thư đã gửi làm node mẫu, nối vào thư nháp.');}
   function openSent(record) {
     $('#formTitle').textContent='Thư đã gửi · '+record.name;
     $('#fields').innerHTML=`<p class="hint">Bản nguyên văn được giữ cố định; bạn có thể cập nhật kết quả hợp đồng.</p><label>Nội dung đã gửi<textarea readonly class="sent-body">${esc(record.body)}</textarea></label>${choice('Kết quả','sentOutcome',Object.entries(outcomes),record.outcome)}${choice('Thông tin lượt xem / phản hồi (tùy chọn)','sentInteraction',[['unknown','Chưa rõ'],['not_viewed','Chưa được xem · theo thông tin bạn có'],['viewed','Đã được xem'],['replied','Khách đã phản hồi']],record.interaction||'unknown')}${field('Giá trị hợp đồng (nếu có)','contractValue',record.contractValue)}${area('Ghi chú phản hồi / lý do','outcomeNotes',record.outcomeNotes)}<button type="button" id="saveOutcome" class="primary">Lưu kết quả</button><button type="button" id="sentAsTemplate">Dùng làm node mẫu</button>`;
@@ -1890,7 +1987,12 @@ const UpworkMail = (() => {
 })();
 </script><script>
 const demoToday=Clients.day(),demoNow=new Date().toISOString();
-demoRecords=[{id:1,kind:'client',name:'John L.',clientGroup:'active',clientStage:'working',lastReplyDate:demoToday,nextAction:'Dựng hai video theo footage khách vừa gửi.',upworkMailUnread:true,mailNextAction:'Dựng hai video từ footage khách gửi; chuẩn bị bản nháp để gửi khách vào thứ Sáu.',nextActionSource:'mail-ai',mailTaskSignature:'john-task',mailActionMessageId:'john-new',mailActionStatus:{state:'completed',decision:'update',signature:'john-task'}},{id:2,kind:'client',name:'Maya R.',clientGroup:'talk',clientStage:'discussing',lastReplyDate:demoToday,nextAction:'Xác nhận phạm vi và ngân sách.'}];
+demoRecords=loadSharedStudioRecords([
+  ...structuredClone(DEMO.records).filter(r=>['template','sentproposal'].includes(r.kind)),
+  {id:12,kind:'template',name:'Dựng video YouTube · Mẫu mở đầu gọn',body:studioPreviewExamples.initial.en,sourceOutcome:'won'},
+  {id:1,kind:'client',name:'John L.',clientGroup:'active',clientStage:'working',lastReplyDate:demoToday,nextAction:'Dựng hai video theo footage khách vừa gửi.',upworkMailUnread:true,mailNextAction:'Dựng hai video từ footage khách gửi; chuẩn bị bản nháp để gửi khách vào thứ Sáu.',nextActionSource:'mail-ai',mailTaskSignature:'john-task',mailActionMessageId:'john-new',mailActionStatus:{state:'completed',decision:'update',signature:'john-task'}},
+  {id:2,kind:'client',name:'Maya R.',clientGroup:'talk',clientStage:'discussing',lastReplyDate:demoToday,nextAction:'Xác nhận phạm vi và ngân sách.'}
+]);
 const previewShift=(day,n)=>{const d=new Date(day+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const previewWeek=FocusInsights.build([],demoToday).start,previewMonth=demoToday.slice(0,7);
 demoRecords.push({id:101,kind:'project',name:'Video mẫu A',sentAt:previewWeek+'T10:00:00+07:00',won:false},{id:102,kind:'project',name:'Video mẫu B',sentAt:previewShift(previewWeek,1)+'T10:00:00+07:00',won:true,wonAt:previewShift(previewWeek,2)+'T10:00:00+07:00'},{id:103,kind:'project',name:'Job gửi từ kỳ trước',sentAt:previewShift(previewWeek,-20)+'T10:00:00+07:00',won:true,wonAt:previewWeek+'T10:00:00+07:00'},{id:104,kind:'project',name:'Thiết kế mẫu C',sentAt:previewMonth+'-01T10:00:00+07:00',won:false});
@@ -1954,15 +2056,72 @@ body.studio-mode{background:#dce5e2}body.studio-mode .studio-shell{border-color:
 .studio-node-tools [data-add-node=job]{background:#d7ece1;border-color:#9bc6ae;color:#205e43}.studio-node-tools [data-add-node=template]{background:#f8e7bf;border-color:#dfbd70;color:#805a18}.studio-node-tools [data-add-node=draft]{background:#dce8ff;border-color:#aac3ec;color:#2e5896}.studio-node-tools [data-add-node=review]{background:#eadef8;border-color:#c5a9e6;color:#7142a0}.studio-node-tools [data-add-node=final]{background:#ccece0;border-color:#88c5ac;color:#196b4c}
 #openStudioLibrary{background:#eadef8;border-color:#bea2df;color:#694093}#newWorkspace{background:#dce8f9;border-color:#abc4e5;color:#315c8d}#saveWorkspace{background:#247452;border-color:#1c6245;color:white;box-shadow:0 2px 4px #1b4c3b18}
 .canvas-toolbar #zoomIn,.canvas-toolbar #zoomOut{background:#dbe8e1;border-color:#acc5b7;color:#2b6047}.canvas-toolbar #fitCanvas{background:#dce9fb;border-color:#afc7e7;color:#315d91}.canvas-toolbar #arrangeNodes{background:#e7dcf4;border-color:#c5afdc;color:#694494}.canvas-toolbar #edgeStyle{background:#e2ebe7;border-color:#a9c2b5;color:#315b46}.canvas-toolbar #toggleInspector{background:#f8e9c9;border-color:#d9bd80;color:#805e21}.canvas-toolbar #expandStudio{background:#d2eadf;border-color:#9ac6b0;color:#255f45}.canvas-toolbar #undoGraph{background:#e6e9ec;border-color:#bbc5ce;color:#596a78}.canvas-toolbar button:disabled{opacity:.45}.studio-shell button:hover:not(:disabled){filter:brightness(.94)}.studio-shell button:focus-visible{outline:3px solid #4a92c3;outline-offset:2px}
-</style><script>function openStudioPreview() {
- if(!initialized){setTimeout(openStudioPreview,80);return;}
- Studio.open({name:'Proposal · YouTube Video Editor',requirements:'Edit YouTube footage with tighter pacing and a clear story. Share the first cut for feedback.',body:studioPreviewExamples.initial.en});
+</style><script> function openStudioPreview(jobCtx) {
+ if(!initialized){setTimeout(()=>openStudioPreview(jobCtx),80);return;}
+ const jobName = (typeof jobCtx?.name === 'string' && jobCtx.name.trim()) ? jobCtx.name.trim() : 'Proposal · YouTube Video Editor';
+ const jobNotes = (typeof jobCtx?.notes === 'string' && jobCtx.notes.trim()) ? jobCtx.notes.trim() : 'Edit YouTube footage with tighter pacing and a clear story. Share the first cut for feedback.';
+ Studio.open({name: jobName, jobTitle: jobName, requirements: jobNotes, body: studioPreviewExamples.initial.en});
+ const jobNode = document.querySelector('.flow-node.node-job strong');
+ if (jobNode) jobNode.textContent = jobName;
+ if (jobCtx?.selection && typeof jobCtx.selection === 'object') {
+   const tplNodeEl = document.querySelector('.flow-node.node-template');
+   if (tplNodeEl) {
+     // Restore saved library selection state onto active Studio template node via DOM/state hook
+     window.__pendingLibrarySelection = jobCtx.selection;
+   }
+ }
  document.querySelector('[data-node="draft"]')?.click();
 }
 if (legacyStudioMode === 'archive' || legacyStudioMode === 'library') {
   document.body.classList.add('embedded-studio-tools', 'embedded-' + legacyStudioMode);
+  let incomingJobContext = null;
+  function notifyParentSize() {
+    if (window.parent === window) return;
+    const h = Math.max(
+      document.documentElement.scrollHeight,
+      document.body.scrollHeight,
+      document.querySelector('#templateLibraryDialog[open]')?.scrollHeight + 24 || 0,
+      document.querySelector('#editor[open]')?.scrollHeight + 40 || 0,
+      540
+    );
+    window.parent.postMessage({type: 'studio-tools-resize', height: h}, location.origin === 'null' ? '*' : location.origin);
+  }
+  function applyIncomingJobContext() {
+    if (!incomingJobContext || legacyStudioMode !== 'library') return;
+    const jobTitleEl = document.querySelector('.library-mode-job');
+    if (typeof incomingJobContext.name === 'string' && incomingJobContext.name.trim()) {
+      document.querySelectorAll('.flow-node.node-job strong').forEach(el => { el.textContent = incomingJobContext.name; });
+      if (jobTitleEl) jobTitleEl.textContent = incomingJobContext.name;
+    }
+  }
+  window.__applyIncomingJobContext = applyIncomingJobContext;
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent) return;
+    if (event.origin !== location.origin && event.origin !== 'null') return;
+    if (event.data?.type === 'proposal-job-context') {
+      incomingJobContext = event.data;
+      if (initialized && legacyStudioMode === 'library') {
+        const dialog = document.querySelector('#templateLibraryDialog');
+        if (dialog?.open) {
+          dialog.dataset.reloading = '1';
+          dialog.close();
+          delete dialog.dataset.reloading;
+        }
+        openStudioPreview(incomingJobContext);
+        document.querySelector('#openStudioLibrary')?.click();
+        applyIncomingJobContext();
+        requestAnimationFrame(notifyParentSize);
+      }
+    } else if (event.data?.type === 'proposal-reload-records' && initialized) {
+      refresh().then(() => {
+        if (legacyStudioMode === 'archive') changeView('archive');
+        requestAnimationFrame(notifyParentSize);
+      });
+    }
+  });
   async function openEmbeddedTools() {
     if (!initialized) { setTimeout(openEmbeddedTools, 80); return; }
+    await refresh();
     if (legacyStudioMode === 'archive') {
       if (!records.some(record => record.kind === 'sentproposal')) {
         await post('/api/records', {
@@ -1977,18 +2136,31 @@ if (legacyStudioMode === 'archive' || legacyStudioMode === 'library') {
       }
       changeView('archive');
     } else {
-      openStudioPreview();
+      openStudioPreview(incomingJobContext);
       document.querySelector('#openStudioLibrary')?.click();
+      applyIncomingJobContext();
     }
+    new ResizeObserver(() => requestAnimationFrame(notifyParentSize)).observe(document.body);
+    requestAnimationFrame(notifyParentSize);
   }
   openEmbeddedTools();
 } else openStudioPreview();</script><style>
+body.embedded-studio-tools { scrollbar-width:thin; scrollbar-color:#b8ccc0 transparent; }
 body.embedded-studio-tools > :is(aside, #mobileMenu, #sidebarBackdrop) { display:none!important }
-body.embedded-studio-tools > main { margin:0; width:100%; max-width:none; padding:12px }
+body.embedded-studio-tools > main { margin:0; width:100%; max-width:none; padding:12px 14px }
 body.embedded-studio-tools main > :not(#content) { display:none!important }
-body.embedded-library > main { visibility:hidden }
-body.embedded-studio-tools :is(#editor, #templateLibraryDialog) { max-height:calc(100vh - 32px); overflow:auto; }
-body.embedded-archive #editor .sent-body { height:160px!important; min-height:100px!important; }
+body.embedded-library { background:#fff!important; overflow-y:auto!important; }
+body.embedded-library > main { display:none!important }
+body.embedded-library #templateLibraryDialog[open] { position:static!important; display:block!important; width:100%!important; max-width:none!important; max-height:none!important; margin:0!important; overflow:visible!important; border:0!important; border-radius:0!important; box-shadow:none!important; background:#fff!important; }
+body.embedded-library #templateLibraryDialog .library-dialog-head { padding:12px 18px!important; }
+body.embedded-library #templateLibraryDialog .library-mode-tabs { padding:8px 18px 0!important; }
+body.embedded-library #templateLibraryDialog .library-dialog-grid { grid-template-columns:minmax(0,1.25fr) minmax(240px,.85fr)!important; gap:14px!important; padding:12px 18px 16px!important; max-height:none!important; overflow:visible!important; align-items:start!important; }
+body.embedded-library #templateLibraryDialog .library-list { max-height:none!important; overflow:visible!important; }
+body.embedded-library #templateLibraryDialog .library-selection { position:sticky; top:12px; }
+body.embedded-library #templateLibraryDialog::backdrop { display:none!important }
+body.embedded-archive #editor[open] { max-height:calc(100vh - 24px); overflow:auto; }
+body.embedded-archive #editor .sent-body { height:150px!important; min-height:90px!important; }
+@media(max-width:680px){ body.embedded-library #templateLibraryDialog .library-dialog-grid { grid-template-columns:1fr!important; } body.embedded-library #templateLibraryDialog .library-selection { position:static; } }
 </style><style>.canvas-viewport{background-color:#dceee5!important;background-image:radial-gradient(#a2bfb0 1px,transparent 1px)!important}.studio-minimap{background:#cce2d5!important;border-color:#91b7a1!important;color:#315e49}.studio-minimap span{color:#315e49!important}#connections .flow-edge{stroke:#648f79}.flow-node{box-shadow:0 3px 10px #315c4612}</style><style>
 #nodeInspector .studio-quick-chat{display:grid;gap:9px;margin:12px 0;padding:11px;border:1px solid var(--line,#cbded2);border-radius:9px}
 #nodeInspector .studio-quick-chat h3,#nodeInspector .studio-chat-request{margin:0}
