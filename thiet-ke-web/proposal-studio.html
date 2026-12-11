@@ -36,9 +36,16 @@ summary{cursor:pointer;font-weight:700}.job summary small{display:block;font-wei
 .review-card dd{margin:1px 0 0;overflow-wrap:anywhere}.review-card dl{margin:0}
 .review-card blockquote{margin:8px 0;padding:6px 8px;border-left:2px solid #aa711d;background:#fffaf0}
 .review-card button{font-size:12px}.review details{margin-top:8px;padding:8px}.review details ul{margin-bottom:0}
-dialog{width:min(480px,92vw);border:1px solid var(--line);border-radius:14px;color:inherit;padding:16px}#studio-tools iframe{display:block;width:100%;height:780px;border:0;margin-top:8px}
+dialog{width:min(480px,92vw);border:1px solid var(--line);border-radius:14px;color:inherit;padding:16px}
+dialog.tools-dialog{width:min(880px,92vw);height:min(660px,88vh);max-height:90vh;margin:20px auto auto;padding:0;overflow:hidden;border-radius:16px;background:#fff;box-shadow:0 18px 48px #0c231c38}
+dialog.tools-dialog[open]{display:flex;flex-direction:column}
+dialog.tools-dialog .tools-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);background:#f6faf7;margin:0}
+dialog.tools-dialog .tools-bar strong{font-size:14px;color:#154b3b}
+dialog.tools-dialog iframe{display:block;width:100%;flex:1;min-height:0;height:100%;border:0;margin:0}
 .template-control{margin-top:10px;padding:8px 11px;background:#f2f7f3;border-radius:10px}
 .template-control button{margin-bottom:5px}
+.template-control .ref-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.template-control .clear-ref{padding:3px 9px;font-size:11px;margin:0}
 dialog::backdrop{background:#102c2655}
 dialog input, dialog select{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px}dialog .actions{margin-top:12px}[hidden]{display:none!important}
 @media(max-width:1100px){main{grid-template-columns:minmax(200px,.75fr) minmax(0,1.8fr)}.review{grid-column:1/-1}}
@@ -62,7 +69,7 @@ dialog input, dialog select{width:100%;padding:8px;border:1px solid var(--line);
   <h2 id="job-heading">Mô tả job</h2>
   <label for="job" id="job-name">Dựng video YouTube nhiều camera</label>
   <textarea id="job">Edit long-form YouTube videos. Sync multicam footage, clean up audio, and produce a first cut for feedback.</textarea>
-  <div class="template-control"><button id="library">Kho mẫu thư</button><p id="reference" class="muted">Tự chọn theo mô tả job</p></div>
+  <div class="template-control"><div class="ref-row"><button id="library">Kho mẫu thư</button><button type="button" id="clear-reference" class="clear-ref" hidden>Về tự động</button></div><p id="reference" class="muted">Tự chọn theo mô tả job</p></div>
   <button id="generate" class="primary">Viết thư báo giá</button>
   <p class="muted">ChatGPT qua Toolkit · chế độ xem thử</p>
 </section>
@@ -72,7 +79,7 @@ dialog input, dialog select{width:100%;padding:8px;border:1px solid var(--line);
     <div><label for="en">Tiếng Anh</label><textarea id="en" lang="en" spellcheck="false"></textarea></div>
     <div><label for="vi">Tiếng Việt</label><textarea id="vi"></textarea></div>
   </div>
-  <div class="actions"><p id="notice" role="status" class="muted"></p><button id="copy" class="primary">Sao chép thư</button></div>
+  <div class="actions"><p id="notice" role="status" class="muted"></p><button type="button" id="mark-sent">Lưu vào Thư đã gửi</button><button id="copy" class="primary">Sao chép thư</button></div>
 </section>
 <aside class="panel review" aria-labelledby="review-heading">
   <div class="review-head">
@@ -96,9 +103,9 @@ dialog input, dialog select{width:100%;padding:8px;border:1px solid var(--line);
     <div class="actions"><button value="cancel" formnovalidate>Hủy</button><button class="primary" value="apply">Áp dụng</button></div>
   </form>
 </dialog>
-<section id="studio-tools" hidden>
-  <div class="actions"><button type="button" id="back-to-draft">Quay lại bản soạn</button></div>
-</section>
+<dialog id="studio-tools" class="tools-dialog" aria-label="Kho mẫu thư và thư đã gửi">
+  <div id="tools-bar" class="tools-bar"><strong id="tools-title">Thư đã gửi</strong><button type="button" id="back-to-draft">Đóng</button></div>
+</dialog>
 <script>
 const byId = id => document.getElementById(id);
 const job = byId('job');
@@ -178,62 +185,186 @@ function assess() {
   byId('next-detail').hidden = !question;
   byId('review-status').hidden = true;
 }
+const SHARED_STUDIO_RECORDS_KEY = 'freelanceDesk.studioSharedRecords.v1';
+const knownTranslations = {
+  10: 'Chào Sarah,\n\nTôi hiểu bạn muốn một website mang phong cách biên tập tinh tế, đặt các dự án kiến trúc làm trọng tâm. Tôi sẽ bắt đầu với thư viện dự án và mạch kể rõ ràng cho từng case study, sau đó triển khai thiết kế responsive trên Figma.\n\nMình cùng xác nhận số trang và phần nội dung bạn đã có trước khi thống nhất các mốc bàn giao nhé.\n\nTrân trọng,\nTrang',
+  11: 'Chào bạn,\n\nTôi có thể hỗ trợ thiết kế landing page cho bạn. Bạn vui lòng gửi bộ nhận diện thương hiệu và nội dung để mình xác nhận phạm vi công việc nhé.\n\nTrân trọng,\nTrang',
+  12: sample.vi
+};
+let selectedRefs = [];
+let librarySelection = null;
+function applySignature(text, closing, name) {
+  const marker = '\n' + closing + '\n';
+  const alt = '\nBest regards,\n';
+  let value = String(text || '').trim();
+  if (closing === 'Best,' && value.includes(alt)) {
+    const idx = value.lastIndexOf(alt);
+    return value.slice(0, idx) + '\n\nBest,\n' + name;
+  }
+  const idx = value.lastIndexOf(marker);
+  if (idx >= 0) return value.slice(0, idx + marker.length) + name;
+  return value ? value + '\n\n' + closing + '\n' + name : '';
+}
+function renderReferenceState() {
+  const hasSelected = selectedRefs.length > 0;
+  byId('clear-reference').hidden = !hasSelected;
+  byId('reference').textContent = hasSelected
+    ? 'Đang tham khảo (' + selectedRefs.length + '): ' + selectedRefs.map(r => r.name).join(', ')
+    : 'Tự chọn theo mô tả job';
+}
+function buildDraftFromSelection() {
+  const sig = byId('signature').value.trim() || 'Trang Tran';
+  if (!selectedRefs.length) {
+    return {
+      en: applySignature(sample.en, 'Best,', sig),
+      vi: applySignature(sample.vi, 'Trân trọng,', sig),
+      sourceLabel: 'bản mẫu mặc định'
+    };
+  }
+  const primary = selectedRefs[0];
+  const refEn = applySignature(primary.body || sample.en, 'Best,', sig);
+  let refVi = primary.bodyVi || knownTranslations[primary.sourceId] || '';
+  if (refVi) {
+    refVi = applySignature(refVi, 'Trân trọng,', sig);
+  } else {
+    const refNames = selectedRefs.map(r => r.name).join(', ');
+    refVi = 'Chào bạn,\n\n[Bản nháp tham khảo từ: ' + refNames + ']\n\nNội dung tiếng Anh ở cột bên trái được lấy theo mẫu bạn đã chọn để bám sát cấu trúc và giọng văn của thư này. Bạn có thể chỉnh lại chi tiết theo mô tả job ở cột trái trước khi gửi.\n\nTrân trọng,\n' + sig;
+  }
+  return { en: refEn, vi: refVi, sourceLabel: primary.name };
+}
 let saved;
 try { saved = JSON.parse(localStorage.getItem('freelance-studio-bilingual-v1')); } catch {}
 en.value = saved?.en ?? sample.en;
 vi.value = saved?.vi ?? sample.vi;
 if (typeof saved?.job === 'string') job.value = saved.job;
+if (Array.isArray(saved?.selectedRefs)) selectedRefs = saved.selectedRefs;
+if (saved?.librarySelection) librarySelection = saved.librarySelection;
+renderReferenceState();
 for (const field of [job,en,vi]) field.oninput = () => { byId('review-status').hidden = false; };
 byId('rescore').onclick = assess;
-byId('generate').onclick = () => {
+function generateDraft(skipConfirm = false) {
   if (!job.value.trim()) { job.focus(); return notice('Nhập mô tả job trước khi viết thư.'); }
-  if ((en.value !== sample.en || vi.value !== sample.vi) && !confirm('Thay nội dung hai bản thư bằng bản mô phỏng mới?')) return;
-  en.value = useReference ? sample.en : 'Hi,\n\nCould you share a reference video and the target runtime?\n\nBest,\nTrang Tran';
-  vi.value = useReference ? sample.vi : 'Chào bạn,\n\nBạn có thể gửi video tham khảo và cho biết thời lượng mong muốn không?\n\nTrân trọng,\nTrang Tran';
+  const next = buildDraftFromSelection();
+  const changedByUser = (en.value !== sample.en || vi.value !== sample.vi) && en.value !== next.en;
+  if (!skipConfirm && changedByUser && !confirm('Thay nội dung hai bản thư bằng bản soạn theo mẫu đã chọn?')) return;
+  en.value = next.en;
+  vi.value = next.vi;
   assess();
-  notice('Đã tạo thư mẫu.');
+  notice(selectedRefs.length ? 'Đã viết thư tham khảo từ: ' + selectedRefs.map(r => r.name).join(', ') + '.' : 'Đã tạo thư mẫu.');
+}
+byId('generate').onclick = () => generateDraft(false);
+byId('clear-reference').onclick = () => {
+  selectedRefs = [];
+  librarySelection = null;
+  renderReferenceState();
+  notice('Đã chuyển về chế độ tự chọn mẫu theo mô tả job.');
 };
 byId('save').onclick = () => {
   try {
-    localStorage.setItem('freelance-studio-bilingual-v1',JSON.stringify({en:en.value,vi:vi.value,job:job.value}));
+    localStorage.setItem('freelance-studio-bilingual-v1', JSON.stringify({
+      en: en.value, vi: vi.value, job: job.value, selectedRefs, librarySelection
+    }));
     notice('Đã lưu bản nháp trên trình duyệt.');
   } catch { notice('Trình duyệt không lưu được bản nháp.'); }
+};
+byId('mark-sent').onclick = () => {
+  const body = en.value.trim();
+  if (!body) { en.focus(); return notice('Bản thư tiếng Anh đang trống.'); }
+  if (!confirm('Bạn đã gửi thư này trên Upwork? Lưu nguyên văn vào kho Thư đã gửi.')) return;
+  try {
+    const existing = JSON.parse(localStorage.getItem(SHARED_STUDIO_RECORDS_KEY) || '[]');
+    const list = Array.isArray(existing) ? existing : [];
+    const duplicate = list.find(r => r.kind === 'sentproposal' && r.body === en.value);
+    if (duplicate) {
+      return notice('Thư với nội dung này đã có trong kho Thư đã gửi.');
+    }
+    const jobTitle = byId('job-name').textContent.trim() || 'Job nhập thủ công';
+    const scoreText = byId('score').textContent.trim();
+    const record = {
+      id: Date.now(),
+      kind: 'sentproposal',
+      name: jobTitle + ' · ' + new Date().toLocaleDateString('vi-VN'),
+      jobName: jobTitle,
+      body: en.value,
+      bodyVi: vi.value,
+      sentAt: new Date().toISOString(),
+      outcome: 'pending',
+      reviewAtSend: /^\d+$/.test(scoreText) ? { score: Number(scoreText) } : null
+    };
+    list.unshift(record);
+    localStorage.setItem(SHARED_STUDIO_RECORDS_KEY, JSON.stringify(list));
+    if (toolsFrame?.contentWindow) {
+      toolsFrame.contentWindow.postMessage({type: 'proposal-reload-records'}, location.origin === 'null' ? '*' : location.origin);
+    }
+    notice('Đã lưu nguyên văn vào Thư đã gửi. Bấm "Thư đã gửi" để xem hoặc cập nhật kết quả.');
+  } catch {
+    notice('Không lưu được vào kho Thư đã gửi trên trình duyệt.');
+  }
 };
 byId('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(en.value); notice('Đã sao chép thư tiếng Anh.'); }
   catch { en.focus(); en.select(); notice('Nhấn Ctrl+C hoặc ⌘C để sao chép thư.'); }
 };
-let useReference = true;
 let toolsFrame;
 const tools = byId('studio-tools');
-const composer = document.querySelector('main');
 function closeTools() {
   toolsFrame?.remove();
   toolsFrame = null;
-  tools.hidden = true;
-  composer.hidden = false;
+  if (tools.open) tools.close();
 }
 function openTools(mode) {
   const frame = document.createElement('iframe');
   frame.title = mode === 'archive' ? 'Thư đã gửi' : 'Kho mẫu thư';
-  frame.src = '../mo-phong-studio-khung-thu-mau.html?embedded=' + mode;
+  frame.src = '../mo-phong-studio-khung-thu-mau.html?v=8&embedded=' + mode;
+  byId('tools-bar').hidden = mode === 'library';
+  byId('tools-title').textContent = mode === 'archive' ? 'Thư đã gửi' : 'Kho mẫu thư';
+  frame.addEventListener('load', () => {
+    if (mode === 'library') {
+      frame.contentWindow.postMessage({
+        type: 'proposal-job-context',
+        name: byId('job-name').textContent.trim(),
+        notes: job.value,
+        selection: librarySelection
+      }, location.origin === 'null' ? '*' : location.origin);
+    }
+  }, {once: true});
   toolsFrame?.remove();
   toolsFrame = frame;
   tools.append(frame);
-  composer.hidden = true;
-  tools.hidden = false;
+  if (!tools.open) tools.showModal();
 }
+tools.addEventListener('click', event => {
+  if (event.target === tools) closeTools();
+});
+tools.addEventListener('close', () => {
+  toolsFrame?.remove();
+  toolsFrame = null;
+});
 byId('back-to-draft').onclick = closeTools;
 byId('library').onclick = () => openTools('library');
 byId('sent').onclick = () => openTools('archive');
 window.addEventListener('message', event => {
-  if (event.source !== toolsFrame?.contentWindow || event.origin !== location.origin ||
-      event.data?.type !== 'proposal-reference' || !Array.isArray(event.data.names)) return;
-  const names = event.data.names.filter(name => typeof name === 'string');
-  useReference = names.length > 0;
-  byId('reference').textContent = names.join(', ') || 'Tự chọn theo mô tả job';
+  if (event.source !== toolsFrame?.contentWindow) return;
+  if (event.origin !== location.origin && event.origin !== 'null') return;
+  if (event.data?.type === 'studio-tools-resize') {
+    return;
+  }
+  if (event.data?.type !== 'proposal-reference' || !Array.isArray(event.data.names)) return;
+  const items = Array.isArray(event.data.items) ? event.data.items.filter(item => item && typeof item.name === 'string') : [];
+  if (items.length) {
+    selectedRefs = items;
+  } else {
+    const names = event.data.names.filter(name => typeof name === 'string');
+    selectedRefs = names.map(name => ({name, body: ''}));
+  }
+  if (event.data.selection) librarySelection = event.data.selection;
+  renderReferenceState();
   closeTools();
-  if (event.data.write) byId('generate').click();
+  if (event.data.write || event.data.fromArchive) {
+    generateDraft(true);
+  } else if (selectedRefs.length) {
+    notice('Đã chọn mẫu tham khảo: ' + selectedRefs.map(r => r.name).join(', ') + '.');
+  }
 });
 byId('customize').onclick = () => byId('custom-dialog').showModal();
 byId('custom-form').onsubmit = event => {
@@ -253,7 +384,13 @@ assess();
 if (window.frameElement) {
   document.body.classList.add('embedded');
   const frame = window.frameElement;
-  const fit = () => { frame.style.height = Math.ceil(document.body.getBoundingClientRect().height) + 'px'; };
+  let rafId = 0;
+  const fit = () => {
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(() => {
+      frame.style.height = Math.ceil(document.body.getBoundingClientRect().height) + 'px';
+    });
+  };
   new ResizeObserver(fit).observe(document.body);
   fit();
   window.addEventListener('message', event => {
