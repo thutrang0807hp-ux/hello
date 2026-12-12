@@ -1,5 +1,5 @@
 const $ = selector => document.querySelector(selector);
-const names = {editors: 'Làm việc với Editor', invoice: 'Hóa đơn',reply: 'Trả lời khách', analytics:'Phân tích', project:'Quản lý dự án', client: 'Khách hàng', job: 'Cơ hội công việc', proposal: 'Proposal Studio', archive: 'Thư đã gửi', settings: 'Hồ sơ & kết nối'};
+const names = {editors: 'Làm việc với Editor', clientWork: 'Việc khách (Trello)', inbox: 'Hộp thư đa kênh', invoice: 'Hóa đơn',reply: 'Trả lời khách', analytics:'Phân tích', project:'Quản lý dự án', client: 'Khách hàng', job: 'Cơ hội công việc', proposal: 'Proposal Studio', archive: 'Thư đã gửi', settings: 'Hồ sơ & kết nối'};
 const statuses = {client: ['Tiềm năng', 'Đang trao đổi', 'Đang làm việc', 'Đã hoàn thành'], job: ['Đã lưu', 'Đã gửi proposal', 'Phỏng vấn', 'Đã nhận việc', 'Đã đóng'], proposal: ['Bản nháp', 'Đã gửi', 'Được phản hồi']};
 let records = [], view = new URLSearchParams(location.search).get('gmail')==='connected'?'client':'overview', editing = null, config = null, initialized = false, pollTimer;
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -89,8 +89,10 @@ async function refresh(silent = false) {
     const unreadJobs=records.filter(r=>r.kind==='job'&&r.unread).length;
     updateTabBadge(unreadJobs);
     if (!unchanged || !$('#feedStatus').querySelector('.unread-feed-badge')) $('#feedStatus').innerHTML=`<span class=unread-feed-badge ${unreadJobs?'data-has-unread':''}><strong>${unreadJobs}</strong> job chưa đọc</span><span class=feed-update-note>Cập nhật mỗi 10 giây khi mở web</span>`;
-    if (!['settings', 'proposal', 'archive', 'reply', 'invoice', 'editors'].includes(view) && (!silent || (!unchanged && (!recordsVersion || recordsVersion!==lastRenderedVersion)) || (pendingChanged&&['client','overview'].includes(view))) && !(silent&&view==='client'&&document.activeElement?.matches('[data-client-pause-reason],[data-client-pause-note],[data-client-test-date]'))) render();
+    if (!['settings', 'proposal', 'archive', 'reply', 'invoice', 'editors', 'clientWork', 'inbox'].includes(view) && (!silent || (!unchanged && (!recordsVersion || recordsVersion!==lastRenderedVersion)) || (pendingChanged&&['client','overview'].includes(view))) && !(silent&&view==='client'&&document.activeElement?.matches('[data-client-pause-reason],[data-client-pause-note],[data-client-test-date]'))) render();
     if (typeof Editors !== 'undefined') Editors.syncIfIdle();
+    if (typeof ClientWork !== 'undefined') ClientWork.syncIfIdle();
+    if (typeof OmnichannelInbox !== 'undefined') OmnichannelInbox.syncIfIdle();
   } catch (error) {if (!silent) notice(error.message); else $('#feedStatus').textContent = 'Mất kết nối · Đang chờ tải lại';}
 }
 function render() {
@@ -102,13 +104,15 @@ function render() {
   document.body.classList.toggle('invoice-mode', view === 'invoice');
   document.body.classList.toggle('reply-mode', view === 'reply');
   document.body.classList.toggle('editors-mode', view === 'editors');
+  document.body.classList.toggle('client-work-mode', view === 'clientWork');
+  document.body.classList.toggle('inbox-mode', view === 'inbox');
   if(typeof USContext!=='undefined') USContext.sync();
   document.querySelectorAll('nav button[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === view || (b.dataset.view === 'job' && view === 'project') || (b.dataset.view==='overview'&&view==='analytics') || (b.dataset.view==='proposal'&&view==='archive')));
   $('#breadcrumb').textContent = view === 'overview' ? 'TỔNG QUAN' : names[view].toUpperCase();
   $('#title').textContent = view === 'overview' ? 'Một nơi cho mọi cơ hội.' : names[view];
-  $('#subtitle').textContent = ({overview: 'Job mới, khách hàng và lời chào hàng — trong một không gian riêng.', editors: 'Theo dõi tiến độ tuần, lịch rảnh/bận kiểu Google Calendar và công từng Editor.', client: 'Ghi nhớ từng cuộc trao đổi và lần liên hệ tiếp theo.', job: 'Đọc mô tả, đánh giá và lưu những cơ hội bạn quan tâm.', proposal: 'Soạn thư cùng AI, chỉnh sửa và lưu lại trước khi gửi.', settings: 'Cho AI hiểu công việc của bạn, kết nối nguồn job và kênh thông báo.'})[view];
-  $('.notification-bar').hidden=['overview','analytics','proposal','archive','project','reply','invoice','editors'].includes(view);
-  (['overview','analytics','reply','invoice','editors'].includes(view)?$('header'):$('.notification-bar')).append($('#logout'));
+  $('#subtitle').textContent = ({overview: 'Job mới, khách hàng và lời chào hàng — trong một không gian riêng.', editors: 'Theo dõi tiến độ tuần, lịch rảnh/bận kiểu Google Calendar và công từng Editor.', clientWork: 'Bảng Kanban 4 cột quản lý việc khách từ lúc chốt tới khi tiền về ví.', inbox: 'Khung hộp thư hợp nhất đa kênh: dịch offline EN → VI và đẩy thẳng sang bảng việc.', client: 'Ghi nhớ từng cuộc trao đổi và lần liên hệ tiếp theo.', job: 'Đọc mô tả, đánh giá và lưu những cơ hội bạn quan tâm.', proposal: 'Soạn thư cùng AI, chỉnh sửa và lưu lại trước khi gửi.', settings: 'Cho AI hiểu công việc của bạn, kết nối nguồn job và kênh thông báo.'})[view];
+  $('.notification-bar').hidden=['overview','analytics','proposal','archive','project','reply','invoice','editors','clientWork','inbox'].includes(view);
+  (['overview','analytics','reply','invoice','editors','clientWork','inbox'].includes(view)?$('header'):$('.notification-bar')).append($('#logout'));
   const overviewNavigation=$('#overviewNavigation');
   overviewNavigation.hidden=!['overview','analytics'].includes(view);
   if(!overviewNavigation.hidden){
@@ -145,6 +149,18 @@ function render() {
     for (const selector of ['#stats','#add','.toolbar','#bottom']) $(selector).hidden=true;
     $('#subtitle').textContent='Theo dõi tiến độ tuần, lịch rảnh/bận kiểu Google Calendar và công từng Editor.';
     if (typeof Editors !== 'undefined') Editors.mount();
+    return;
+  }
+  if (view === 'clientWork') {
+    for (const selector of ['#stats','#add','.toolbar','#bottom']) $(selector).hidden=true;
+    $('#subtitle').textContent='Bảng Kanban 4 cột quản lý việc khách từ lúc chốt tới khi tiền về ví.';
+    if (typeof ClientWork !== 'undefined') ClientWork.mount();
+    return;
+  }
+  if (view === 'inbox') {
+    for (const selector of ['#stats','#add','.toolbar','#bottom']) $(selector).hidden=true;
+    $('#subtitle').textContent='Khung hộp thư hợp nhất đa kênh: dịch offline EN → VI và đẩy thẳng sang bảng việc.';
+    if (typeof OmnichannelInbox !== 'undefined') OmnichannelInbox.mount();
     return;
   }
   if (view === 'reply') {
