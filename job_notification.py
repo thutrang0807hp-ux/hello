@@ -20,12 +20,21 @@ def number(value):
         return None
 
 
+def client_hire_rate(client):
+    c = client or {}
+    hires, posted = (number(c.get(k)) for k in ('totalHires', 'totalJobsPosted'))
+    rate = number(c.get('hireRate'))
+    if rate is not None and rate > 100:
+        rate = None
+    if rate is None and hires is not None and posted is not None and posted > 0 and hires <= posted:
+        rate = 100 * hires / posted
+    return rate, hires, posted
+
+
 def customer_stars(job):
-    c=job.get('clientInfo') or {}
-    rating,hires,posted=(number(c.get(k)) for k in ('rating','totalHires','totalJobsPosted'))
-    rate=number(c.get('hireRate'))
-    if rate is not None and rate>100:rate=None
-    if rate is None and hires is not None and posted is not None and posted>0 and hires<=posted:rate=100*hires/posted
+    c = job.get('clientInfo') or {}
+    rating = number(c.get('rating'))
+    rate, hires, _ = client_hire_rate(c)
     components=[]
     if rating is not None and 0<rating<=5:components.append((rating,.45))
     if hires is not None:components.append((5 if hires>=50 else 4 if hires>=20 else 3 if hires>=5 else 2 if hires>=1 else 1,.25))
@@ -130,6 +139,22 @@ def english_notice(job, *, now=None):
     facts='Ngân sách: '+value(job.get('budget'))+' · Khách: '+value(client.get('country'))
     rating=number(client.get('rating'))
     if rating is not None and 0<rating<=5:facts+=f'\nSao Upwork: {rating:g}/5'
+    rate, hires, posted = client_hire_rate(client)
+    spent = number(client.get('totalSpent'))
+    spend_parts = []
+    if spent is not None:
+        avg = f' (~${spent / hires:,.0f}/lần)' if hires and hires > 0 else ''
+        spend_parts.append(f'Tổng chi: ${spent:,.0f}{avg}')
+    if hires is not None:
+        spend_parts.append(f'Đã thuê: {hires:g}')
+    if spend_parts:
+        facts += '\n' + ' · '.join(spend_parts)
+    if rate is not None:
+        ratio = f' ({hires:g}/{posted:g} job)' if hires is not None and posted is not None and posted > 0 else ''
+        warn = ' ⚠️ Thấp' if rate < 35 else ''
+        facts += f'\nTỷ lệ thuê: {round(rate)}%{ratio}{warn}'
+    else:
+        facts += '\nTỷ lệ thuê: Chưa có dữ liệu (nguồn feed chưa gửi)'
     facts += '\nHồ sơ đã nộp: ' + proposal_label(job.get('proposalsTier'))
     now = now or datetime.now(timezone.utc)
     published = posting_age(job.get('publishedAt'), now)
