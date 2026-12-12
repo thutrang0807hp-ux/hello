@@ -91,15 +91,20 @@ const Studio = (() => {
   }
   function setInspector(open){inspectorOpen=open;$('.studio-workarea').classList.toggle('inspector-open',open);$('#toggleInspector').textContent=open?'Đóng nội dung':'Nội dung node';$('#toggleInspector').setAttribute('aria-expanded',String(open));if(open)inspect();}
   function arrange(){if(state.busy)return;const levels=new Map();function level(id,seen=new Set()){if(levels.has(id))return levels.get(id);if(seen.has(id))return 0;const next=new Set(seen);next.add(id);const incoming=state.edges.filter(e=>e.to===id&&get(e.from));const value=incoming.length?1+Math.max(...incoming.map(e=>level(e.from,next))):0;levels.set(id,value);return value;}const counts=new Map();for(const node of state.nodes){const col=level(node.id),row=counts.get(col)||0;node.x=60+col*370;node.y=60+row*265;counts.set(col,row+1);}dirty();draw();fit();}
-  function zoom(value,cx,cy) {const v=$('#canvasViewport'),rect=v.getBoundingClientRect(),px=cx==null?v.clientWidth/2:cx-rect.left,py=cy==null?v.clientHeight/2:cy-rect.top,wx=(v.scrollLeft+px)/state.scale,wy=(v.scrollTop+py)/state.scale;state.scale=Math.max(.25,Math.min(2,value));draw();v.scrollLeft=wx*state.scale-px;v.scrollTop=wy*state.scale-py;}
-  function minimap(maxX,maxY){const map=$('#studioMinimap');if(!map)return;map.innerHTML=`<span>TOÀN BỘ LUỒNG</span><svg viewBox="0 0 ${maxX} ${maxY}" role="group" aria-label="Đi đến node">${state.edges.map(e=>{const a=get(e.from),b=get(e.to);return a&&b?`<line x1="${a.x+280}" y1="${a.y+100}" x2="${b.x}" y2="${b.y+100}"/>`:'';}).join('')}${state.nodes.map(n=>`<rect data-map-node="${esc(n.id)}" x="${n.x}" y="${n.y}" width="280" height="210" rx="18" tabindex="0" role="button" aria-label="Đi đến ${esc(n.title)}" class="map-${n.type} ${n.id===state.selected?'selected':''}"/>`).join('')}</svg>`;map.querySelectorAll('[data-map-node]').forEach(el=>{const go=()=>{const n=get(el.dataset.mapNode),v=$('#canvasViewport');state.selected=n.id;if(state.scale<.65)zoom(.85);else draw();if(inspectorOpen)inspect();v.scrollLeft=(n.x+140)*state.scale-v.clientWidth/2;v.scrollTop=(n.y+105)*state.scale-v.clientHeight/2;};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});}
+  function zoom(value,cx,cy) {const v=$('#canvasViewport'),rect=v.getBoundingClientRect(),px=cx==null?v.clientWidth/2:cx-rect.left,py=cy==null?v.clientHeight/2:cy-rect.top,wx=(v.scrollLeft+px)/state.scale,wy=(v.scrollTop+py)/state.scale;state.scale=Math.max(.25,Math.min(2,value));resizeCanvas();v.scrollLeft=wx*state.scale-px;v.scrollTop=wy*state.scale-py;}
+  function minimap(maxX,maxY){const map=$('#studioMinimap');if(!map)return;map.innerHTML=`<span>TOÀN BỘ LUỒNG</span><svg viewBox="0 0 ${maxX} ${maxY}" role="group" aria-label="Đi đến node">${state.edges.map(e=>{const a=get(e.from),b=get(e.to);return a&&b?`<line x1="${a.x+280}" y1="${a.y+100}" x2="${b.x}" y2="${b.y+100}"/>`:'';}).join('')}${state.nodes.map(n=>`<rect data-map-node="${esc(n.id)}" x="${n.x}" y="${n.y}" width="280" height="210" rx="18" tabindex="0" role="button" aria-label="Đi đến ${esc(n.title)}" class="map-${n.type} ${n.id===state.selected?'selected':''}"/>`).join('')}</svg>`;map.querySelectorAll('[data-map-node]').forEach(el=>{const go=()=>{const n=get(el.dataset.mapNode),v=$('#canvasViewport');state.selected=n.id;if(state.scale<.65)zoom(.85);draw();if(inspectorOpen)inspect();v.scrollLeft=(n.x+140)*state.scale-v.clientWidth/2;v.scrollTop=(n.y+105)*state.scale-v.clientHeight/2;};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});}
 
-  function draw() {
-    if(!$('#nodeLayer'))return;
+  function resizeCanvas() {
     const maxX=Math.max(1350,...state.nodes.map(n=>n.x+340)),maxY=Math.max(850,...state.nodes.map(n=>n.y+260));
     $('#canvasSizer').style.width=maxX*state.scale+'px';$('#canvasSizer').style.height=maxY*state.scale+'px';
     const canvas=$('#nodeCanvas');canvas.style.width=maxX+'px';canvas.style.height=maxY+'px';canvas.style.transform=`scale(${state.scale})`;
-    $('#zoomLabel').textContent=Math.round(state.scale*100)+'%';minimap(maxX,maxY);
+    $('#zoomLabel').textContent=Math.round(state.scale*100)+'%';
+    return {maxX,maxY};
+  }
+  function draw() {
+    if(!$('#nodeLayer'))return;
+    const {maxX,maxY}=resizeCanvas();
+    minimap(maxX,maxY);
     $('#nodeLayer').innerHTML=state.nodes.map(n=>`<article class="flow-node node-${n.type} ${n.id===state.selected?'selected':''}" data-node="${esc(n.id)}" tabindex="0" role="button" aria-label="Mở ${esc(n.title)}"><div class="node-heading" data-drag="${esc(n.id)}"><span class="node-icon">${icons[n.type]}</span><span>${labels[n.type]}</span><small>⋮⋮</small><button class="node-delete" data-delete-node="${esc(n.id)}" aria-label="Xóa ${esc(n.title)}" title="Xóa node">×</button></div><div class="node-preview"><strong>${esc(n.title)}</strong>${n.type==='template'&&n.libraryMode?`<div class=library-node-count>${TemplateLibrary.entries(records).length}<small>thư tham khảo</small></div><p>Tự tìm mẫu phù hợp với mô tả job · Mở node để xem kho.</p><span class=won-tag>${n.librarySelectionMode==='manual'?'Tôi chọn mẫu · '+(n.librarySelected||[]).length+' thư':'AI tự chắt lọc'}</span>${n.libraryPinned?.length?`<span class=won-tag>${n.libraryPinned.length} mẫu ghim</span>`:''}`:n.type==='review'?n.evaluation?`<div class="node-score">${n.evaluation.score}<small>/100</small><span>${stale(n)?'Cần chấm lại':'Đã đánh giá'}</span></div><p>${esc(n.evaluation.summary.slice(0,95))}</p>`:'<div class="node-score muted">—<small>/100</small></div><p>Chấm điểm, điểm mạnh, điểm yếu và hướng cải thiện.</p>':`<p>${esc((n.content||'Bấm để nhập nội dung hoặc chọn từ thư viện.').slice(0,145))}</p>${n.sourceOutcome==='won'?'<span class="won-tag">✓ Từng có hợp đồng</span>':''}`}</div><button class="port port-in" data-port-in="${esc(n.id)}" aria-label="Nối vào ${labels[n.type]}">●</button><button class="port port-out" data-port-out="${esc(n.id)}" aria-label="Nối ra ${labels[n.type]}">●</button></article>`).join('');
     document.querySelectorAll('[data-node]').forEach(el=>{const n=get(el.dataset.node);el.style.left=n.x+'px';el.style.top=n.y+'px';});
     const svg=$('#connections');svg.setAttribute('width',maxX);svg.setAttribute('height',maxY);
@@ -178,6 +183,7 @@ const Studio = (() => {
     }
     if(node.type==='final')content+=`<div class="final-tools"><button type="button" id="copyDraftToFinal">Lấy nội dung thư nháp</button><button type="button" id="runNodeAI" class="primary">✦ Hoàn thiện theo đánh giá</button></div>`+area('Nội dung thư cuối','nodeContent',node.content)+`<button type="button" id="copyFinal">Sao chép thư</button><button type="button" id="archiveFinal" class="primary">Tôi đã gửi → Lưu vào kho</button><p class="hint">Chỉ ghi nhận sau khi bạn gửi trên Upwork. Kho sẽ giữ nguyên nội dung của lần gửi này.</p>`;
     if(['draft','final'].includes(node.type))content+=`<div class=writing-tools><button id=focusWriting>${$('.studio-workarea')?.classList.contains('writing-focus')?'Quay lại node':'Tập trung viết'}</button><button id=saveDraftVersion>Lưu phiên bản</button></div><details class=writing-versions><summary>Phiên bản đã lưu · ${(node.versions||[]).length}</summary>${(node.versions||[]).map((v,i)=>`<div><span>${esc(v.label)} · ${esc(new Date(v.at).toLocaleString('vi-VN'))}</span><button data-restore-version=${i}>Khôi phục</button></div>`).join('')||'<p>Chưa có phiên bản. Bản hiện tại tự được giữ lại trước khi AI sửa.</p>'}</details><label>Muốn sửa đoạn đã chọn thế nào?<input id=paragraphInstruction placeholder="Ví dụ: gọn hơn, bớt sáo rỗng"></label><button id=rewriteParagraph>✦ Sửa đoạn bôi đen</button><p class=hint>Bôi đen đoạn trong ô thư rồi bấm sửa. Những đoạn khác được giữ nguyên.</p>`;
+    if(['draft','final'].includes(node.type))content+=`<details class="editor-section" id="chatgptControls" ${node.chatgptTaskId?'open':''}><summary>ChatGPT qua extension Chrome</summary><div class="editor-section-body"><p class="hint">Dùng tài khoản ChatGPT đang đăng nhập, không gọi API. Workspace và hồ sơ được giữ trên máy; bạn kiểm tra yêu cầu trong extension trước khi đưa vào chat. Chỉ mẫu nối trực tiếp và mẫu bạn chọn thủ công được gửi; không tự đọc toàn bộ kho.</p><label>Muốn viết hoặc sửa thế nào?<textarea id="nodeChatGPTRevision">${esc(node.chatgptRevision||'')}</textarea></label><button type="button" id="prepareChatGPT">Chuẩn bị yêu cầu cho ChatGPT</button><button type="button" id="receiveChatGPT" ${node.chatgptTaskId?'':'disabled'}>Kiểm tra câu trả lời từ extension</button><button type="button" id="disconnectChatGPT">Gỡ yêu cầu node này</button><p class="hint">Trong popup Toolkit: bật ChatGPT → làm mới yêu cầu → đưa vào ChatGPT → tự bấm Gửi. Khi xong, chọn câu trả lời và lấy về app. Không tự gửi proposal lên Upwork.</p></div></details>`;
     content+=`<div class="node-inputs"><h3>Node đầu vào (${up.length})</h3>${up.map(e=>`<div><span>${esc(get(e.from)?.title || '')}</span><button type="button" data-disconnect="${esc(e.from)}" aria-label="Bỏ kết nối">×</button></div>`).join('')}${choice('Nối thêm đầu vào','connectSource',[['','Chọn node…'],...state.nodes.filter(n=>n.id!==node.id).map(n=>[n.id,labels[n.type]+' · '+n.title])],'')}</div><button type="button" id="deleteNode" class="delete-node">Xóa node này</button>`;
     $('#nodeInspector').className='node-inspector inspector-'+node.type;
     $('#nodeInspector').innerHTML=`<div class="inspector-heading"><span>${icons[node.type]} ${labels[node.type]}</span><button type="button" id="closeNodeInspector" aria-label="Đóng nội dung node">✕</button></div><div class="inspector-fields">${content}<p id="nodeMessage" role="status"></p></div>`;
@@ -226,6 +232,46 @@ const Studio = (() => {
     if($('#saveDraftVersion'))$('#saveDraftVersion').onclick=()=>{remember(node,'Lưu thủ công');dirty();inspect();};
     document.querySelectorAll('[data-restore-version]').forEach(b=>b.onclick=()=>{const v=node.versions[Number(b.dataset.restoreVersion)];if(!v)return;const restored=JSON.parse(JSON.stringify(v));remember(node,'Trước khôi phục');node.content=restored.content;node.referenceShortlist=restored.referenceShortlist;node.referenceSynthesis=restored.referenceSynthesis;dirty();draw();inspect();});
     if($('#rewriteParagraph'))$('#rewriteParagraph').onclick=()=>rewriteParagraph(node);
+    if($('#prepareChatGPT')){
+      $('#nodeChatGPTRevision').oninput=e=>{node.chatgptRevision=e.target.value;dirty();};
+      $('#prepareChatGPT').onclick=async()=>{
+        const holder=state,button=$('#prepareChatGPT');button.disabled=true;
+        try{
+          await save();if(state!==holder)return;
+          const task=await post('/api/chatgpt/tasks',{proposalId:state.record.id,nodeId:node.id,revision:node.chatgptRevision||''});
+          if(state!==holder)return;
+          node.chatgptTaskId=task.id;dirty();await save();inspect();
+          notice('Đã lưu yêu cầu. Mở popup Toolkit → ChatGPT → Làm mới yêu cầu, xem trước rồi đưa vào chat.');
+        }catch(error){notice(error.message);}finally{button.disabled=false;}
+      };
+      $('#receiveChatGPT').onclick=async()=>{
+        const holder=state;
+        try{
+          const task=await api('/api/chatgpt/tasks/'+encodeURIComponent(node.chatgptTaskId));
+          if(state!==holder)return;
+          if(task.proposalId!==state.record.id||task.nodeId!==node.id)throw Error('Yêu cầu không thuộc node này.');
+          if(task.status!=='ready')throw Error('Chưa có câu trả lời. Chọn câu trả lời và Lấy về app trong popup Toolkit trước.');
+          const dialog=document.createElement('dialog');dialog.className='editor-dialog';
+          const changed=(node.content||'')!==task.baseContent;
+          dialog.innerHTML='<h2>Xem thư từ ChatGPT</h2><p class="hint"></p><textarea aria-label="Thư từ ChatGPT" maxlength="20000" style="width:100%;min-height:280px"></textarea><div class="actions"><button data-chat-close>Đóng</button><button data-chat-apply class="primary">Dùng làm nội dung node</button></div>';
+          dialog.querySelector('textarea').value=task.answer;
+          dialog.querySelector('p').textContent=changed?'Bản nháp đã đổi sau khi gửi yêu cầu. Giữ bản hiện tại; tạo yêu cầu mới để tránh ghi đè.':'Kiểm tra nội dung trước khi đưa vào node. Bản cũ được giữ trong Phiên bản đã lưu.';
+          dialog.querySelector('[data-chat-apply]').disabled=changed;
+          dialog.querySelector('[data-chat-close]').onclick=()=>dialog.close();
+          dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+          dialog.querySelector('[data-chat-apply]').onclick=async event=>{
+            if(state!==holder||(node.content||'')!==task.baseContent){notice('Bản nháp đã thay đổi. Không ghi đè.');dialog.close();return;}
+            event.target.disabled=true;
+            try{remember(node,'Trước nhận thư ChatGPT');node.content=dialog.querySelector('textarea').value;delete node.chatgptTaskId;dirty();await save();dialog.close();draw();inspect();notice('Đã lưu thư vào workspace.');}catch(error){notice(error.message);event.target.disabled=false;}
+          };
+          document.body.append(dialog);dialog.showModal();
+        }catch(error){notice(error.message);}
+      };
+      $('#disconnectChatGPT').onclick=async()=>{
+        try{if(!node.chatgptTaskId)return notice('Node này chưa có yêu cầu ChatGPT.');await post('/api/chatgpt/disconnect',{id:node.chatgptTaskId});delete node.chatgptTaskId;dirty();await save();inspect();notice('Đã gỡ yêu cầu khỏi app. Không xóa cookie hay đăng xuất ChatGPT.');}catch(error){notice(error.message);}
+      };
+    }
+
     if($('#runNodeAI'))$('#runNodeAI').onclick=()=>runAI(node);
     if($('#copyDraftToFinal'))$('#copyDraftToFinal').onclick=()=>{const c=context(node);if(!c.existingDraft)return notice('Nối node thư nháp hoặc AI đánh giá vào thư cuối.');if(node.content&&!confirm('Thay nội dung thư cuối bằng thư nháp?'))return;remember(node,'Trước lấy nháp');node.content=c.existingDraft;dirty();draw();inspect();};
     if($('#copyFinal'))$('#copyFinal').onclick=async()=>{try{await navigator.clipboard.writeText(node.content||'');notice('Đã sao chép thư cuối.');}catch{notice('Chọn nội dung thư để sao chép thủ công.');}};
