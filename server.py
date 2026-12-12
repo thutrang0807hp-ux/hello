@@ -483,7 +483,7 @@ class Handler(BaseHTTPRequestHandler):
                     delivery = [dict(row) for row in db.execute('SELECT id,channel,status,attempts,error FROM outbox ORDER BY id DESC LIMIT 20')]
                 return self.reply(200, {'profile': settings(), 'storagePath':str(DATA), 'aiConfigured': bool(os.environ.get('FREELANCE_AI_KEY')), 'aiModel': ai_model(), 'aiProvider': ai_provider(), 'aiAutoJobs': ai_auto_jobs(), 'passwordConfigured': bool(PASSWORD), 'webhookPath': '/api/webhook/' + WEBHOOK_TOKEN, 'channels': channels(), 'channelTargets': {'slack':os.environ.get('FREELANCE_SLACK_CHANNEL',''),'telegram':os.environ.get('FREELANCE_TELEGRAM_CHAT_ID','')}, 'deliveries': delivery, 'backups': {'folder': str(DATA / 'backups'), 'keep': backup.KEEP, 'items': backup.listing(DATA / 'backups')}})
             return self.reply(404, {'error': 'Không tìm thấy.'})
-        files = {'/theme.js': 'theme.js', '/message-templates.js': 'message-templates.js', '/reply.js': 'reply.js', '/invoice.js': 'invoice.js', '/': 'index.html', '/daily-tasks.js': 'daily-tasks.js', '/app.js': 'app.js', '/focus.js': 'focus.js', '/analytics.js': 'analytics.js', '/job-trends.js': 'job-trends.js', '/excel.js': 'excel.js', '/us-context.js': 'us-context.js', '/studio.js': 'studio.js', '/template-library.js': 'template-library.js', '/jobs.js': 'jobs.js', '/job-filters.js': 'job-filters.js', '/style.css': 'style.css', '/upwork-mail.js': 'upwork-mail.js', '/editors.js': 'editors.js', '/editors.css': 'editors.css'}
+        files = {'/theme.js': 'theme.js', '/message-templates.js': 'message-templates.js', '/reply.js': 'reply.js', '/invoice.js': 'invoice.js', '/': 'index.html', '/daily-tasks.js': 'daily-tasks.js', '/app.js': 'app.js', '/focus.js': 'focus.js', '/analytics.js': 'analytics.js', '/job-trends.js': 'job-trends.js', '/excel.js': 'excel.js', '/us-context.js': 'us-context.js', '/studio.js': 'studio.js', '/template-library.js': 'template-library.js', '/jobs.js': 'jobs.js', '/job-filters.js': 'job-filters.js', '/style.css': 'style.css', '/upwork-mail.js': 'upwork-mail.js', '/editors.js': 'editors.js', '/editors.css': 'editors.css', '/client-work.js': 'client-work.js', '/client-work.css': 'client-work.css', '/inbox.js': 'inbox.js', '/inbox.css': 'inbox.css'}
         for asset in ('jspdf.js', 'autotable.js', 'export.js', 'NotoSans-Regular.ttf', 'NotoSans-Bold.ttf'):
             files['/invoice-assets/' + asset] = 'invoice-assets/' + asset
         if path in files:
@@ -912,7 +912,7 @@ class Handler(BaseHTTPRequestHandler):
             kind = item.pop('kind', None)
             ident = item.pop('id', None)
             item['name'] = text(item.get('name'), 1000)
-            if kind not in ('client', 'job', 'proposal', 'template', 'sentproposal', 'messageTemplate', 'messageTopic', 'invoice', 'editor', 'editorTask') or not item['name']:
+            if kind not in ('client', 'job', 'proposal', 'template', 'sentproposal', 'messageTemplate', 'messageTopic', 'invoice', 'editor', 'editorTask', 'clientTask', 'inboxThread') or not item['name']:
                 raise ServiceError('Vui lòng điền tên.')
             if kind == 'editor':
                 for k, lim in (('role', 120), ('channel', 120), ('handle', 160), ('bankInfo', 240), ('busyNote', 240), ('sheetTab', 120)):
@@ -939,6 +939,51 @@ class Handler(BaseHTTPRequestHandler):
                     item['fee'] = max(0, int(fee)) if isinstance(fee, (int, float)) and not isinstance(fee, bool) else 0
                 if 'paid' in item or ident is None:
                     item['paid'] = bool(item.get('paid', False))
+            if kind == 'clientTask':
+                if 'stage' in item or ident is None:
+                    sg = item.get('stage', 'inbox')
+                    if sg not in ('inbox', 'today', 'week', 'waiting_pay', 'collected'):
+                        raise ServiceError('Cột công việc không hợp lệ.')
+                    item['stage'] = sg
+                if 'source' in item or ident is None:
+                    src = text(item.get('source') or 'Upwork', 32)
+                    item['source'] = src if src in ('Upwork', 'Telegram', 'ClickUp', 'Slack', 'WhatsApp', 'Ngoài') else 'Upwork'
+                if 'payType' in item or ident is None:
+                    pt = text(item.get('payType') or 'escrow', 24)
+                    item['payType'] = pt if pt in ('escrow', 'bank', 'other') else 'escrow'
+                if 'currency' in item or ident is None:
+                    cur = text(item.get('currency') or 'USD', 8).upper()
+                    item['currency'] = cur if cur in ('USD', 'VND') else 'USD'
+                for k, lim in (('clientName', 160), ('clientUrl', 500), ('dueLabel', 80), ('dueAt', 40), ('notes', 1000), ('deliverableUrl', 500), ('deliveredAt', 40), ('collectedAt', 40)):
+                    if k in item or ident is None: item[k] = text(item.get(k), lim)
+                if 'amount' in item or ident is None:
+                    amt = item.get('amount', 0)
+                    item['amount'] = max(0, int(amt)) if isinstance(amt, (int, float)) and not isinstance(amt, bool) else 0
+                if 'editorTaskId' in item:
+                    et = item.get('editorTaskId')
+                    item['editorTaskId'] = int(et) if isinstance(et, int) and not isinstance(et, bool) else None
+            if kind == 'inboxThread':
+                if 'channel' in item or ident is None:
+                    ch = text(item.get('channel') or 'Upwork', 32)
+                    item['channel'] = ch if ch in ('Upwork', 'Telegram', 'ClickUp', 'Slack', 'WhatsApp') else 'Upwork'
+                for k, lim in (('handle', 160), ('subject', 240), ('clientTz', 80), ('roomUrl', 500), ('notes', 1000), ('lastMessageAt', 40)):
+                    if k in item or ident is None: item[k] = text(item.get(k), lim)
+                if 'unread' in item or ident is None:
+                    item['unread'] = bool(item.get('unread', False))
+                if 'messages' in item or ident is None:
+                    msgs = item.get('messages')
+                    cleaned = []
+                    if isinstance(msgs, list):
+                        for m in msgs[-100:]:
+                            if isinstance(m, dict) and text(m.get('text'), 4000).strip():
+                                cleaned.append({
+                                    'id': text(m.get('id'), 40),
+                                    'sender': 'me' if m.get('sender') == 'me' else 'client',
+                                    'text': text(m.get('text'), 4000),
+                                    'vi': text(m.get('vi'), 4000),
+                                    'time': text(m.get('time'), 40),
+                                })
+                    item['messages'] = cleaned
             if kind == 'invoice' and (ident is None or item.keys() != {'name'}):
                 validate_invoice(item)
             if kind == 'messageTopic':
