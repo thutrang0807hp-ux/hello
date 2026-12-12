@@ -22,6 +22,7 @@ import backup
 import job_cleanup
 import storage_usage
 import chatgpt_bridge
+import local_translator
 import mail_actions
 from client_lifecycle import archive_unanswered, record_client_events
 from local_config import load
@@ -482,7 +483,7 @@ class Handler(BaseHTTPRequestHandler):
                     delivery = [dict(row) for row in db.execute('SELECT id,channel,status,attempts,error FROM outbox ORDER BY id DESC LIMIT 20')]
                 return self.reply(200, {'profile': settings(), 'storagePath':str(DATA), 'aiConfigured': bool(os.environ.get('FREELANCE_AI_KEY')), 'aiModel': ai_model(), 'aiProvider': ai_provider(), 'aiAutoJobs': ai_auto_jobs(), 'passwordConfigured': bool(PASSWORD), 'webhookPath': '/api/webhook/' + WEBHOOK_TOKEN, 'channels': channels(), 'channelTargets': {'slack':os.environ.get('FREELANCE_SLACK_CHANNEL',''),'telegram':os.environ.get('FREELANCE_TELEGRAM_CHAT_ID','')}, 'deliveries': delivery, 'backups': {'folder': str(DATA / 'backups'), 'keep': backup.KEEP, 'items': backup.listing(DATA / 'backups')}})
             return self.reply(404, {'error': 'Không tìm thấy.'})
-        files = {'/theme.js': 'theme.js', '/message-templates.js': 'message-templates.js', '/reply.js': 'reply.js', '/invoice.js': 'invoice.js', '/': 'index.html', '/daily-tasks.js': 'daily-tasks.js', '/app.js': 'app.js', '/focus.js': 'focus.js', '/analytics.js': 'analytics.js', '/job-trends.js': 'job-trends.js', '/excel.js': 'excel.js', '/us-context.js': 'us-context.js', '/studio.js': 'studio.js', '/template-library.js': 'template-library.js', '/jobs.js': 'jobs.js', '/job-filters.js': 'job-filters.js', '/style.css': 'style.css', '/upwork-mail.js': 'upwork-mail.js'}
+        files = {'/theme.js': 'theme.js', '/message-templates.js': 'message-templates.js', '/reply.js': 'reply.js', '/invoice.js': 'invoice.js', '/': 'index.html', '/daily-tasks.js': 'daily-tasks.js', '/app.js': 'app.js', '/focus.js': 'focus.js', '/analytics.js': 'analytics.js', '/job-trends.js': 'job-trends.js', '/excel.js': 'excel.js', '/us-context.js': 'us-context.js', '/studio.js': 'studio.js', '/template-library.js': 'template-library.js', '/jobs.js': 'jobs.js', '/job-filters.js': 'job-filters.js', '/style.css': 'style.css', '/upwork-mail.js': 'upwork-mail.js', '/editors.js': 'editors.js', '/editors.css': 'editors.css'}
         for asset in ('jspdf.js', 'autotable.js', 'export.js', 'NotoSans-Regular.ttf', 'NotoSans-Bold.ttf'):
             files['/invoice-assets/' + asset] = 'invoice-assets/' + asset
         if path in files:
@@ -559,6 +560,11 @@ class Handler(BaseHTTPRequestHandler):
                 payload=self.read_json()
                 if not isinstance(payload,dict):raise ServiceError('Yêu cầu không hợp lệ.')
                 return self.reply(200,chatgpt_bridge.disconnect(connect,payload.get('id')))
+            if path == '/api/translate':
+                payload = self.read_json()
+                if not isinstance(payload, dict):
+                    raise ServiceError('Yêu cầu dịch không hợp lệ.')
+                return self.reply(200, local_translator.translate_proposal_text(text(payload.get('text'), 12000)))
             if path == '/api/storage/preview':
                 plan = job_cleanup.preview(connect)
                 plan.pop('ids')
@@ -886,13 +892,53 @@ class Handler(BaseHTTPRequestHandler):
                     item['_library_samples'] = library_pool(records(), item['referenceLibrary'])
                 action = evaluate_proposal if path.endswith('/review') else generate_proposal
                 return self.reply(200, action(item, settings(), job))
+            if path == '/api/editors/sheet-sync':
+                import urllib.request
+                webhook = text(item.get('webhookUrl'), 1000).strip()
+                if not webhook.startswith('https://script.google.com/'):
+                    raise ServiceError('Link Apps Script đồng bộ Sheet phải bắt đầu bằng https://script.google.com/.')
+                payload_rows = item.get('tasks')
+                if not isinstance(payload_rows, list) or len(payload_rows) > 500:
+                    raise ServiceError('Dữ liệu đồng bộ Sheet không hợp lệ.')
+                req = urllib.request.Request(webhook, data=json.dumps({'tasks': payload_rows}, ensure_ascii=False).encode(), headers={'Content-Type': 'application/json'}, method='POST')
+                try:
+                    with urllib.request.urlopen(req, timeout=12) as resp:
+                        body = resp.read().decode('utf-8', 'ignore')[:2000]
+                    return self.reply(200, {'ok': True, 'response': body})
+                except Exception as exc:
+                    raise ServiceError(f'Chưa gửi được tới Google Sheet: {exc}', 502) from None
             if path != '/api/records':
                 return self.reply(404, {'error': 'Không tìm thấy.'})
             kind = item.pop('kind', None)
             ident = item.pop('id', None)
             item['name'] = text(item.get('name'), 1000)
-            if kind not in ('client', 'job', 'proposal', 'template', 'sentproposal', 'messageTemplate', 'messageTopic', 'invoice') or not item['name']:
+            if kind not in ('client', 'job', 'proposal', 'template', 'sentproposal', 'messageTemplate', 'messageTopic', 'invoice', 'editor', 'editorTask') or not item['name']:
                 raise ServiceError('Vui lòng điền tên.')
+            if kind == 'editor':
+                for k, lim in (('role', 120), ('channel', 120), ('handle', 160), ('bankInfo', 240), ('busyNote', 240), ('sheetTab', 120)):
+                    if k in item or ident is None: item[k] = text(item.get(k), lim)
+                if 'weeklyCapacity' in item or ident is None:
+                    cap = item.get('weeklyCapacity', 3)
+                    item['weeklyCapacity'] = max(1, min(20, int(cap))) if isinstance(cap, (int, float)) and not isinstance(cap, bool) else 3
+                if 'busyDates' in item or ident is None:
+                    busy = item.get('busyDates')
+                    item['busyDates'] = [d for d in busy if isinstance(d, str) and len(d) == 10][:90] if isinstance(busy, list) else []
+            if kind == 'editorTask':
+                if 'status' in item or ident is None:
+                    st = item.get('status', 'doing')
+                    if st not in ('queued', 'doing', 'review', 'fix', 'done'):
+                        raise ServiceError('Trạng thái công việc editor không hợp lệ.')
+                    item['status'] = st
+                for k, lim in (('format', 24), ('clientName', 160), ('dueAt', 40), ('clientDue', 60), ('fileUrl', 500), ('notes', 1000), ('paidAt', 40), ('completedAt', 40)):
+                    if k in item or ident is None: item[k] = text(item.get(k) or ('16:9' if k == 'format' else ''), lim)
+                if 'revisions' in item or ident is None:
+                    revs = item.get('revisions', 0)
+                    item['revisions'] = max(0, min(99, int(revs))) if isinstance(revs, (int, float)) and not isinstance(revs, bool) else 0
+                if 'fee' in item or ident is None:
+                    fee = item.get('fee', 0)
+                    item['fee'] = max(0, int(fee)) if isinstance(fee, (int, float)) and not isinstance(fee, bool) else 0
+                if 'paid' in item or ident is None:
+                    item['paid'] = bool(item.get('paid', False))
             if kind == 'invoice' and (ident is None or item.keys() != {'name'}):
                 validate_invoice(item)
             if kind == 'messageTopic':
