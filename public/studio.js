@@ -284,7 +284,7 @@ const Studio = (() => {
     }
     box.hidden = false;
     const label = activeTask.mode === 'rewrite' ? 'Sửa đoạn' : activeTask.mode === 'review' ? 'Đánh giá lại' : 'Viết thư báo giá';
-    txt.textContent = `Đang chờ "${label}" từ ChatGPT Toolkit · Mở sẵn tab chatgpt.com (đã bật ChatGPT trong Extension) để tự điền vào cuộc chat, kiểm tra rồi bấm Gửi — app sẽ tự nhận lại.`;
+    txt.textContent = `Đang chờ "${label}" từ ChatGPT Toolkit · Mở Extension bấm Làm mới → Đưa yêu cầu vào ChatGPT, hoặc bấm Copy yêu cầu để Ctrl+V thẳng vào ChatGPT.`;
   }
 
   function applyTaskResult(task) {
@@ -393,7 +393,7 @@ const Studio = (() => {
     };
     try {
       const task = await post('/api/chatgpt/tasks', payload);
-      activeTask = {id: task.id, mode};
+      activeTask = {id: task.id, mode, prompt: task.prompt || ''};
       renderBridgeState();
       clearInterval(pollTimer);
       pollTimer = setInterval(() => checkActiveTask(false), 1600);
@@ -1064,6 +1064,7 @@ const Studio = (() => {
         <div id="psBridgeBox" class="ps-bridge-box" hidden>
           <span id="psBridgeText"></span>
           <div class="ps-bridge-actions">
+            <button type="button" id="psBridgeCopy">📋 Copy yêu cầu</button>
             <button type="button" id="psBridgeCheck" class="primary">↺ Kiểm tra kết quả</button>
             <button type="button" id="psBridgeCancel">Hủy</button>
           </div>
@@ -1149,6 +1150,22 @@ const Studio = (() => {
     el('psRescore').onclick = () => {
       if (el('psEn').value.trim() && el('psJob').value.trim()) triggerAI('review');
       else assess();
+    };
+    el('psBridgeCopy').onclick = async () => {
+      if (!activeTask) return;
+      try {
+        let promptText = activeTask.prompt || '';
+        if (!promptText) {
+          const latest = await api('/api/chatgpt/tasks/' + encodeURIComponent(activeTask.id));
+          promptText = latest?.prompt || '';
+          activeTask.prompt = promptText;
+        }
+        if (!promptText) return studioNotice('Chưa lấy được nội dung yêu cầu.');
+        await navigator.clipboard.writeText(promptText);
+        studioNotice('Đã copy yêu cầu — mở ChatGPT bấm Ctrl+V là dán được ngay!');
+      } catch (err) {
+        studioNotice(err?.message || 'Không copy được clipboard.');
+      }
     };
     el('psBridgeCheck').onclick = () => checkActiveTask(true);
     el('psBridgeCancel').onclick = async () => {
