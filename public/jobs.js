@@ -108,7 +108,7 @@ const Jobs = (() => {
     const cls=Number.isFinite(pct)&&pct<35?'job-fact-warn':Number.isFinite(pct)&&pct>=60?'job-fact-ok':'';
     parts.push(`<span class="${cls}">Tỷ lệ thuê: ${pct}%${ratio}${pct<35?' ⚠ thấp':''}</span>`);
    }else{
-    parts.push('<span class="job-fact-muted">Tỷ lệ thuê: Chưa có (feed ẩn)</span>');
+    parts.push('<span class="job-fact-muted">Tỷ lệ thuê: Chưa có</span>');
    }
    return parts.join('');
   };
