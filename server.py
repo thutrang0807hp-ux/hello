@@ -267,9 +267,23 @@ def import_jobs(payload):
             old = db.execute("SELECT r.id,r.body FROM imported_jobs i LEFT JOIN records r ON r.id=i.record_id AND r.kind='job' WHERE i.external_id=?", (job['externalId'],)).fetchone()
             if old:
                 duplicate += 1
-                if old['body'] and json.loads(old['body']).get('externalId') == job['externalId'] and job.get('clientActivity'):
-                    saved = job_activity.merge(json.loads(old['body']),job['clientActivity'])
-                    db.execute('UPDATE records SET body=? WHERE id=?',(json.dumps(saved,ensure_ascii=False),old['id']))
+                if old['body'] and json.loads(old['body']).get('externalId') == job['externalId']:
+                    saved = json.loads(old['body'])
+                    changed = False
+                    if job.get('clientActivity'):
+                        saved = job_activity.merge(saved, job['clientActivity'])
+                        changed = True
+                    new_ci = job.get('clientInfo') or {}
+                    old_ci = saved.get('clientInfo') or {}
+                    merged_ci = dict(old_ci)
+                    for ck, cv in new_ci.items():
+                        if cv is not None and (merged_ci.get(ck) is None or ck in ('totalJobsPosted', 'hireRate', 'totalHires', 'totalSpent', 'rating')):
+                            if merged_ci.get(ck) != cv:
+                                merged_ci[ck] = cv
+                                changed = True
+                    if changed:
+                        saved['clientInfo'] = merged_ci
+                        db.execute('UPDATE records SET body=? WHERE id=?', (json.dumps(saved, ensure_ascii=False), old['id']))
                 continue
             # Deleted highest IDs must not be reused by a fresh feed job: history
             # and imported-job tombstones still identify the original record.
